@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convertigo administration API 8.4.x reference</title>
+  <link rel="stylesheet" href="../swagger-ui/swagger-ui.css">
+  <style>
+    body { margin: 0; background: #fafafa; }
+    .c8o-bar { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; padding: 12px 20px; background: #24323e; color: #fff; font-family: sans-serif; font-size: 14px; }
+    .c8o-bar strong { font-size: 16px; }
+    .c8o-bar a { color: #9fd3ff; }
+    .c8o-note { max-width: 1460px; margin: 16px auto 0; padding: 0 20px; font-family: sans-serif; font-size: 14px; color: #3b4151; }
+  </style>
+</head>
+<body>
+  <div class="c8o-bar">
+    <strong>Convertigo administration API 8.4.x</strong>
+    <a href="../">Administration API: getting started with curl</a>
+    <a href="../convertigo-admin-api-8.4.yaml" download>Download the OpenAPI description (YAML)</a>
+    <a href="../../">Operating Guide</a>
+  </div>
+  <p class="c8o-note">This reference is for reading. Call the services from curl or from your own tools, on your own server: see <a href="../">Administration API: getting started with curl</a>.</p>
+  <div id="swagger-ui"></div>
+  <script src="../swagger-ui/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = function () {
+      window.ui = SwaggerUIBundle({
+        url: "../convertigo-admin-api-8.4.yaml",
+        dom_id: "#swagger-ui",
+        deepLinking: true,
+        docExpansion: "none",
+        defaultModelsExpandDepth: -1,
+        displayOperationId: true,
+        filter: true,
+        supportedSubmitMethods: [],
+        tryItOutEnabled: false,
+        validatorUrl: null,
+        presets: [SwaggerUIBundle.presets.apis],
+        layout: "BaseLayout"
+      });
+    };
+  </script>
+</body>
+</html>
