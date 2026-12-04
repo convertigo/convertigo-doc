@@ -90,6 +90,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="cache.Clear">
+                    <message><![CDATA[Cache manager succesfully clear cache entries.]]></message>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -182,6 +186,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="cache.Configure">
+                    <message><![CDATA[Cache manager properties succesfully saved.]]></message>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -209,6 +217,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="cache.ShowProperties">
+                    <cacheType>com.twinsoft.convertigo.engine.cache.FileCacheManager</cacheType>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -259,6 +271,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.Configure">
+                    <message><![CDATA[The certificates have successfully been updated.]]></message>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -298,6 +314,8 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.Delete"/>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -396,6 +414,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.Import">
+                    <message>The certificate configuration has been successfully imported. Previous configuration saved as certificates_backup_2026-12-04_12-43-55.zip.</message>
+                </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -441,6 +463,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.Install">
+                    <message>The certificate "example-client.p12" has been successfully uploaded</message>
+                </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -470,6 +496,19 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.List">
+                    <certificates>
+                        <certificate group="" name="example-client.p12" password="example-password" type="client" validPass="true"/>
+                    </certificates>
+                    <candidates/>
+                    <bindings>
+                        <anonymous>
+                            <binding certificateName="example-client.p12" link="projects.sample_admin_api.client.store" projectName="sample_admin_api"/>
+                        </anonymous>
+                        <carioca/>
+                    </bindings>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -510,6 +549,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.Remove">
+                    <message>The certificate "example-client.p12" has been successfully removed</message>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -571,6 +614,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.mappings.Configure">
+                    <message><![CDATA[The mappings have successfully been updated.]]></message>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -610,6 +657,8 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="certificates.mappings.Delete"/>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -637,6 +686,24 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="configuration.List">
+                    <category displayName="Main Parameters" name="Main">
+                        <property defaultValue="http://localhost:28080/convertigo" description="Convertigo Server local URL" isAdvanced="false" name="APPLICATION_SERVER_CONVERTIGO_URL" originalValue="http://localhost:28080/convertigo" systemPropertyOverride="false" type="Text" value="http://localhost:28080/convertigo"/>
+                        <property defaultValue="true" description="Enable XSRF protection for Administration Console" isAdvanced="false" name="XSRF_ADMIN" originalValue="true" systemPropertyOverride="false" type="Boolean" value="true"/>
+                    </category>
+                    <category displayName="Logs" name="Logs">
+                        <property defaultValue="true" description="Log into files" isAdvanced="true" name="LOG_FILE_ENABLE" originalValue="true" systemPropertyOverride="false" type="Boolean" value="true"/>
+                        <property defaultValue="INFO" description="Root logger" isAdvanced="false" name="LOG4J_LOGGER_CEMS" originalValue="INFO" systemPropertyOverride="false" type="Combo" value="INFO">
+                            <item value="FATAL">FATAL</item>
+                            <item value="ERROR">ERROR</item>
+                            <item value="WARN">WARN</item>
+                            <item value="INFO">INFO</item>
+                            <item value="DEBUG">DEBUG</item>
+                            <item value="TRACE">TRACE</item>
+                        </property>
+                    </category>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -679,6 +746,11 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="configuration.Update">
+                    <update status="ok"/>
+                    <success>Configuration updated and saved</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -727,6 +799,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="connections.Delete">
+                    <success>Session '8F14E45FCEEA167A5A36DEDD4BEA2543' removed</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -766,6 +842,24 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="connections.List">
+                    <connections>
+                        <connection clientComputer="172.17.0.1 (172.17.0.1), Mozilla/5.0" connected="false" connector="void" contextCreationDate="2026-12-04T12:51:36.180Z" contextInactivityTime="0 / 30min" contextName="8F14E45FCEEA167A5A36DEDD4BEA2543_default" lastContextAccessDate="2026-12-04T12:51:36.206Z" project="sample_admin_api" requested="Default" running="true" status="finished(0)" user=""/>
+                    </connections>
+                    <sessions>
+                        <session adminRoles="0" authenticatedUser="" clientIP="172.17.0.1" contexts="0" deviceUUID="" isFullSyncActive="false" lastSessionAccessDate="2026-12-04T12:51:36.206Z" running="true" sessionID="8F14E45FCEEA167A5A36DEDD4BEA2543" sessionInactivityTime="0 / 30min"/>
+                    </sessions>
+                    <contextsInUse>0</contextsInUse>
+                    <contextsNumber>1500</contextsNumber>
+                    <sessionsInUse>1</sessionsInUse>
+                    <sessionsIsOverflow>false</sessionsIsOverflow>
+                    <sessionsNumber>5</sessionsNumber>
+                    <redisMode>false</redisMode>
+                    <threadsInUse>0</threadsInUse>
+                    <threadsNumber>1000</threadsNumber>
+                    <httpTimeout>30min</httpTimeout>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -806,6 +900,23 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="database_objects.Get">
+                    <sequence classname="com.twinsoft.convertigo.beans.sequences.GenericSequence" displayName="Generic Sequence" priority="0" qname="sample_admin_api.Hello">
+                        <property category="Base properties" displayName="Accessibility" editorClass="Accessibility" isDisabled="false" isExpert="false" isHidden="false" isMasked="false" name="accessibility" shortDescription="Defines the transaction/sequence accessibility.">
+                            <java.lang.String value="Public"/>
+                            <possibleValues>
+                                <value>Public</value>
+                                <value>Hidden</value>
+                                <value>Private</value>
+                            </possibleValues>
+                        </property>
+                        <property category="Base properties" displayName="Comment" editorClass="null" isDisabled="false" isExpert="false" isHidden="false" isMasked="false" isMultiline="true" name="comment" shortDescription="Describes the object comment to include in the documentation report.">
+                            <java.lang.String value=""/>
+                        </property>
+                        <wsdltype/>
+                    </sequence>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -843,6 +954,13 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="database_objects.GetChildren">
+                    <dbo beanClass="com.twinsoft.convertigo.beans.core.Project" category="Project" comment="" hasChildren="true" icon="com.twinsoft.convertigo.beans.core.Project-16" name="sample_admin_api" priority="0" qname="sample_admin_api">
+                        <dbo beanClass="com.twinsoft.convertigo.beans.connectors.SqlConnector" category="Connector" comment="" hasChildren="true" icon="com.twinsoft.convertigo.beans.connectors.SqlConnector-16" name="void" priority="0" qname="sample_admin_api.void"/>
+                        <dbo beanClass="com.twinsoft.convertigo.beans.sequences.GenericSequence" category="Sequence" comment="" hasChildren="true" icon="com.twinsoft.convertigo.beans.sequences.GenericSequence-16" name="Hello" priority="0" qname="sample_admin_api.Hello"/>
+                    </dbo>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -912,6 +1030,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="database_objects.Set">
+                    <response message="Project have been successfully updated!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -970,6 +1092,28 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              examples:
+                login:
+                  summary: Login (authType=login)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="engine.Authenticate">
+                        <success/>
+                        <authenticated>true</authenticated>
+                        <user>admin</user>
+                        <roles>
+                            <role name="TEST_PLATFORM"/>
+                            <role name="TEST_PLATFORM_HIDDEN"/>
+                            <role name="WEB_ADMIN"/>
+                            <role name="TEST_PLATFORM_PRIVATE"/>
+                            <role name="AUTHENTICATED"/>
+                        </roles>
+                    </admin>
+                logout:
+                  summary: Logout (authType=logout)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="engine.Authenticate">
+                        <success/>
+                    </admin>
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -997,6 +1141,20 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.CheckAuthentication">
+                    <roles>
+                        <role name="TEST_PLATFORM"/>
+                        <role name="TEST_PLATFORM_HIDDEN"/>
+                        <role name="WEB_ADMIN"/>
+                        <role name="TEST_PLATFORM_PRIVATE"/>
+                        <role name="AUTHENTICATED"/>
+                    </roles>
+                    <user>admin</user>
+                    <authenticated>true</authenticated>
+                    <ts>1796388229608</ts>
+                    <tz>UTC</tz>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -1019,6 +1177,16 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                variables:
+                - name: CONVERTIGO_VERSION
+                  value: 8.4.8
+                - name: JAVA_HOME
+                  value: /opt/java/openjdk
+                - name: CATALINA_HOME
+                  value: /usr/local/tomcat
+                - name: LANG
+                  value: en_US.UTF-8
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1048,6 +1216,15 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.GetEnvironmentVariablesList">
+                    <environmentVariables>
+                        <environmentVariable name="CONVERTIGO_VERSION" value="8.4.8"/>
+                        <environmentVariable name="JAVA_HOME" value="/opt/java/openjdk"/>
+                        <environmentVariable name="CATALINA_HOME" value="/usr/local/tomcat"/>
+                        <environmentVariable name="LANG" value="en_US.UTF-8"/>
+                    </environmentVariables>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1077,6 +1254,14 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.GetJavaSystemProperties"><![CDATA[catalina.home=/usr/local/tomcat
+                convertigo.cems.user_workspace_path=/workspace
+                file.encoding=UTF-8
+                java.version=25.0.5.1
+                os.name=Linux
+                user.timezone=Etc/UTC
+                ]]></admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1100,6 +1285,20 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                properties:
+                - name: catalina.home
+                  value: /usr/local/tomcat
+                - name: convertigo.cems.user_workspace_path
+                  value: /workspace
+                - name: file.encoding
+                  value: UTF-8
+                - name: java.version
+                  value: 25.0.5.1
+                - name: os.name
+                  value: Linux
+                - name: user.timezone
+                  value: Etc/UTC
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1128,6 +1327,17 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.GetStatus">
+                    <version beans="8.4.8.m006" build="31177-hotfix-8.4.8-beta" engine="8.4.8" id="8.4.8_beta-v31177-hotfix-8.4.8-beta" licence-end="n/a" licence-expired="n/a" licence-number="n/a" licence-sessions="5" licence-type="Convertigo Community Edition" product="8.4.8_beta (build 31177-hotfix-8.4.8-beta)"/>
+                    <build date="Fri Dec 04 12:19:54 UTC 2026" filename="convertigo-8.4.8-beta.war" version="31177-hotfix-8.4.8-beta"/>
+                    <engineState>started</engineState>
+                    <startStopDate locale="en_US" localeFormatted="December 4, 2026 - 12:50:18 PM" timezone="UTC">1796388618542</startStopDate>
+                    <runningElapse days="0" hours="0" minutes="0" seconds="2">2023</runningElapse>
+                    <time locale="en_US" localeFormatted="December 4, 2026 - 12:50:20 PM" timezone="UTC">1796388620565</time>
+                    <mode>server</mode>
+                    <endpoint>http://localhost:28080/convertigo</endpoint>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1162,6 +1372,18 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.GetSystemInformation">
+                    <currentDate>Friday, December 4, 2026-12:43:55 PM</currentDate>
+                    <java classVersion="69.0" vendor="Eclipse Adoptium" version="25.0.5.1"/>
+                    <host addresses="172.17.0.2" name="convertigo-0"/>
+                    <os architecture="amd64" availableProcessors="8" name="Linux" version="7.0.0-44-generic"/>
+                    <memory available="226561248" maximal="26390560768" total="318767104"/>
+                    <browser>curl/8.18.0</browser>
+                    <contextsInUse>0</contextsInUse>
+                    <threads>0 / 1000</threads>
+                    <cloud_instance>false</cloud_instance>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1194,6 +1416,70 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                memoryMaximal: 25168
+                memoryTotal: 160
+                memoryUsed: 50
+                threads: 0
+                contexts: 0
+                sessions: 1
+                sessionMaxCV: 5
+                availableSessions: 4
+                requests: 0
+                engineState: true
+                startTime: 1796388124259
+                time: 1796388235745
+                history:
+                  labels:
+                  - 1796388124302
+                  - 1796388154309
+                  - 1796388184311
+                  - 1796388214313
+                  memoryMaximal:
+                  - 25168
+                  - 25168
+                  - 25168
+                  - 25168
+                  memoryTotal:
+                  - 272
+                  - 272
+                  - 272
+                  - 272
+                  memoryUsed:
+                  - 85
+                  - 145
+                  - 146
+                  - 149
+                  threads:
+                  - 0
+                  - 0
+                  - 0
+                  - 0
+                  contexts:
+                  - 0
+                  - 0
+                  - 0
+                  - 0
+                  sessions:
+                  - 0
+                  - 0
+                  - 0
+                  - 0
+                  sessionMaxCV:
+                  - 0
+                  - 5
+                  - 5
+                  - 5
+                  availableSessions:
+                  - 0
+                  - 5
+                  - 5
+                  - 5
+                  requests:
+                  - 0
+                  - 0
+                  - 0
+                  - 0
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1224,6 +1510,33 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                locale: en_US
+                timezone: UTC
+                product: 8.4.8_beta (build 31177-hotfix-8.4.8-beta)
+                id: 8.4.8_beta-v31177-hotfix-8.4.8-beta
+                beans: 8.4.8.m006
+                engine: 8.4.8
+                build: 31177-hotfix-8.4.8-beta
+                licenceType: Convertigo Community Edition
+                licenceNumber: n/a
+                licenceEnd: n/a
+                licenceExpired: n/a
+                buildDate: Fri Dec 04 12:19:54 UTC 2026
+                buildFilename: convertigo-8.4.8-beta.war
+                buildVersion: 31177-hotfix-8.4.8-beta
+                javaVersion: 25.0.5.1
+                javaClassVersion: '69.0'
+                javaVendor: Eclipse Adoptium
+                hostName: convertigo-0
+                hostAddresses: 172.17.0.2
+                osName: Linux
+                osVersion: 7.0.0-44-generic
+                osArchitecture: amd64
+                osAvailableProcessors: 8
+                browser: curl/8.18.0
+                cloud: false
+                endpoint: http://localhost:28080/convertigo
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1248,6 +1561,22 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                storeMode: tomcat
+                provider: LegacySessionProvider
+                configuredStoreMode: tomcat
+                storeState: OK
+                redis:
+                  topology: single
+                  address: redis://localhost:6379
+                  database: 0
+                  reachable: unknown
+                  since: 0
+                  lastCheck: 0
+                  lastError: ''
+                localInstanceId: convertigo-0
+                localBaseUrl: http://172.17.0.2:28080/convertigo
+                instances: []
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1274,6 +1603,15 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.Monitor">
+                    <memoryMaximal>25168</memoryMaximal>
+                    <memoryTotal>304</memoryTotal>
+                    <memoryUsed>91</memoryUsed>
+                    <threads>0</threads>
+                    <contexts>0</contexts>
+                    <requests>76</requests>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1303,6 +1641,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.PerformGC">
+                    <success>GC done in 111 ms</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1331,6 +1673,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.ResetRequestsDuration">
+                    <success>Requests duration statistics reset</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1368,6 +1714,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.Restart">
+                    <response message="Service will soft restart soon" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1396,6 +1746,8 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.Start"/>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1424,6 +1776,8 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="engine.Stop"/>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1444,6 +1798,11 @@ paths:
             text/plain:
               schema:
                 type: string
+              example: |
+                convertigo.started=OK
+                convertigo.database.cache=KO
+                convertigo.session.store=OK
+                convertigo.projects=OK
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -1487,6 +1846,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Add">
+                    <response message="Global symbol 'env.target' have been successfully declared!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1526,6 +1889,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Create">
+                    <response message="Global symbols have been successfully declared!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1565,6 +1932,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Delete">
+                    <response message="Global symbol 'env.region' have been successfully deleted!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1592,6 +1963,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.DeleteAll">
+                    <response message="All global symbols have been successfully deleted!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1639,6 +2014,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Edit">
+                    <response message="Global symbol 'env.target' have been successfully edited!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1670,7 +2049,11 @@ paths:
             text/plain:
               schema:
                 type: string
-                format: binary
+              example: |
+                #global symbols
+                #Fri Dec 04 12:43:53 UTC 2026
+                env.region=eu
+                env.target=production
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1735,6 +2118,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Import">
+                    <message>The global symbols file has been successfully imported.</message>
+                </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -1764,6 +2151,14 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.List">
+                    <symbols>
+                        <symbol name="env.region" value="eu"/>
+                        <symbol name="env.target" value="production"/>
+                    </symbols>
+                    <defaultSymbols/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1792,6 +2187,19 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="keys.List">
+                    <category name="Mobile Builder" overflow="false" remaining="1" total="1">
+                        <keys>
+                            <key evaluation="true" expiration="20821" expired="false" text="XXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXX" value="1"/>
+                        </keys>
+                    </category>
+                    <category name="Convertigo SDK" overflow="false" remaining="1" total="1">
+                        <keys>
+                            <key evaluation="true" expiration="20821" expired="false" text="XXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXX" value="1"/>
+                        </keys>
+                    </category>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1829,6 +2237,23 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              examples:
+                removed:
+                  summary: Key removed
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="keys.Remove">
+                        <keys>
+                            <key success="The key 'XXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXX' has been successfully removed!" text="XXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXX" valid="true"/>
+                        </keys>
+                    </admin>
+                unknown:
+                  summary: Unknown key
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="keys.Remove">
+                        <keys>
+                            <key errorMessage="Key was not found" text="not-a-key" valid="false"/>
+                        </keys>
+                    </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1864,6 +2289,23 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              examples:
+                added:
+                  summary: Key added
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="keys.Update">
+                        <keys>
+                            <key success="The key 'XXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXX' has been added" text="XXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXX" valid="true"/>
+                        </keys>
+                    </admin>
+                refused:
+                  summary: Key refused
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="keys.Update">
+                        <keys>
+                            <key errorMessage="The key is not valid!" text="not-a-key" valid="false"/>
+                        </keys>
+                    </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -1902,6 +2344,8 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                remoteLogLevel: info
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -2013,6 +2457,24 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                lines:
+                - - Engine
+                  - 2026-12-04 12:42:04,267
+                  - INFO
+                  - main
+                  - ===========================================================
+                - - Engine
+                  - 2026-12-04 12:42:04,272
+                  - INFO
+                  - main
+                  - 'Web app home: /usr/local/tomcat/webapps/convertigo'
+                - - Engine
+                  - 2026-12-04 12:42:04,272
+                  - INFO
+                  - main
+                  - 'User workspace: /workspace'
+                hasMoreResults: true
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2059,6 +2521,13 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="logs.Purge">
+                    <action>list_files</action>
+                    <dates>
+                        <date> 2026-12-04 12:51:36,099 </date>
+                    </dates>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2102,6 +2571,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="mobiles.GetBuildStatus">
+                    <build endpoint="https://c8o.example.com/convertigo" phonegap_version="n/a" platform="Android" project="sample_mobile" revision="1796388124000" status="none" version="1.0.0"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -2145,6 +2618,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="mobiles.GetLocalRevision">
+                    <revision>1796388124000</revision>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2223,6 +2700,15 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                flashUpdateEnabled: false
+                resourcesEnv:
+                  currentRevision: 1796388124000
+                  currentVersion: 1.0.0
+                env:
+                  remoteRevision: 1796388124000
+                  remoteVersion: 1.0.0
+                  splashRemoveMode: manual
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -2302,6 +2788,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="mobiles.LaunchBuild">
+                    <application id="3f6c2a1e-0d4b-4c8e-9b7a-5e2f1d8c6a40" message="build launched with id: 3f6c2a1e-0d4b-4c8e-9b7a-5e2f1d8c6a40"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -2329,6 +2819,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.CheckDependencies">
+                    <result loaded="false"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2368,6 +2862,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Delete">
+                    <success>The project 'sample_admin_api' has been deleted</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2417,6 +2915,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+                    <message>The project 'sample_admin_api' has been successfully deployed.</message>
+                </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -2468,6 +2970,12 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.DeployBundle">
+                    <deployment success="true">
+                        <project name="sample_admin_api" status="deployed" version="1.0.0"/>
+                    </deployment>
+                </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -2591,6 +3099,12 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.ExportOptions">
+                    <options>
+                        <option display="include Requestables TestCases" name="includeTestCase"/>
+                    </options>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2631,6 +3145,14 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.GetStatistic">
+                    <statistics project="sample_admin_api">
+                        <Sequencer>&amp;nbsp;sequenceCount = 1&lt;br/&gt;&amp;nbsp;stepCount = 1&lt;br/&gt;&amp;nbsp;javascriptCode = 0 functions in 0 lines (declarations or so)</Sequencer>
+                        <SQL_connector>&amp;nbsp;sqltransactionCount = 1&lt;br/&gt;</SQL_connector>
+                        <sample_admin_api>5 object(s)&lt;br/&gt;1 connector(s)</sample_admin_api>
+                    </statistics>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2671,6 +3193,15 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.GetTestPlatform">
+                    <project comment="" name="sample_admin_api" version="1.0.0">
+                        <connector comment="" name="void" version="">
+                            <transaction accessibility="Private" comment="" name="Default" version=""/>
+                        </connector>
+                        <sequence accessibility="Public" autostart="false" comment="" name="Hello" version=""/>
+                    </project>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2708,6 +3239,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.GetUndefinedSymbols">
+                    <undefined_symbols/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2748,6 +3283,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.ImportURL">
+                    <success>The project 'sample_admin_api' has been successfully imported.</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2775,6 +3314,12 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.List">
+                    <projects>
+                        <project comment="" deployDate="n/a" deployDateTs="0" exported="12/4/26, 9:59 AM" exportedTs="1796378395000" hasFrontend="false" hasPlatform="false" name="sample_admin_api" version="1.0.0"/>
+                    </projects>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2826,6 +3371,12 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.PreviewBundle">
+                    <bundle>
+                        <project name="sample_admin_api" selected="true" version="1.0.0"/>
+                    </bundle>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2866,6 +3417,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Reload">
+                    <success>The project 'sample_admin_api' has been reloaded</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2952,6 +3507,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="roles.Add">
+                    <response message="User 'monitoring' have been successfully declared!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -2990,6 +3549,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="roles.Create">
+                    <response message="Global symbols have been successfully declared!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       deprecated: true
@@ -3029,6 +3592,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="roles.Delete">
+                    <response message="User 'ci-deploy' have been successfully deleted!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3055,6 +3622,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="roles.DeleteAll">
+                    <response message="All users have been successfully deleted!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3106,6 +3677,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="roles.Edit">
+                    <response message="User 'monitoring' have been successfully edited!" state="success"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3136,7 +3711,24 @@ paths:
             text/plain:
               schema:
                 type: string
-                format: binary
+              example: |-
+                {
+                  "monitoring": {
+                    "password": "d59e1778df252b84914b024b51e4b1392c375f3e0abbcd890ebc024149097b47618cbb515e65c013bab677e34a83ec2dd6b34fcefb0f956f34b0a866917b72f3",
+                    "roles": [
+                      "MONITOR_AGENT",
+                      "LOGS_VIEW"
+                    ]
+                  },
+                  "ci-deploy": {
+                    "password": "0384de24fcafb91aa515c9f1b3950779db3512a6f3b7e146c37882d5c4933ceb94b53ea2e8cd173033186ced9ba8e097186d57f8c6b074357c069b1d9d121ec5",
+                    "roles": [
+                      "PROJECTS_CONFIG",
+                      "SYMBOLS_CONFIG",
+                      "HOME_VIEW"
+                    ]
+                  }
+                }
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3200,6 +3792,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="roles.Import">
+                    <message>The users file has been successfully imported.</message>
+                </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -3228,6 +3824,26 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="roles.List">
+                    <users>
+                        <user name="ci-deploy">
+                            <role name="HOME_VIEW"/>
+                            <role name="PROJECTS_CONFIG"/>
+                            <role name="SYMBOLS_CONFIG"/>
+                        </user>
+                        <user name="monitoring">
+                            <role name="MONITOR_AGENT"/>
+                            <role name="LOGS_VIEW"/>
+                        </user>
+                    </users>
+                    <roles>
+                        <role description="Consult the home part" name="HOME_VIEW"/>
+                        <role description="Configure the home part" name="HOME_CONFIG"/>
+                        <role description="Consult the cache part" name="CACHE_VIEW"/>
+                        <role description="Configure the cache part" name="CACHE_CONFIG"/>
+                    </roles>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3338,6 +3954,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="scheduler.CreateScheduledElements">
+                    <success>Scheduler successfully updated</success>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3385,6 +4005,14 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="scheduler.CronCalculator">
+                    <crons>
+                        <nextTime>05/12/2026 02:00:00</nextTime>
+                        <nextTime>06/12/2026 02:00:00</nextTime>
+                        <nextTime>07/12/2026 02:00:00</nextTime>
+                    </crons>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3417,7 +4045,48 @@ paths:
             application/xml:
               schema:
                 type: string
-                format: binary
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?>
+                <java version="25.0.5.1" class="java.beans.XMLDecoder">
+                 <object class="com.twinsoft.convertigo.beans.scheduler.SchedulerXML" id="SchedulerXML0">
+                  <void property="jobs">
+                   <void method="add">
+                    <object class="com.twinsoft.convertigo.beans.scheduler.SequenceConvertigoJob">
+                     <void property="contextName">
+                      <string>scheduler</string>
+                     </void>
+                     <void property="description">
+                      <string>Runs the Hello sequence</string>
+                     </void>
+                     <void property="name">
+                      <string>hello-job</string>
+                     </void>
+                     <void property="projectName">
+                      <string>sample_admin_api</string>
+                     </void>
+                     <void property="sequenceName">
+                      <string>Hello</string>
+                     </void>
+                    </object>
+                   </void>
+                  </void>
+                  <void property="schedules">
+                   <void method="add">
+                    <object class="com.twinsoft.convertigo.beans.scheduler.ScheduleCron">
+                     <void property="cron">
+                      <string>0 0 2 * * ?</string>
+                     </void>
+                     <void property="description">
+                      <string>Every night at 2</string>
+                     </void>
+                     <void property="name">
+                      <string>nightly</string>
+                     </void>
+                    </object>
+                   </void>
+                  </void>
+                 </object>
+                </java>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3482,6 +4151,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="scheduler.Import">
+                    <message>The scheduler configuration has been successfully imported.</message>
+                </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -3524,6 +4197,12 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="scheduler.List">
+                    <element category="scheduledJobs" description="Hello every night" enabled="false" info="[ not ready to run ] " jobName="hello-job" name="hello-job@nightly" scheduleName="nightly" type="ScheduledJob"/>
+                    <element category="jobs" context="scheduler" description="Runs the Hello sequence" enabled="true" info="URL : /projects/sample_admin_api/.pxml?__context=scheduler&amp;__sequence=Hello&amp;__project=sample_admin_api" name="hello-job" project="sample_admin_api" sequence="Hello" type="SequenceConvertigoJob" writeOutput="false"/>
+                    <element category="schedules" cron="0 0 2 * * ?" description="Every night at 2" enabled="true" info="CRON [0 0 2 * * ?]" name="nightly" type="ScheduleCron"/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3579,6 +4258,10 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="trace.Create">
+                    <message><![CDATA[trace added on port 2323]]></message>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3606,6 +4289,13 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="trace.List">
+                    <traces>
+                        <trace enabled="false" file="example.etr" port="2323"/>
+                    </traces>
+                    <etrs/>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       x-roles:
@@ -3629,6 +4319,11 @@ paths:
             text/javascript:
               schema:
                 type: object
+              example:
+                authenticated: true
+                user: c8o:admin
+                session: 8F14E45FCEEA167A5A36DEDD4BEA2543
+                maxInactive: 1800
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -3657,6 +4352,19 @@ paths:
                       attribute: true
                 xml:
                   name: admin
+              example: |
+                <?xml version="1.0" encoding="UTF-8"?><admin service="utils.EchoHttp">
+                    <method>POST</method>
+                    <url>http://localhost:28080/convertigo/admin/services/utils.EchoHttp</url>
+                    <headers>
+                        <header name="host">localhost:28080</header>
+                        <header name="user-agent">curl/8.18.0</header>
+                        <header name="accept">*/*</header>
+                        <header name="cookie">JSESSIONID=8F14E45FCEEA167A5A36DEDD4BEA2543</header>
+                        <header name="content-length">13</header>
+                        <header name="content-type">application/x-www-form-urlencoded</header>
+                    </headers>
+                </admin>
         '500':
           $ref: '#/components/responses/Error'
       security: []
@@ -3674,12 +4382,31 @@ components:
             properties:
               message:
                 type: string
-                example: Invalid XSRF Token header for this session.
+                example: 'Authentication failure: user has not sufficient rights!'
               exception:
                 type: string
-                example: com.twinsoft.convertigo.engine.EngineException
+                example: java.lang.IllegalArgumentException
+              stacktrace:
+                type: string
             xml:
               name: error
+          examples:
+            missingRole:
+              summary: Missing role
+              value: |
+                <?xml version="1.0" encoding="UTF-8"?><error>
+                    <message>Authentication failure: user has not sufficient rights!</message>
+                </error>
+            exception:
+              summary: Exception
+              value: |
+                <?xml version="1.0" encoding="UTF-8"?><error>
+                    <message>The parameter 'context' is required!</message>
+                    <exception>java.lang.IllegalArgumentException</exception>
+                    <stacktrace><![CDATA[java.lang.IllegalArgumentException: The parameter 'context' is required!
+                    at com.twinsoft.convertigo.engine.admin.util.ServiceUtils.getRequiredParameter(ServiceUtils.java:66)
+                    ...]]></stacktrace>
+                </error>
     TooLarge:
       description: 'Since 8.4.8: the uploaded files exceed `net.upload.admin.max_size`.'
       content:
