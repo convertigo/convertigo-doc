@@ -3905,7 +3905,7 @@ paths:
                   description: the cron expression; required for a cron schedule
                 parallelJob:
                   type: integer
-                  description: the number of jobs run in parallel, for a job group
+                  description: the number of jobs run in parallel; required for a job group
                   format: int32
                 jobsname:
                   type: array
