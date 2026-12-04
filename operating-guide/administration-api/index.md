@@ -23,7 +23,7 @@ For instance `https://c8o.example.com/convertigo/admin/services/projects.List`.
 * Send the parameters in a URL-encoded form body (`POST`), as the console does. `GET` with the parameters in the query string works the same way.
 * An upload, such as a project deployment or an import, is a `multipart/form-data` body; its options go in the query string.
 * `configuration.Update`, `keys.Update`, `keys.Remove` and `database_objects.Set` read an XML body.
-* Each service answers in a fixed format, given by the reference: XML (`text/xml`, root element `<admin service="...">`), JSON (served as `text/javascript`), plain text or a file.
+* Each service answers in a fixed format, given by the reference: XML (`text/xml`, an XML declaration followed by the root element `<admin service="...">`), JSON (served as `text/javascript`), plain text or a file.
 
 ## Log in
 
@@ -52,29 +52,21 @@ The server answers with a session cookie (`JSESSIONID` by default). The cookie j
 A successful login answers:
 
 ```xml
-<admin service="engine.Authenticate">
+<?xml version="1.0" encoding="UTF-8"?><admin service="engine.Authenticate">
     <success/>
     <authenticated>true</authenticated>
     <user>admin</user>
     <roles>
-        <role name="AUTHENTICATED"/>
-        <role name="TEST_PLATFORM"/>
-        <role name="TEST_PLATFORM_HIDDEN"/>
-        <role name="TEST_PLATFORM_PRIVATE"/>
         <role name="WEB_ADMIN"/>
+        <role name="TEST_PLATFORM"/>
+        <role name="TEST_PLATFORM_PRIVATE"/>
+        <role name="TEST_PLATFORM_HIDDEN"/>
+        <role name="AUTHENTICATED"/>
     </roles>
 </admin>
 ```
 
-A refused login answers HTTP 200 too, with an error in the body: test `<authenticated>true</authenticated>`, as above.
-
-```xml
-<admin service="engine.Authenticate">
-    <error>Invalid authentication!
-
-Please verify your user ID and/or your password.</error>
-</admin>
-```
+A refused login answers HTTP 200 too, with an `<error>` element instead of `<authenticated>`: see [Responses and errors](#responses-and-errors). Test `<authenticated>true</authenticated>`, as above.
 
 ## Call a service
 
@@ -115,21 +107,34 @@ c8o cache.Clear
 Responses:
 
 ```xml
-<admin service="projects.List">
+<?xml version="1.0" encoding="UTF-8"?><admin service="projects.List">
     <projects>
-        <project comment="" deployDate="n/a" deployDateTs="0" exported="12/4/26, 9:59 AM" exportedTs="1796378395000" hasFrontend="false" hasPlatform="false" name="sample_admin_api" version="1.0.0"/>
+        <project comment="" deployDate="n/a" deployDateTs="0" exported="12/4/26, 9:59 AM" exportedTs="1796378395000" hasFrontend="false" hasPlatform="false" name="sample_admin_api" version="1.0.0"/>
     </projects>
 </admin>
 ```
 
 ```xml
-<admin service="global_symbols.Add">
+<?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Add">
     <response message="Global symbol 'env.target' have been successfully declared!" state="success"/>
 </admin>
 ```
 
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Edit">
+    <response message="Global symbol 'env.target' have been successfully edited!" state="success"/>
+</admin>
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="configuration.Update">
+    <update status="ok"/>
+    <success>Configuration updated and saved</success>
+</admin>
+```
+
 ```json
-{"lines":[["Engine","2026-12-04 09:56:46,057","INFO","main","User workspace: /workspace"]],"hasMoreResults":true}
+{"lines":[["Engine","2026-12-04 11:53:52,928","INFO","main","==========================================================="],["Engine","2026-12-04 11:53:52,933","INFO","main","Web app home: \/usr\/local\/tomcat\/webapps\/convertigo"],["Engine","2026-12-04 11:53:52,933","INFO","main","User workspace: \/workspace"],["Engine","2026-12-04 11:53:52,933","INFO","main","Configuration path: \/workspace\/configuration"],["Engine","2026-12-04 11:53:52,933","INFO","main","Projects path: \/workspace\/projects"]],"hasMoreResults":true}
 ```
 
 `hasMoreResults` tells that more lines match: call `logs.Get` again with `moreResults=true` to read them.
@@ -148,8 +153,14 @@ c8o projects.Reload --data-urlencode projectName=sample_admin_api
 ```
 
 ```xml
-<admin service="projects.Deploy">
+<?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
     <message>The project 'sample_admin_api' has been successfully deployed.</message>
+</admin>
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="projects.Reload">
+    <success>The project 'sample_admin_api' has been reloaded</success>
 </admin>
 ```
 
@@ -170,26 +181,48 @@ Read the HTTP status **and** the body:
 | Redis session store unavailable | 503 | A `Retry-After` header gives the delay before retrying. |
 | Instance named by `X-C8O-Instance` unknown or unreachable | 502 | A JSON object; the `X-C8O-Instance-Unreachable` header names the instance. |
 
-Errors:
+Errors, as the server sends them:
+
+The login is refused (HTTP 200):
 
 ```xml
-<!-- 200: the symbol is already defined -->
-<admin service="global_symbols.Add">
+<?xml version="1.0" encoding="UTF-8"?><admin service="engine.Authenticate">
+    <error>Invalid authentication!
+
+Please verify your user ID and/or your password.</error>
+</admin>
+```
+
+The symbol is already defined (HTTP 200):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="global_symbols.Add">
     <response message="Error during adding the global symbol!&#10;The symbol name is already defined" state="error"/>
 </admin>
 ```
 
+The account has no role for this service (HTTP 500):
+
 ```xml
-<!-- 500: the account has no role for this service -->
-<error>
+<?xml version="1.0" encoding="UTF-8"?><error>
     <message>Authentication failure: user has not sufficient rights!</message>
 </error>
 ```
 
+The session is closed or expired, log in again (HTTP 500):
+
 ```xml
-<!-- 500: the session is closed or expired: log in again -->
-<error>
+<?xml version="1.0" encoding="UTF-8"?><error>
     <message>Authentication failure: no role defined</message>
+</error>
+```
+
+The session has asked for an XSRF token, and the call does not send it back (HTTP 500): see [XSRF token, for clients in a browser](#xsrf-token-for-clients-in-a-browser).
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><error>
+    <message>Invalid XSRF Token header for this session.</message>
+    <exception>com.twinsoft.convertigo.engine.EngineException</exception>
 </error>
 ```
 
@@ -216,6 +249,12 @@ c8o engine.Authenticate -d authType=logout
 rm -rf "$T"
 ```
 
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="engine.Authenticate">
+    <success/>
+</admin>
+```
+
 Log out at the end of each script: the session loses its roles at once. After the logout, a call with the same cookie answers HTTP 500 (`Authentication failure: no role defined`).
 
 ## Dedicated accounts
@@ -234,6 +273,14 @@ printf '%s' "$C8O_CI_PASSWORD" | c8o roles.Add \
   --data-urlencode roles=PROJECTS_CONFIG \
   --data-urlencode roles=SYMBOLS_CONFIG \
   --data-urlencode roles=HOME_VIEW
+```
+
+Each call answers:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="roles.Add">
+    <response message="User 'monitoring' have been successfully declared!" state="success"/>
+</admin>
 ```
 
 | Use | Roles | Services |
@@ -273,7 +320,7 @@ convertigo.projects=OK
 ```
 
 * `convertigo.started`: the engine is started.
-* `convertigo.database.cache`: the cache of the responses is stored in a database, and this database answers. It is `KO` when the cache is not stored in a database.
+* `convertigo.database.cache`: the cache of the responses is stored in a database, and this database answers. With the default cache, kept in files, it is `KO`, as above: this is not a failure.
 * `convertigo.session.store`: the session store answers. With Redis, it is `KO` while Redis cannot be reached, and `DEGRADED` when the server started without Redis and keeps its sessions in memory.
 * `convertigo.projects`: the projects are loaded. It is `KO` while the server starts.
 
@@ -282,15 +329,7 @@ convertigo.projects=OK
 The administration console protects its calls with an XSRF token, and so should any client that runs in a browser. A script does not need it.
 
 * Send the header `X-XSRF-Token: Fetch` with the login call. The `X-XSRF-Token` header of the response carries the token of the session.
-* **Once a client has asked for the token, every later call of its session must send it back** in the `X-XSRF-Token` header. A call without it, or with `Fetch` again, is refused:
-
-```xml
-<!-- 500: the XSRF token is missing or is not the one of the session -->
-<error>
-    <message>Invalid XSRF Token header for this session.</message>
-    <exception>com.twinsoft.convertigo.engine.EngineException</exception>
-</error>
-```
+* **Once a client has asked for the token, every later call of its session must send it back** in the `X-XSRF-Token` header. A call without it, or with `Fetch` again, answers HTTP 500 (`Invalid XSRF Token header for this session.`): see [Responses and errors](#responses-and-errors).
 
 From a page served by the Convertigo server:
 
