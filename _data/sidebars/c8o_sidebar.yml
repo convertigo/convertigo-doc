@@ -61,6 +61,12 @@ entries:
     - title: Using Convertigo Dashboard
       url: /operating-guide/using-convertigo-dashboard/
       output: web, pdf
+    - title: Administration API
+      url: /operating-guide/administration-api/
+      output: web, pdf
+    - title: Administration API reference
+      url: /operating-guide/administration-api/reference/
+      output: web
     - title: Appendixes
       url: /operating-guide/appendixes/
       output: web, pdf

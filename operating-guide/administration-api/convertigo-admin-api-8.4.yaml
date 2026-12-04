@@ -1,0 +1,3707 @@
+openapi: 3.0.3
+info:
+  title: Convertigo administration API
+  description: |
+    Administration API of the Convertigo server 8.4.x, also used by its administration console. This reference is for reading: try the calls with curl or from your own tools, on your own server.
+
+    **Calls.** `POST <server>/convertigo/admin/services/<category>.<Service>`. GET works the same way, with the parameters in the query string. Parameters travel in a URL-encoded form body or in the query string. An upload is a `multipart/form-data` body, with its options in the query string. A few services read an XML body.
+
+    **Session.** Log in with `engine.Authenticate` (`authType=login`). The server answers with a session cookie (`JSESSIONID` by default): send it back with every later call, for instance with a cookie jar. Log out with `authType=logout`.
+
+    **XSRF token.** Optional, for the clients that run in a browser. Send the header `X-XSRF-Token: Fetch` with the login call: the `X-XSRF-Token` header of the response carries the token of the session. Once a client has asked for the token, every later call of its session must send it in the `X-XSRF-Token` header: a call without it, or with `Fetch` again, is refused. The administration console always asks for it.
+
+    **Roles.** `x-roles` lists the roles accepted by a service: the session needs one of them. The administrator account holds `WEB_ADMIN` and `TEST_PLATFORM`. Dedicated accounts with narrower roles (`MONITOR_AGENT`, `MANAGER`, `PROJECTS_VIEW`, `PROJECTS_CONFIG`...) are created with `roles.Add`.
+
+    **Responses.** Each service has a fixed format: XML (`text/xml`, root element `<admin service="...">`), JSON (served as `text/javascript`), plain text or a file. Always read the body: a refused login and the failures of `global_symbols.*` and `roles.*` answer HTTP 200 with an error in the body.
+
+    **Errors.** An exception, an unknown service, a missing role, or a missing or wrong XSRF token once the session has one, answer HTTP 500 with an XML `<error>` document, even for a JSON service. When `hiding_error_information` is `true`, the errors raised before the service runs answer HTTP 200 with an empty body. Since 8.4.8, an upload over `net.upload.admin.max_size` answers 413. An unavailable Redis session store answers 503 with a `Retry-After` header.
+
+    **Cluster.** With the Redis session store, the header `X-C8O-Instance: <id>` sends the call to one instance. `engine.ListInstances` gives the ids. An unknown or unreachable instance answers HTTP 502 with a JSON body and the `X-C8O-Instance-Unreachable` header.
+  license:
+    name: AGPL-3.0 or commercial
+    url: https://www.convertigo.com/
+  version: 8.4.x
+servers:
+- url: '{origin}/convertigo/admin/services'
+  description: Admin services of your Convertigo server
+  variables:
+    origin:
+      default: https://c8o.example.com
+      description: scheme, host and port of the server
+security:
+- session: []
+- session: []
+  xsrf: []
+tags:
+- name: engine
+  description: Login, status, monitoring, start and stop of the engine
+- name: projects
+  description: Deployment, export and reload of the projects
+- name: global_symbols
+  description: Global symbols
+- name: configuration
+  description: Engine properties
+- name: roles
+  description: Dedicated user accounts and their roles
+- name: logs
+  description: Engine logs
+- name: connections
+  description: Contexts and sessions in progress
+- name: cache
+  description: Cache of the responses
+- name: certificates
+  description: Client certificates
+- name: certificates.mappings
+  description: Mappings between client certificates and projects
+- name: keys
+  description: License keys
+- name: scheduler
+  description: Scheduled jobs
+- name: trace
+  description: Trace players
+- name: user
+  description: Current user, for the client SDKs
+- name: utils
+  description: Utilities
+- name: database_objects
+  description: Project objects, for the former console
+- name: mobiles
+  description: Mobile builds
+paths:
+  /cache.Clear:
+    post:
+      tags:
+      - cache
+      summary: Clears the cache of the responses.
+      description: '**Roles:** WEB_ADMIN, CACHE_CONFIG.'
+      operationId: cache.Clear
+      responses:
+        '200':
+          description: the result of the clearing
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: cache.Clear
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CACHE_CONFIG
+  /cache.Configure:
+    post:
+      tags:
+      - cache
+      summary: Configures the cache of the responses, in files or in a database.
+      description: '**Roles:** WEB_ADMIN, CACHE_CONFIG.'
+      operationId: cache.Configure
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                cacheType:
+                  type: string
+                  description: the cache type, file by default
+                  enum:
+                  - file
+                  - database
+                create:
+                  type: string
+                  description: any value to create the cache table, for a database cache
+                cacheTableName:
+                  type: string
+                  description: the name of the cache table
+                databaseDriver:
+                  type: string
+                  description: the database type
+                  enum:
+                  - mysql
+                  - mariadb
+                  - oracle
+                  - postgresql
+                  - sqlserver
+                databaseType:
+                  type: string
+                  description: alias of databaseDriver
+                  enum:
+                  - mysql
+                  - mariadb
+                  - oracle
+                  - postgresql
+                  - sqlserver
+                databaseServerName:
+                  type: string
+                  description: the host of the database server
+                serverName:
+                  type: string
+                  description: alias of databaseServerName
+                databaseServerPort:
+                  type: integer
+                  description: the port of the database server
+                  format: int32
+                port:
+                  type: integer
+                  description: alias of databaseServerPort
+                  format: int32
+                databaseName:
+                  type: string
+                  description: the name of the database
+                user:
+                  type: string
+                  description: the database user
+                userName:
+                  type: string
+                  description: alias of user
+                password:
+                  type: string
+                  description: the password of the database user
+                userPassword:
+                  type: string
+                  description: alias of password
+      responses:
+        '200':
+          description: the result of the configuration
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: cache.Configure
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CACHE_CONFIG
+  /cache.ShowProperties:
+    post:
+      tags:
+      - cache
+      summary: Shows the configuration of the cache of the responses.
+      description: '**Roles:** WEB_ADMIN, CACHE_VIEW, CACHE_CONFIG.'
+      operationId: cache.ShowProperties
+      responses:
+        '200':
+          description: the cache type and the database settings
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: cache.ShowProperties
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CACHE_VIEW
+      - CACHE_CONFIG
+  /certificates.Configure:
+    post:
+      tags:
+      - certificates
+      summary: Sets the password, the type and the group of installed certificates.
+      description: '**Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.'
+      operationId: certificates.Configure
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - name_{i}
+              - pwd_{i}
+              type: object
+              properties:
+                name_{i}:
+                  type: string
+                  description: 'the file name of an installed certificate. Indexed: `name_0`, `name_1`... until the first missing index'
+                pwd_{i}:
+                  type: string
+                  description: 'the password of the certificate. Indexed: `pwd_0`, `pwd_1`... until the first missing index'
+                type_{i}:
+                  type: string
+                  description: 'the store type of the certificate. Indexed: `type_0`, `type_1`... until the first missing index'
+                group_{i}:
+                  type: string
+                  description: 'the group of the certificate. Indexed: `group_0`, `group_1`... until the first missing index'
+        required: true
+      responses:
+        '200':
+          description: the result of the configuration
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.Configure
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /certificates.Delete:
+    post:
+      tags:
+      - certificates
+      summary: Deletes installed certificates and their mappings.
+      description: '**Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.'
+      operationId: certificates.Delete
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - certificateName_{i}
+              type: object
+              properties:
+                certificateName_{i}:
+                  type: string
+                  description: 'the file name of a certificate to delete. Indexed: `certificateName_0`, `certificateName_1`... until the first missing index'
+        required: true
+      responses:
+        '200':
+          description: the result of the deletion
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.Delete
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /certificates.Export:
+    post:
+      tags:
+      - certificates
+      summary: Exports certificates, their configuration and their mappings as a ZIP archive.
+      description: '**Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.'
+      operationId: certificates.Export
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - elements
+              type: object
+              properties:
+                elements:
+                  type: string
+                  description: 'the selection: JSON array of objects {"category": "certificates" or "mappings", "name": ...} (JSON)'
+                certificates:
+                  type: string
+                  description: 'former form of the selection: JSON array of certificate names (JSON)'
+        required: true
+      responses:
+        '200':
+          description: the ZIP archive
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /certificates.Import:
+    post:
+      tags:
+      - certificates
+      summary: Imports a ZIP archive made by certificates.Export.
+      description: |-
+        **Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.
+
+        The file goes in a `multipart/form-data` body, its options in the query string.
+      operationId: certificates.Import
+      parameters:
+      - name: action-import
+        in: query
+        description: 'the import policy: priority-import keeps the imported values on conflict, priority-server keeps the server values, clear-import replaces everything; priority-import by default'
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+          - 'on'
+      - name: priority
+        in: query
+        description: the import policy, read when action-import is on
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: the .zip archive
+                  format: binary
+        required: true
+      responses:
+        '200':
+          description: the result of the import
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.Import
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /certificates.Install:
+    post:
+      tags:
+      - certificates
+      summary: Installs a certificate file.
+      description: |-
+        **Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.
+
+        The file goes in a `multipart/form-data` body, its options in the query string.
+      operationId: certificates.Install
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: the certificate file
+                  format: binary
+        required: true
+      responses:
+        '200':
+          description: the result of the upload
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.Install
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /certificates.List:
+    post:
+      tags:
+      - certificates
+      summary: Lists the installed certificates, their configuration and their mappings.
+      description: '**Roles:** WEB_ADMIN, CERTIFICATE_CONFIG, CERTIFICATE_VIEW.'
+      operationId: certificates.List
+      responses:
+        '200':
+          description: the certificates, the candidate files and the mappings
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+      - CERTIFICATE_VIEW
+  /certificates.Remove:
+    post:
+      tags:
+      - certificates
+      summary: Removes a certificate file and its configuration.
+      description: '**Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.'
+      operationId: certificates.Remove
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - certificateName
+              type: object
+              properties:
+                certificateName:
+                  type: string
+                  description: the file name of the certificate
+        required: true
+      responses:
+        '200':
+          description: the result of the removal
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.Remove
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /certificates.mappings.Configure:
+    post:
+      tags:
+      - certificates.mappings
+      summary: Maps certificates to projects or to virtual servers.
+      description: '**Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.'
+      operationId: certificates.mappings.Configure
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - cert_{i}
+              - targettedObject_{i}
+              type: object
+              properties:
+                targettedObject_{i}:
+                  type: string
+                  description: 'the target type of the mapping. Indexed: `targettedObject_0`, `targettedObject_1`... until the first missing index'
+                  enum:
+                  - projects
+                  - tas
+                cert_{i}:
+                  type: string
+                  description: 'the certificate name. Indexed: `cert_0`, `cert_1`... until the first missing index'
+                convProject_{i}:
+                  type: string
+                  description: 'the project, for the projects target. Indexed: `convProject_0`, `convProject_1`... until the first missing index'
+                virtualServer_{i}:
+                  type: string
+                  description: 'the virtual server, for the tas target. Indexed: `virtualServer_0`, `virtualServer_1`... until the first missing index'
+                group_{i}:
+                  type: string
+                  description: 'the group, for the tas target. Indexed: `group_0`, `group_1`... until the first missing index'
+                user_{i}:
+                  type: string
+                  description: 'the user, for the tas target. Indexed: `user_0`, `user_1`... until the first missing index'
+                project_{i}:
+                  type: string
+                  description: 'the project, for the tas target. Indexed: `project_0`, `project_1`... until the first missing index'
+        required: true
+      responses:
+        '200':
+          description: the result of the configuration
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.mappings.Configure
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /certificates.mappings.Delete:
+    post:
+      tags:
+      - certificates.mappings
+      summary: Deletes certificate mappings.
+      description: '**Roles:** WEB_ADMIN, CERTIFICATE_CONFIG.'
+      operationId: certificates.mappings.Delete
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - link_{i}
+              type: object
+              properties:
+                link_{i}:
+                  type: string
+                  description: 'a mapping to delete, as listed by certificates.List. Indexed: `link_0`, `link_1`... until the first missing index'
+        required: true
+      responses:
+        '200':
+          description: the result of the deletion
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: certificates.mappings.Delete
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CERTIFICATE_CONFIG
+  /configuration.List:
+    post:
+      tags:
+      - configuration
+      summary: Lists the engine properties by category.
+      description: '**Roles:** WEB_ADMIN, CONFIG_VIEW, CONFIG_CONFIG, LOGS_VIEW, LOGS_CONFIG, CACHE_VIEW, CACHE_CONFIG, CERTIFICATE_VIEW, CERTIFICATE_CONFIG.'
+      operationId: configuration.List
+      responses:
+        '200':
+          description: the properties by category, with their key, value, default value and description
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: configuration.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CONFIG_VIEW
+      - CONFIG_CONFIG
+      - LOGS_VIEW
+      - LOGS_CONFIG
+      - CACHE_VIEW
+      - CACHE_CONFIG
+      - CERTIFICATE_VIEW
+      - CERTIFICATE_CONFIG
+  /configuration.Update:
+    post:
+      tags:
+      - configuration
+      summary: Updates engine properties and saves them at once.
+      description: '**Roles:** WEB_ADMIN, CONFIG_CONFIG, LOGS_CONFIG, CACHE_CONFIG, CERTIFICATE_CONFIG.'
+      operationId: configuration.Update
+      requestBody:
+        description: the properties to update. A key is the property name listed by configuration.List, not its dotted key
+        content:
+          application/xml:
+            schema:
+              type: string
+            example: <configuration><property key="LOG4J_LOGGER_CEMS" value="INFO"/></configuration>
+        required: true
+      responses:
+        '200':
+          description: the update status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: configuration.Update
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CONFIG_CONFIG
+      - LOGS_CONFIG
+      - CACHE_CONFIG
+      - CERTIFICATE_CONFIG
+  /connections.Delete:
+    post:
+      tags:
+      - connections
+      summary: Removes a context, a session, or all of them but the current session.
+      description: '**Roles:** WEB_ADMIN, CONNECTIONS_CONFIG.'
+      operationId: connections.Delete
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                contextName:
+                  type: string
+                  description: the context to remove
+                sessionId:
+                  type: string
+                  description: the session to remove
+                removeAll:
+                  type: boolean
+                  description: true to remove all the contexts and the sessions, but the current session
+                purgeRedisAll:
+                  type: boolean
+                  description: true to remove all the contexts and purge all the sessions of the session store, but the current session
+      responses:
+        '200':
+          description: the result of the removal
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: connections.Delete
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CONNECTIONS_CONFIG
+  /connections.List:
+    post:
+      tags:
+      - connections
+      summary: Lists the contexts and the sessions in progress.
+      description: '**Roles:** WEB_ADMIN, CONNECTIONS_CONFIG, CONNECTIONS_VIEW.'
+      operationId: connections.List
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                session:
+                  type: string
+                  description: a session id, to list only its contexts
+                sessions:
+                  type: boolean
+                  description: false to leave out the sessions
+      responses:
+        '200':
+          description: the contexts, the sessions and their counters
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: connections.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - CONNECTIONS_CONFIG
+      - CONNECTIONS_VIEW
+  /database_objects.Get:
+    post:
+      tags:
+      - database_objects
+      summary: Gets the properties of a project object.
+      description: '**Roles:** WEB_ADMIN, PROJECT_DBO_CONFIG, PROJECT_DBO_VIEW.'
+      operationId: database_objects.Get
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - qname
+              type: object
+              properties:
+                qname:
+                  type: string
+                  description: the qualified name of the object
+        required: true
+      responses:
+        '200':
+          description: the properties of the object
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: database_objects.Get
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECT_DBO_CONFIG
+      - PROJECT_DBO_VIEW
+  /database_objects.GetChildren:
+    post:
+      tags:
+      - database_objects
+      summary: Lists the children of a project object, or the projects.
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: database_objects.GetChildren
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                qname:
+                  type: string
+                  description: the qualified name of the object; the projects when absent
+      responses:
+        '200':
+          description: the children of the object
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: database_objects.GetChildren
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /database_objects.GetIcon:
+    post:
+      tags:
+      - database_objects
+      summary: Gets the icon of a class of project objects.
+      description: '**Roles:** WEB_ADMIN, PROJECT_DBO_CONFIG, PROJECT_DBO_VIEW.'
+      operationId: database_objects.GetIcon
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - className
+              type: object
+              properties:
+                className:
+                  type: string
+                  description: the full class name of the object
+                large:
+                  type: boolean
+                  description: true for the 32 x 32 icon
+        required: true
+      responses:
+        '200':
+          description: the icon
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECT_DBO_CONFIG
+      - PROJECT_DBO_VIEW
+  /database_objects.Set:
+    post:
+      tags:
+      - database_objects
+      summary: Sets properties of a project object.
+      description: '**Roles:** WEB_ADMIN, PROJECT_DBO_CONFIG.'
+      operationId: database_objects.Set
+      requestBody:
+        description: the object, with its qname attribute and the properties to set
+        content:
+          application/xml:
+            schema:
+              type: string
+        required: true
+      responses:
+        '200':
+          description: the save status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: database_objects.Set
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECT_DBO_CONFIG
+  /engine.Authenticate:
+    post:
+      tags:
+      - engine
+      summary: Logs in or out.
+      description: '**No authentication.**'
+      operationId: engine.Authenticate
+      parameters:
+      - name: X-XSRF-Token
+        in: header
+        description: Fetch to receive the XSRF token of the new session in the X-XSRF-Token response header
+        schema:
+          type: string
+          example: Fetch
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - authType
+              type: object
+              properties:
+                authType:
+                  type: string
+                  description: login to log in, any other value to log out
+                  enum:
+                  - login
+                  - logout
+                authUserName:
+                  type: string
+                  description: the user name, to log in
+                authPassword:
+                  type: string
+                  description: the password, to log in
+                authToken:
+                  type: string
+                  description: the token of the embedded views of the Eclipse Studio, not used on a server
+        required: true
+      responses:
+        '200':
+          description: the authentication status, the user and its roles
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.Authenticate
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /engine.CheckAuthentication:
+    post:
+      tags:
+      - engine
+      summary: Tells whether the session is logged in.
+      description: '**No authentication.**'
+      operationId: engine.CheckAuthentication
+      responses:
+        '200':
+          description: the authentication status, the user and its roles
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.CheckAuthentication
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /engine.GetEnvironmentVariablesJson:
+    post:
+      tags:
+      - engine
+      summary: Lists the environment variables of the engine process.
+      description: |-
+        **Roles:** TEST_PLATFORM, SYMBOLS_VIEW, HOME_VIEW, HOME_CONFIG.
+
+        The JSON response is served as `text/javascript`.
+      operationId: engine.GetEnvironmentVariablesJson
+      responses:
+        '200':
+          description: the environment variables
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - SYMBOLS_VIEW
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.GetEnvironmentVariablesList:
+    post:
+      tags:
+      - engine
+      summary: Lists the environment variables of the engine process.
+      description: '**Roles:** TEST_PLATFORM, SYMBOLS_VIEW, HOME_VIEW, HOME_CONFIG.'
+      operationId: engine.GetEnvironmentVariablesList
+      responses:
+        '200':
+          description: the environment variables
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.GetEnvironmentVariablesList
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - SYMBOLS_VIEW
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.GetJavaSystemProperties:
+    post:
+      tags:
+      - engine
+      summary: Lists the Java system properties.
+      description: '**Roles:** TEST_PLATFORM, HOME_VIEW, HOME_CONFIG.'
+      operationId: engine.GetJavaSystemProperties
+      responses:
+        '200':
+          description: the Java system properties
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.GetJavaSystemProperties
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.GetJavaSystemPropertiesJson:
+    post:
+      tags:
+      - engine
+      summary: Lists the Java system properties.
+      description: |-
+        **Roles:** TEST_PLATFORM, HOME_VIEW, HOME_CONFIG.
+
+        The JSON response is served as `text/javascript`.
+      operationId: engine.GetJavaSystemPropertiesJson
+      responses:
+        '200':
+          description: the Java system properties
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.GetStatus:
+    post:
+      tags:
+      - engine
+      summary: Gets the versions, the license and the start time of the engine.
+      description: '**Roles:** TEST_PLATFORM, HOME_VIEW, HOME_CONFIG.'
+      operationId: engine.GetStatus
+      responses:
+        '200':
+          description: the engine status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.GetStatus
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.GetSystemInformation:
+    post:
+      tags:
+      - engine
+      summary: 'Gets the system information: JVM, memory, CPU and network.'
+      description: '**Roles:** TEST_PLATFORM, HOME_VIEW, HOME_CONFIG.'
+      operationId: engine.GetSystemInformation
+      parameters:
+      - name: User-Agent
+        in: header
+        description: the client, reported in the response
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the system information
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.GetSystemInformation
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.JsonMonitor:
+    post:
+      tags:
+      - engine
+      summary: 'Gets the monitoring data: memory, threads, contexts, sessions and requests.'
+      description: |-
+        **Roles:** WEB_ADMIN, MONITOR_AGENT, HOME_VIEW, HOME_CONFIG.
+
+        The JSON response is served as `text/javascript`.
+      operationId: engine.JsonMonitor
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                init:
+                  type: boolean
+                  description: true to add the history of the data
+      responses:
+        '200':
+          description: the monitoring data
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MONITOR_AGENT
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.JsonStatus:
+    post:
+      tags:
+      - engine
+      summary: Gets the version, the build and the license of the engine.
+      description: |-
+        **Roles:** WEB_ADMIN, MONITOR_AGENT, HOME_VIEW, HOME_CONFIG.
+
+        The JSON response is served as `text/javascript`.
+      operationId: engine.JsonStatus
+      parameters:
+      - name: User-Agent
+        in: header
+        description: the client, reported in the response
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the engine status
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MONITOR_AGENT
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.ListInstances:
+    post:
+      tags:
+      - engine
+      summary: Lists the instances of the cluster.
+      description: |-
+        **Roles:** AUTHENTICATED.
+
+        The JSON response is served as `text/javascript`.
+      operationId: engine.ListInstances
+      responses:
+        '200':
+          description: the instances of the cluster and the current one
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - AUTHENTICATED
+  /engine.Monitor:
+    post:
+      tags:
+      - engine
+      summary: 'Gets the monitoring data: memory, threads, contexts, sessions and requests.'
+      description: '**Roles:** WEB_ADMIN, MONITOR_AGENT, HOME_VIEW, HOME_CONFIG.'
+      operationId: engine.Monitor
+      responses:
+        '200':
+          description: the monitoring data
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.Monitor
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MONITOR_AGENT
+      - HOME_VIEW
+      - HOME_CONFIG
+  /engine.PerformGC:
+    post:
+      tags:
+      - engine
+      summary: Runs the Java garbage collector.
+      description: '**Roles:** WEB_ADMIN, MANAGER, HOME_CONFIG.'
+      operationId: engine.PerformGC
+      responses:
+        '200':
+          description: the result of the garbage collection
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.PerformGC
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MANAGER
+      - HOME_CONFIG
+  /engine.ResetRequestsDuration:
+    post:
+      tags:
+      - engine
+      summary: Resets the statistics of the request durations.
+      description: '**Roles:** WEB_ADMIN, MANAGER, HOME_CONFIG.'
+      operationId: engine.ResetRequestsDuration
+      responses:
+        '200':
+          description: the result of the reset
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.ResetRequestsDuration
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MANAGER
+      - HOME_CONFIG
+  /engine.Restart:
+    post:
+      tags:
+      - engine
+      summary: Restarts the engine.
+      description: '**Roles:** WEB_ADMIN, MANAGER, HOME_CONFIG.'
+      operationId: engine.Restart
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                hard:
+                  type: boolean
+                  description: true to exit the Java process, for a container to restart it; otherwise the engine restarts in the same process
+      responses:
+        '200':
+          description: the restart status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.Restart
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MANAGER
+      - HOME_CONFIG
+  /engine.Start:
+    post:
+      tags:
+      - engine
+      summary: Starts the engine.
+      description: '**Roles:** WEB_ADMIN, MANAGER, HOME_CONFIG.'
+      operationId: engine.Start
+      responses:
+        '200':
+          description: the start status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.Start
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MANAGER
+      - HOME_CONFIG
+  /engine.Stop:
+    post:
+      tags:
+      - engine
+      summary: Stops the engine.
+      description: '**Roles:** WEB_ADMIN, MANAGER, HOME_CONFIG.'
+      operationId: engine.Stop
+      responses:
+        '200':
+          description: the stop status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: engine.Stop
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - MANAGER
+      - HOME_CONFIG
+  /engine.Supervision:
+    post:
+      tags:
+      - engine
+      summary: Tells whether the engine, the cache, the session store and the projects are ready.
+      description: '**No authentication.**'
+      operationId: engine.Supervision
+      responses:
+        '200':
+          description: one key=value line each for convertigo.started, convertigo.database.cache, convertigo.session.store and convertigo.projects; the value is OK or KO, or DEGRADED for convertigo.session.store
+          content:
+            text/plain:
+              schema:
+                type: string
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /global_symbols.Add:
+    post:
+      tags:
+      - global_symbols
+      summary: Adds a global symbol.
+      description: '**Roles:** WEB_ADMIN, SYMBOLS_CONFIG.'
+      operationId: global_symbols.Add
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - symbolName
+              - symbolValue
+              type: object
+              properties:
+                symbolName:
+                  type: string
+                  description: the symbol name
+                symbolValue:
+                  type: string
+                  description: the symbol value
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: global_symbols.Add
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+  /global_symbols.Create:
+    post:
+      tags:
+      - global_symbols
+      summary: Defines the global symbols a project uses without definition, with their default values.
+      description: '**Roles:** WEB_ADMIN, SYMBOLS_CONFIG.'
+      operationId: global_symbols.Create
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: global_symbols.Create
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+  /global_symbols.Delete:
+    post:
+      tags:
+      - global_symbols
+      summary: Deletes a global symbol.
+      description: '**Roles:** WEB_ADMIN, SYMBOLS_CONFIG.'
+      operationId: global_symbols.Delete
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - symbolName
+              type: object
+              properties:
+                symbolName:
+                  type: string
+                  description: the symbol name
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: global_symbols.Delete
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+  /global_symbols.DeleteAll:
+    post:
+      tags:
+      - global_symbols
+      summary: Deletes all the global symbols.
+      description: '**Roles:** WEB_ADMIN, SYMBOLS_CONFIG.'
+      operationId: global_symbols.DeleteAll
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: global_symbols.DeleteAll
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+  /global_symbols.Edit:
+    post:
+      tags:
+      - global_symbols
+      summary: Renames a global symbol or changes its value.
+      description: '**Roles:** WEB_ADMIN, SYMBOLS_CONFIG.'
+      operationId: global_symbols.Edit
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - oldSymbolName
+              - symbolName
+              - symbolValue
+              type: object
+              properties:
+                oldSymbolName:
+                  type: string
+                  description: the current name of the symbol
+                symbolName:
+                  type: string
+                  description: the new name of the symbol
+                symbolValue:
+                  type: string
+                  description: the new value of the symbol
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: global_symbols.Edit
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+  /global_symbols.Export:
+    post:
+      tags:
+      - global_symbols
+      summary: Exports global symbols as a .properties file.
+      description: '**Roles:** WEB_ADMIN, SYMBOLS_CONFIG, SYMBOLS_VIEW.'
+      operationId: global_symbols.Export
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - symbols
+              type: object
+              properties:
+                symbols:
+                  type: string
+                  description: 'the symbols to export: JSON array of objects {"name": ...} (JSON)'
+        required: true
+      responses:
+        '200':
+          description: the .properties file
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+      - SYMBOLS_VIEW
+  /global_symbols.Import:
+    post:
+      tags:
+      - global_symbols
+      summary: Imports global symbols from a .properties file.
+      description: |-
+        **Roles:** WEB_ADMIN, SYMBOLS_CONFIG.
+
+        The file goes in a `multipart/form-data` body, its options in the query string.
+      operationId: global_symbols.Import
+      parameters:
+      - name: action-import
+        in: query
+        description: 'the import policy: priority-import keeps the imported values on conflict, priority-server keeps the server values, clear-import replaces everything; priority-server by default'
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+          - 'on'
+      - name: priority
+        in: query
+        description: the import policy, read when action-import is on
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: the .properties file
+                  format: binary
+        required: true
+      responses:
+        '200':
+          description: the result of the import
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: global_symbols.Import
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+  /global_symbols.List:
+    post:
+      tags:
+      - global_symbols
+      summary: Lists the global symbols.
+      description: '**Roles:** WEB_ADMIN, SYMBOLS_CONFIG, SYMBOLS_VIEW.'
+      operationId: global_symbols.List
+      responses:
+        '200':
+          description: the global symbols and the default symbols
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: global_symbols.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SYMBOLS_CONFIG
+      - SYMBOLS_VIEW
+  /keys.List:
+    post:
+      tags:
+      - keys
+      summary: Lists the license keys.
+      description: '**Roles:** WEB_ADMIN, KEYS_CONFIG, KEYS_VIEW. Not available in the cloud.'
+      operationId: keys.List
+      responses:
+        '200':
+          description: the license keys and their state
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: keys.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - KEYS_CONFIG
+      - KEYS_VIEW
+      x-cloud-forbidden: true
+  /keys.Remove:
+    post:
+      tags:
+      - keys
+      summary: Removes license keys.
+      description: '**Roles:** WEB_ADMIN, KEYS_CONFIG.'
+      operationId: keys.Remove
+      requestBody:
+        description: the keys to remove
+        content:
+          application/xml:
+            schema:
+              type: string
+            example: <keys><key text="..."/></keys>
+        required: true
+      responses:
+        '200':
+          description: the removed keys
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: keys.Remove
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - KEYS_CONFIG
+  /keys.Update:
+    post:
+      tags:
+      - keys
+      summary: Adds license keys.
+      description: '**Roles:** WEB_ADMIN, KEYS_CONFIG.'
+      operationId: keys.Update
+      requestBody:
+        description: the keys to add
+        content:
+          application/xml:
+            schema:
+              type: string
+            example: <keys><key text="..."/></keys>
+        required: true
+      responses:
+        '200':
+          description: the result for each key
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: keys.Update
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - KEYS_CONFIG
+  /logs.Add:
+    post:
+      tags:
+      - logs
+      summary: Writes the logs of a client application in the engine log.
+      description: |-
+        **No authentication.**
+
+        The JSON response is served as `text/javascript`.
+      operationId: logs.Add
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - env
+              - logs
+              type: object
+              properties:
+                logs:
+                  type: string
+                  description: the log lines, as sent by the client SDKs (JSON)
+                env:
+                  type: string
+                  description: the environment of the client, with its uid (JSON)
+        required: true
+      responses:
+        '200':
+          description: the result of the write
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+      x-also-at: /convertigo/services/logs.Add
+  /logs.Download:
+    post:
+      tags:
+      - logs
+      summary: Downloads the engine logs as a ZIP archive.
+      description: '**Roles:** WEB_ADMIN, LOGS_CONFIG, LOGS_VIEW.'
+      operationId: logs.Download
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                filter:
+                  type: string
+                  description: a JavaScript condition on the line fields category, time, level, thread and message, where and and or are allowed, for instance level == "ERROR"
+                nbLines:
+                  type: integer
+                  description: ignored by the download
+                  format: int32
+                timeout:
+                  type: integer
+                  description: ignored by the download
+                  format: int32
+                moreResults:
+                  type: boolean
+                  description: ignored by the download
+                startDate:
+                  type: string
+                  description: the date of the first line (format `yyyy-MM-dd HH:mm:ss,SSS`)
+                endDate:
+                  type: string
+                  description: the date of the last line (format `yyyy-MM-dd HH:mm:ss,SSS`)
+      responses:
+        '200':
+          description: the ZIP archive of the lines and the options
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - LOGS_CONFIG
+      - LOGS_VIEW
+  /logs.Get:
+    post:
+      tags:
+      - logs
+      summary: Reads the engine logs.
+      description: |-
+        **Roles:** WEB_ADMIN, LOGS_CONFIG, LOGS_VIEW.
+
+        The JSON response is served as `text/javascript`.
+      operationId: logs.Get
+      parameters:
+      - name: Admin-Instance
+        in: header
+        description: an id of the reader, to keep several reads apart in one session
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                filter:
+                  type: string
+                  description: a JavaScript condition on the line fields category, time, level, thread and message, where and and or are allowed, for instance level == "ERROR"
+                nbLines:
+                  type: integer
+                  description: the maximum number of lines to return
+                  format: int32
+                timeout:
+                  type: integer
+                  description: the time limit of the read, in milliseconds
+                  format: int32
+                moreResults:
+                  type: boolean
+                  description: true to continue the previous read of the session
+                startDate:
+                  type: string
+                  description: the date of the first line (format `yyyy-MM-dd HH:mm:ss,SSS`)
+                endDate:
+                  type: string
+                  description: the date of the last line (format `yyyy-MM-dd HH:mm:ss,SSS`)
+                realtime:
+                  type: boolean
+                  description: true to wait for the new lines
+                live:
+                  type: boolean
+                  description: true to follow the new lines by long polling
+                clear:
+                  type: boolean
+                  description: with live, true to restart the follow
+      responses:
+        '200':
+          description: the log lines and hasMoreResults
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - LOGS_CONFIG
+      - LOGS_VIEW
+  /logs.Purge:
+    post:
+      tags:
+      - logs
+      summary: Lists the log files or deletes the old ones.
+      description: '**Roles:** WEB_ADMIN, LOGS_CONFIG.'
+      operationId: logs.Purge
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - action
+              type: object
+              properties:
+                action:
+                  type: string
+                  description: what to do
+                  enum:
+                  - list_files
+                  - delete_files
+                date:
+                  type: string
+                  description: with delete_files, the date of the last file to delete (format `yyyy-MM-dd HH:mm:ss,SSS`)
+        required: true
+      responses:
+        '200':
+          description: the dates of the listed or deleted files
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: logs.Purge
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - LOGS_CONFIG
+  /mobiles.GetBuildStatus:
+    post:
+      tags:
+      - mobiles
+      summary: Gets the status of a mobile build.
+      description: '**No authentication.**'
+      operationId: mobiles.GetBuildStatus
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - platform
+              - project
+              type: object
+              properties:
+                project:
+                  type: string
+                  description: the project name
+                platform:
+                  type: string
+                  description: the mobile platform name
+        required: true
+      responses:
+        '200':
+          description: the build status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: mobiles.GetBuildStatus
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /mobiles.GetLocalRevision:
+    post:
+      tags:
+      - mobiles
+      summary: Gets the revision of the local mobile resources.
+      description: '**Roles:** TEST_PLATFORM, PROJECTS_CONFIG, PROJECTS_VIEW.'
+      operationId: mobiles.GetLocalRevision
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - platform
+              - project
+              type: object
+              properties:
+                project:
+                  type: string
+                  description: the project name
+                platform:
+                  type: string
+                  description: the mobile platform name
+        required: true
+      responses:
+        '200':
+          description: the local revision
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: mobiles.GetLocalRevision
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - PROJECTS_CONFIG
+      - PROJECTS_VIEW
+  /mobiles.GetPackage:
+    post:
+      tags:
+      - mobiles
+      summary: Downloads the package of a mobile build.
+      description: '**No authentication.**'
+      operationId: mobiles.GetPackage
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - platform
+              - project
+              type: object
+              properties:
+                project:
+                  type: string
+                  description: the project name
+                platform:
+                  type: string
+                  description: the mobile platform name
+        required: true
+      responses:
+        '200':
+          description: the package
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /mobiles.GetResources:
+    post:
+      tags:
+      - mobiles
+      summary: Gets the mobile resources for a flash update.
+      description: |-
+        **No authentication.**
+
+        The JSON response is served as `text/javascript`.
+      operationId: mobiles.GetResources
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - platform
+              - project
+              type: object
+              properties:
+                project:
+                  type: string
+                  description: the project name
+                platform:
+                  type: string
+                  description: the mobile platform name
+                uuid:
+                  type: string
+                  description: the id of the device
+        required: true
+      responses:
+        '200':
+          description: the flash update state and the resources
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /mobiles.GetSourcePackage:
+    post:
+      tags:
+      - mobiles
+      summary: Downloads the source package of a mobile application.
+      description: '**No authentication.**'
+      operationId: mobiles.GetSourcePackage
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - platform
+              - project
+              type: object
+              properties:
+                project:
+                  type: string
+                  description: the project name
+                platform:
+                  type: string
+                  description: the mobile platform name
+        required: true
+      responses:
+        '200':
+          description: the source package
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /mobiles.LaunchBuild:
+    post:
+      tags:
+      - mobiles
+      summary: Launches a mobile build.
+      description: '**No authentication.**'
+      operationId: mobiles.LaunchBuild
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - platform
+              - project
+              type: object
+              properties:
+                project:
+                  type: string
+                  description: the project name
+                platform:
+                  type: string
+                  description: the mobile platform name
+        required: true
+      responses:
+        '200':
+          description: the build status
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: mobiles.LaunchBuild
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+  /projects.CheckDependencies:
+    post:
+      tags:
+      - projects
+      summary: Loads the projects referenced by the deployed projects.
+      description: '**Roles:** WEB_ADMIN, PROJECTS_CONFIG.'
+      operationId: projects.CheckDependencies
+      responses:
+        '200':
+          description: whether the check loaded projects
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.CheckDependencies
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECTS_CONFIG
+  /projects.Delete:
+    post:
+      tags:
+      - projects
+      summary: Deletes a project and its .car archive.
+      description: '**Roles:** WEB_ADMIN, PROJECTS_CONFIG.'
+      operationId: projects.Delete
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+        required: true
+      responses:
+        '200':
+          description: the result of the deletion
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.Delete
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECTS_CONFIG
+  /projects.Deploy:
+    post:
+      tags:
+      - projects
+      summary: Deploys a project archive.
+      description: |-
+        **Roles:** WEB_ADMIN, TRIAL, PROJECTS_CONFIG.
+
+        The file goes in a `multipart/form-data` body, its options in the query string.
+      operationId: projects.Deploy
+      parameters:
+      - name: bAssembleXsl
+        in: query
+        description: true to assemble the XSL style sheets of the project
+        schema:
+          type: boolean
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: the .car or .zip archive of the project
+                  format: binary
+        required: true
+      responses:
+        '200':
+          description: the result of the deployment
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.Deploy
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - TRIAL
+      - PROJECTS_CONFIG
+  /projects.DeployBundle:
+    post:
+      tags:
+      - projects
+      summary: Deploys several project archives, in the order of their dependencies. Since 8.4.8.
+      description: '**Roles:** WEB_ADMIN, TRIAL, PROJECTS_CONFIG.'
+      operationId: projects.DeployBundle
+      parameters:
+      - name: bAssembleXsl
+        in: query
+        description: true to assemble the XSL style sheets of the projects
+        schema:
+          type: boolean
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: array
+                  description: a .car or .zip archive of a project; repeat the part for several archives. Repeat the parameter for several values
+                  items:
+                    type: string
+                    format: binary
+        required: true
+      responses:
+        '200':
+          description: the result of each project
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.DeployBundle
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - TRIAL
+      - PROJECTS_CONFIG
+      x-since: 8.4.8
+  /projects.Export:
+    post:
+      tags:
+      - projects
+      summary: Exports a project as a .car archive.
+      description: '**Roles:** WEB_ADMIN, PROJECTS_CONFIG.'
+      operationId: projects.Export
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+                exportOptions:
+                  type: string
+                  description: 'the export options to change, as a JSON object of booleans, for instance {"includeTestCase": false}: includeTestCase, includeStubs, includeMobileApp, includeMobileAppAssets, includeMobileDataset, includeMobilePlatformsAssets; all true by default (JSON)'
+        required: true
+      responses:
+        '200':
+          description: the .car archive
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECTS_CONFIG
+  /projects.ExportBundle:
+    post:
+      tags:
+      - projects
+      summary: Exports several projects as a ZIP archive of .car archives. Since 8.4.8.
+      description: '**Roles:** WEB_ADMIN, PROJECTS_CONFIG.'
+      operationId: projects.ExportBundle
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projects
+              type: object
+              properties:
+                projects:
+                  type: string
+                  description: 'the projects to export: JSON array of project names (JSON)'
+                includeProjects:
+                  type: string
+                  description: 'projects to add: JSON array of project names (JSON)'
+                excludeProjects:
+                  type: string
+                  description: 'projects to leave out: JSON array of project names (JSON)'
+                includeDependencies:
+                  type: boolean
+                  description: true to add the projects they depend on
+                exportOptions:
+                  type: string
+                  description: 'the export options to change, as a JSON object of booleans, for instance {"includeTestCase": false}: includeTestCase, includeStubs, includeMobileApp, includeMobileAppAssets, includeMobileDataset, includeMobilePlatformsAssets; all true by default (JSON)'
+        required: true
+      responses:
+        '200':
+          description: the ZIP archive
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECTS_CONFIG
+      x-since: 8.4.8
+  /projects.ExportOptions:
+    post:
+      tags:
+      - projects
+      summary: Lists the export options that apply to a project.
+      description: '**Roles:** TEST_PLATFORM, PROJECTS_CONFIG, PROJECTS_VIEW.'
+      operationId: projects.ExportOptions
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+        required: true
+      responses:
+        '200':
+          description: the export options of the project
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.ExportOptions
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - PROJECTS_CONFIG
+      - PROJECTS_VIEW
+  /projects.GetStatistic:
+    post:
+      tags:
+      - projects
+      summary: Counts the objects of a project by type.
+      description: '**Roles:** TEST_PLATFORM, PROJECTS_CONFIG, PROJECTS_VIEW.'
+      operationId: projects.GetStatistic
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+        required: true
+      responses:
+        '200':
+          description: the statistics of the project
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.GetStatistic
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - PROJECTS_CONFIG
+      - PROJECTS_VIEW
+  /projects.GetTestPlatform:
+    post:
+      tags:
+      - projects
+      summary: Describes a project for the test platform.
+      description: '**Roles:** TEST_PLATFORM, PROJECTS_CONFIG, PROJECTS_VIEW.'
+      operationId: projects.GetTestPlatform
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the name of the project to retrieve
+                lang:
+                  type: string
+                  description: optional preferred language for multilingual comments
+      responses:
+        '200':
+          description: the objects and properties of the project
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.GetTestPlatform
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - PROJECTS_CONFIG
+      - PROJECTS_VIEW
+  /projects.GetUndefinedSymbols:
+    post:
+      tags:
+      - projects
+      summary: Lists the global symbols a project uses without definition.
+      description: '**Roles:** TEST_PLATFORM, PROJECTS_CONFIG, PROJECTS_VIEW.'
+      operationId: projects.GetUndefinedSymbols
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the name of the project to retrieve undefined global symbols
+      responses:
+        '200':
+          description: the undefined global symbols of the project
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.GetUndefinedSymbols
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - PROJECTS_CONFIG
+      - PROJECTS_VIEW
+  /projects.ImportURL:
+    post:
+      tags:
+      - projects
+      summary: Imports a project from a project reference or from the URL of a .car archive.
+      description: '**Roles:** WEB_ADMIN, PROJECTS_CONFIG.'
+      operationId: projects.ImportURL
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - url
+              type: object
+              properties:
+                url:
+                  type: string
+                  description: a project reference, as in a project dependency, or the http(s) URL of a .car archive
+        required: true
+      responses:
+        '200':
+          description: the result of the import
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.ImportURL
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECTS_CONFIG
+  /projects.List:
+    post:
+      tags:
+      - projects
+      summary: Lists the deployed projects.
+      description: '**Roles:** TEST_PLATFORM, PROJECTS_CONFIG, PROJECTS_VIEW, CERTIFICATE_CONFIG, CERTIFICATE_VIEW.'
+      operationId: projects.List
+      responses:
+        '200':
+          description: the projects with their version, deployment date and undefined symbols
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - TEST_PLATFORM
+      - PROJECTS_CONFIG
+      - PROJECTS_VIEW
+      - CERTIFICATE_CONFIG
+      - CERTIFICATE_VIEW
+  /projects.PreviewBundle:
+    post:
+      tags:
+      - projects
+      summary: Lists the projects an export of several projects would contain. Since 8.4.8.
+      description: '**Roles:** WEB_ADMIN, PROJECTS_CONFIG.'
+      operationId: projects.PreviewBundle
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projects
+              type: object
+              properties:
+                projects:
+                  type: string
+                  description: 'the projects to export: JSON array of project names (JSON)'
+                includeProjects:
+                  type: string
+                  description: 'projects to add: JSON array of project names (JSON)'
+                excludeProjects:
+                  type: string
+                  description: 'projects to leave out: JSON array of project names (JSON)'
+                includeDependencies:
+                  type: boolean
+                  description: true to add the projects they depend on
+        required: true
+      responses:
+        '200':
+          description: the projects of the bundle
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.PreviewBundle
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECTS_CONFIG
+      x-since: 8.4.8
+  /projects.Reload:
+    post:
+      tags:
+      - projects
+      summary: Reloads a project from its files.
+      description: '**Roles:** WEB_ADMIN, PROJECTS_CONFIG.'
+      operationId: projects.Reload
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+        required: true
+      responses:
+        '200':
+          description: the result of the reload
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: projects.Reload
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - PROJECTS_CONFIG
+  /projects.Thumbnail:
+    post:
+      tags:
+      - projects
+      summary: Gets the thumbnail image of a project.
+      description: '**Roles:** TEST_PLATFORM, PROJECTS_CONFIG, PROJECTS_VIEW. Never checks the XSRF token.'
+      operationId: projects.Thumbnail
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+        required: true
+      responses:
+        '200':
+          description: the image
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      security:
+      - session: []
+      x-roles:
+      - TEST_PLATFORM
+      - PROJECTS_CONFIG
+      - PROJECTS_VIEW
+      x-xsrf-check: false
+  /roles.Add:
+    post:
+      tags:
+      - roles
+      summary: Creates a user account with its roles.
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: roles.Add
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - password
+              - roles
+              - username
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: the user name, other than admin
+                password:
+                  type: string
+                  description: the password
+                roles:
+                  type: array
+                  description: a role of the account, for instance PROJECTS_VIEW. Repeat the parameter for several values
+                  items:
+                    type: string
+                    example: PROJECTS_VIEW
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: roles.Add
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /roles.Create:
+    post:
+      tags:
+      - roles
+      summary: Defines the global symbols a project uses without definition, like global_symbols.Create.
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: roles.Create
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - projectName
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: the project name
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: roles.Create
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /roles.Delete:
+    post:
+      tags:
+      - roles
+      summary: Deletes a user account.
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: roles.Delete
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - username
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: the user name
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: roles.Delete
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /roles.DeleteAll:
+    post:
+      tags:
+      - roles
+      summary: Deletes all the user accounts.
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: roles.DeleteAll
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: roles.DeleteAll
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /roles.Edit:
+    post:
+      tags:
+      - roles
+      summary: 'Changes a user account: name, password or roles.'
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: roles.Edit
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - oldUsername
+              - username
+              type: object
+              properties:
+                oldUsername:
+                  type: string
+                  description: the current user name
+                username:
+                  type: string
+                  description: the new user name
+                password:
+                  type: string
+                  description: the new password
+                roles:
+                  type: array
+                  description: a role of the account. Repeat the parameter for several values
+                  items:
+                    type: string
+                    example: PROJECTS_VIEW
+        required: true
+      responses:
+        '200':
+          description: the response state and message
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: roles.Edit
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /roles.Export:
+    post:
+      tags:
+      - roles
+      summary: Exports user accounts as a JSON file.
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: roles.Export
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - users
+              type: object
+              properties:
+                users:
+                  type: string
+                  description: 'the accounts to export: JSON objects {"name": ...} separated by commas, without the enclosing brackets (JSON)'
+        required: true
+      responses:
+        '200':
+          description: the JSON file
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /roles.Import:
+    post:
+      tags:
+      - roles
+      summary: Imports user accounts from a JSON file made by roles.Export.
+      description: |-
+        **Roles:** WEB_ADMIN.
+
+        The file goes in a `multipart/form-data` body, its options in the query string.
+      operationId: roles.Import
+      parameters:
+      - name: action-import
+        in: query
+        description: 'the import policy: priority-import keeps the imported accounts on conflict, priority-server keeps the server accounts, clear-import replaces everything'
+        required: true
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+          - 'on'
+      - name: priority
+        in: query
+        description: the import policy, read when action-import is on
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: the .json file
+                  format: binary
+        required: true
+      responses:
+        '200':
+          description: the result of the import
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: roles.Import
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /roles.List:
+    post:
+      tags:
+      - roles
+      summary: Lists the user accounts and the roles they can receive.
+      description: '**Roles:** WEB_ADMIN.'
+      operationId: roles.List
+      responses:
+        '200':
+          description: the users and their roles
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: roles.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+  /scheduler.CreateScheduledElements:
+    post:
+      tags:
+      - scheduler
+      summary: Creates, changes or deletes a job, a schedule or a scheduled job.
+      description: '**Roles:** WEB_ADMIN, SCHEDULER_CONFIG.'
+      operationId: scheduler.CreateScheduledElements
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - description
+              - enabled
+              - name
+              - type
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: the kind of element
+                  enum:
+                  - schedulerNewScheduledJob
+                  - schedulerNewTransactionConvertigoJob
+                  - schedulerNewSequenceConvertigoJob
+                  - schedulerNewJobGroupJob
+                  - schedulerNewScheduleCron
+                  - schedulerNewScheduleRunNow
+                edit:
+                  type: string
+                  description: any value to change the element named exname
+                del:
+                  type: string
+                  description: any value to delete the element named exname
+                exname:
+                  type: string
+                  description: the current name of the element, to change or delete it
+                name:
+                  type: string
+                  description: the name of the element
+                description:
+                  type: string
+                  description: the description of the element
+                enabled:
+                  type: boolean
+                  description: true to enable the element
+                jobName:
+                  type: string
+                  description: the job, for a scheduled job
+                scheduleName:
+                  type: string
+                  description: the schedule, for a scheduled job
+                cron:
+                  type: string
+                  description: the cron expression, for a cron schedule
+                parallelJob:
+                  type: integer
+                  description: the number of jobs run in parallel, for a job group
+                  format: int32
+                jobsname:
+                  type: array
+                  description: a job of the job group. Repeat the parameter for several values
+                  items:
+                    type: string
+                context:
+                  type: string
+                  description: the context name, for a transaction or sequence job
+                project:
+                  type: string
+                  description: the project, for a transaction or sequence job
+                writeOutput:
+                  type: boolean
+                  description: true to write the output, for a transaction or sequence job
+                connector:
+                  type: string
+                  description: the connector, for a transaction job
+                transaction:
+                  type: string
+                  description: the transaction, for a transaction job
+                sequence:
+                  type: string
+                  description: the sequence, for a sequence job
+                requestable_parameter_*:
+                  type: array
+                  description: a parameter of the transaction or the sequence, after the prefix. Any parameter starting with `requestable_parameter_`. Repeat the parameter for several values
+                  items:
+                    type: string
+                parameters:
+                  type: string
+                  description: the test case to run instead of the parameters, 0 for none
+        required: true
+      responses:
+        '200':
+          description: the result, or the problems of the element
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: scheduler.CreateScheduledElements
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SCHEDULER_CONFIG
+  /scheduler.CronCalculator:
+    post:
+      tags:
+      - scheduler
+      summary: Computes the next run times of a cron expression.
+      description: '**Roles:** WEB_ADMIN, SCHEDULER_CONFIG, SCHEDULER_VIEW.'
+      operationId: scheduler.CronCalculator
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - input
+              - iteration
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: the schedule name
+                iteration:
+                  type: integer
+                  description: the number of run times to compute
+                  format: int32
+                input:
+                  type: string
+                  description: the cron expression, possibly between brackets
+        required: true
+      responses:
+        '200':
+          description: the next run times
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: scheduler.CronCalculator
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SCHEDULER_CONFIG
+      - SCHEDULER_VIEW
+  /scheduler.Export:
+    post:
+      tags:
+      - scheduler
+      summary: Exports scheduler elements as a scheduler.xml file.
+      description: '**Roles:** WEB_ADMIN, SCHEDULER_CONFIG, SCHEDULER_VIEW.'
+      operationId: scheduler.Export
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              required:
+              - elements
+              type: object
+              properties:
+                elements:
+                  type: string
+                  description: 'the selection: JSON array of objects {"category": "jobs", "schedules" or "scheduledJobs", "name": ...} (JSON)'
+        required: true
+      responses:
+        '200':
+          description: the scheduler.xml file
+          content:
+            application/xml:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SCHEDULER_CONFIG
+      - SCHEDULER_VIEW
+  /scheduler.Import:
+    post:
+      tags:
+      - scheduler
+      summary: Imports scheduler elements from a scheduler.xml file.
+      description: |-
+        **Roles:** WEB_ADMIN, SCHEDULER_CONFIG.
+
+        The file goes in a `multipart/form-data` body, its options in the query string.
+      operationId: scheduler.Import
+      parameters:
+      - name: action-import
+        in: query
+        description: 'the import policy: priority-import keeps the imported values on conflict, priority-server keeps the server values, clear-import replaces everything; priority-import by default'
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+          - 'on'
+      - name: priority
+        in: query
+        description: the import policy, read when action-import is on
+        schema:
+          type: string
+          enum:
+          - priority-import
+          - priority-server
+          - clear-import
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              required:
+              - file
+              type: object
+              properties:
+                file:
+                  type: string
+                  description: the .xml file
+                  format: binary
+        required: true
+      responses:
+        '200':
+          description: the result of the import
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: scheduler.Import
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SCHEDULER_CONFIG
+  /scheduler.List:
+    post:
+      tags:
+      - scheduler
+      summary: Lists the jobs, the schedules and the scheduled jobs.
+      description: '**Roles:** WEB_ADMIN, SCHEDULER_CONFIG, SCHEDULER_VIEW.'
+      operationId: scheduler.List
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                  description: the only category to list
+                  enum:
+                  - scheduledJobs
+                  - jobs
+                  - schedules
+      responses:
+        '200':
+          description: the scheduler elements
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: scheduler.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - SCHEDULER_CONFIG
+      - SCHEDULER_VIEW
+  /trace.Create:
+    post:
+      tags:
+      - trace
+      summary: Adds, changes, enables, disables or deletes trace players.
+      description: '**Roles:** WEB_ADMIN, TRACE_CONFIG.'
+      operationId: trace.Create
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                port:
+                  type: array
+                  description: the port of the trace player; repeat it with enableTrace, disableTrace or del. Repeat the parameter for several values
+                  items:
+                    type: integer
+                    format: int32
+                file:
+                  type: string
+                  description: the trace file, to add or change a player
+                enable:
+                  type: boolean
+                  description: true to enable the added or changed player
+                enableTrace:
+                  type: string
+                  description: any value to enable the players of the ports
+                disableTrace:
+                  type: string
+                  description: any value to disable the players of the ports
+                del:
+                  type: string
+                  description: any value to delete the players of the ports
+      responses:
+        '200':
+          description: the result of the operation
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: trace.Create
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - TRACE_CONFIG
+  /trace.List:
+    post:
+      tags:
+      - trace
+      summary: Lists the trace players.
+      description: '**Roles:** WEB_ADMIN, TRACE_CONFIG, TRACE_VIEW.'
+      operationId: trace.List
+      responses:
+        '200':
+          description: the trace players
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: trace.List
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      x-roles:
+      - WEB_ADMIN
+      - TRACE_CONFIG
+      - TRACE_VIEW
+  /user.Get:
+    post:
+      tags:
+      - user
+      summary: Gets the user of the session, for the client SDKs.
+      description: |-
+        **No authentication.**
+
+        The JSON response is served as `text/javascript`.
+      operationId: user.Get
+      responses:
+        '200':
+          description: the user of the session
+          content:
+            text/javascript:
+              schema:
+                type: object
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+      x-also-at: /convertigo/services/user.Get
+  /utils.EchoHttp:
+    post:
+      tags:
+      - utils
+      summary: Echoes the HTTP request.
+      description: '**No authentication.**'
+      operationId: utils.EchoHttp
+      responses:
+        '200':
+          description: the headers and the parameters of the request
+          content:
+            text/xml:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: utils.EchoHttp
+                    xml:
+                      attribute: true
+                xml:
+                  name: admin
+        '500':
+          $ref: '#/components/responses/Error'
+      security: []
+      x-roles:
+      - ANONYMOUS
+      x-also-at: /convertigo/services/utils.EchoHttp
+components:
+  responses:
+    Error:
+      description: 'Failure: exception, unknown service, missing role, or missing or wrong XSRF token once the session has one. The body is an XML error document, for every service. `<exception>` and `<stacktrace>` come with the errors raised by an exception.'
+      content:
+        text/xml:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Invalid XSRF Token header for this session.
+              exception:
+                type: string
+                example: com.twinsoft.convertigo.engine.EngineException
+            xml:
+              name: error
+    TooLarge:
+      description: 'Since 8.4.8: the uploaded files exceed `net.upload.admin.max_size`.'
+      content:
+        text/xml:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: The upload (2147483648 bytes) exceeds the administration upload limit (1073741824 bytes of files, engine property net.upload.admin.max_size)
+              exception:
+                type: string
+                example: org.apache.commons.fileupload.FileUploadBase$SizeLimitExceededException
+            xml:
+              name: error
+  securitySchemes:
+    session:
+      type: apiKey
+      description: Session cookie set by `engine.Authenticate`, required by every service that needs a login. Its name is `JSESSIONID` unless `session.cookie.name` changes it.
+      name: JSESSIONID
+      in: cookie
+    xsrf:
+      type: apiKey
+      description: Optional, for the clients that run in a browser. Send `Fetch` with the login call, then the value of the `X-XSRF-Token` response header with every later call. Once a client has asked for the token, every later call of its session must send it.
+      name: X-XSRF-Token
+      in: header

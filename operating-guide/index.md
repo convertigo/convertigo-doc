@@ -14,4 +14,5 @@ permalink: /operating-guide/
 - [Production deployment recommendations](./production-deployment-recommendations/)
 - [Using Convertigo Administration Console](./using-convertigo-administration-console/)
 - [Using Convertigo Dashboard](./using-convertigo-dashboard/)
+- [Administration API](./administration-api/)
 - [Appendixes](./appendixes/)
