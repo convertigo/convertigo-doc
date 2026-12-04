@@ -3896,13 +3896,13 @@ paths:
                   description: true to enable the element
                 jobName:
                   type: string
-                  description: the job, for a scheduled job
+                  description: the job; required for a scheduled job
                 scheduleName:
                   type: string
-                  description: the schedule, for a scheduled job
+                  description: the schedule; required for a scheduled job
                 cron:
                   type: string
-                  description: the cron expression, for a cron schedule
+                  description: the cron expression; required for a cron schedule
                 parallelJob:
                   type: integer
                   description: the number of jobs run in parallel, for a job group
@@ -3914,13 +3914,13 @@ paths:
                     type: string
                 context:
                   type: string
-                  description: the context name, for a transaction or sequence job
+                  description: the context name; required for a transaction or sequence job
                 project:
                   type: string
-                  description: the project, for a transaction or sequence job
+                  description: the project; required for a transaction or sequence job
                 writeOutput:
                   type: boolean
-                  description: true to write the output, for a transaction or sequence job
+                  description: true to write the output; required for a transaction or sequence job
                 connector:
                   type: string
                   description: the connector, for a transaction job
