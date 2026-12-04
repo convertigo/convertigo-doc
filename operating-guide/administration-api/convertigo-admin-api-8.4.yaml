@@ -2960,7 +2960,7 @@ paths:
     post:
       tags:
       - roles
-      summary: Defines the global symbols a project uses without definition, like global_symbols.Create.
+      summary: 'Same as global_symbols.Create, which replaces it: to be removed, see https://github.com/convertigo/convertigo/issues/1321.'
       description: '**Roles:** WEB_ADMIN.'
       operationId: roles.Create
       requestBody:
@@ -2992,6 +2992,7 @@ paths:
                   name: admin
         '500':
           $ref: '#/components/responses/Error'
+      deprecated: true
       x-roles:
       - WEB_ADMIN
   /roles.Delete:
