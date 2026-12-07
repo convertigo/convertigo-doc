@@ -58,7 +58,7 @@ To change them, edit `conf/server.xml` of your Tomcat (war installation), or bui
 
 ## Kubernetes: the Helm chart
 
-The [Convertigo Helm chart](https://github.com/convertigo/convertigo-helm/tree/hotfix/stable/convertigo) sets on its ingress (ingress-nginx):
+The [Convertigo Helm chart](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo) sets on its ingress (ingress-nginx):
 
 * `nginx.ingress.kubernetes.io/proxy-body-size: 1025m` since chart 8.4.8 (`500m` in earlier charts): 1 GiB of archives plus the envelope. It is the size limit of the administration uploads, as Convertigo has none of its own by default;
 * `nginx.ingress.kubernetes.io/proxy-read-timeout` and `proxy-send-timeout` to `"3600"` seconds.
