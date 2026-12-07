@@ -175,7 +175,7 @@ $ docker-compose up -d
 #### Helm installations (8.4.8 and later)
 
 For a Helm-managed installation, use the
-[Convertigo chart and its configuration reference](https://github.com/convertigo/convertigo-helm/tree/hotfix/stable/convertigo).
+[Convertigo chart and its configuration reference](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo).
 The 8.4.8 chart changes how fresh workspaces and initial accounts are prepared:
 
 - Project setup runs before the engine starts, under a shared-workspace lock.
@@ -195,8 +195,8 @@ The 8.4.8 chart changes how fresh workspaces and initial accounts are prepared:
   configuration. They do not rotate passwords or generate an encryption phrase;
   a custom cryptographic passphrase remains an explicit choice.
 
-See [workspace startup and administrator provisioning](https://github.com/convertigo/convertigo-helm/tree/hotfix/stable/convertigo#workspace-startup-and-administrator-provisioning)
-and [installation credentials and upgrades](https://github.com/convertigo/convertigo-helm/tree/hotfix/stable/convertigo#installation-credentials-and-upgrades)
+See [workspace startup and administrator provisioning](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo#workspace-startup-and-administrator-provisioning)
+and [installation credentials and upgrades](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo#installation-credentials-and-upgrades)
 for the chart settings. The [installation credentials guide](https://github.com/convertigo/convertigo-helm/blob/hotfix/docs/installation-credentials.md)
 explains Secret keys, existing installations and upgrade behavior.
 
