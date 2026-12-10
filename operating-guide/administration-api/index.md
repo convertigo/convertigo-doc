@@ -1,7 +1,7 @@
 ---
 title: Administration API
 keywords: administration API, admin services, REST, curl, OpenAPI, Swagger, session, cookie, XSRF, roles, accounts, health probe, monitoring, deployment, automation, CI
-last_updated: 12/04/2026
+last_updated: 12/10/2026
 summary: "The administration console calls the administration services of the server. Scripts, monitoring tools and deployment pipelines can call the same services. This chapter shows how with curl: log in, call the services with the session cookie, read the responses and errors, and give each tool its own account."
 sidebar: c8o_sidebar
 permalink: /operating-guide/administration-api/
@@ -21,7 +21,7 @@ Each service has its own URL, made of its category and its name:
 For instance `https://c8o.example.com/convertigo/admin/services/projects.List`.
 
 * Send the parameters in a URL-encoded form body (`POST`), as the console does. `GET` with the parameters in the query string works the same way.
-* An upload, such as a project deployment or an import, is a `multipart/form-data` body; its options go in the query string.
+* An upload, such as a project deployment or an import, is a `multipart/form-data` body; its options go in the query string. `projects.DeployBundle`, and `projects.Deploy` since 8.4.9, also read them from text parts of the body.
 * `configuration.Update`, `keys.Update`, `keys.Remove` and `database_objects.Set` read an XML body.
 * Each service answers in a fixed format, given by the reference: XML (`text/xml`, an XML declaration followed by the root element `<admin service="...">`), JSON (served as `text/javascript`), plain text or a file.
 
@@ -167,6 +167,72 @@ c8o projects.Reload --data-urlencode projectName=sample_admin_api
 When the export fails, the file holds the error document, or is empty: check the exit code of curl, and that the file is not empty (`test -s sample_admin_api.car`).
 
 Every component between the client and Convertigo limits the size of an upload and the duration of a request: see [Large files and timeouts](../large-files-and-timeouts/).
+
+## Deploy without waiting for the end of the deployment
+
+Since 8.4.9, `projects.Deploy` and `projects.DeployBundle` accept `async=true`: the server answers as soon as it has received the archives, with the id of their deployment, then deploys them. The request no longer lasts as long as the deployment, so a large archive or a long deployment no longer depends on the read timeouts of the proxies and load balancers in front of the server. The administration console, the Studio and the CLI deploy this way since 8.4.9.
+
+```bash
+# send the archive: the answer comes once it is received
+c8o 'projects.Deploy?async=true' -F file=@sample_admin_api.car
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+    <deployment attached="false" id="ee05d016-6eab-4263-aa2f-b5a01040d6ab" state="preparing"/>
+</admin>
+```
+
+* `async` can also be sent in a text part of the body, next to the archive (`-F async=true`). Keep it in the query string if the script also deploys to servers older than 8.4.9: they ignore it there, but their `projects.Deploy` fails on a text part.
+* `attached="true"` tells that the same archives were already being deployed: the answer gives the id of that deployment, and the archives are not deployed a second time.
+
+Then ask for the state of the deployment with `status`, without archive, until it ends:
+
+```bash
+c8o projects.Deploy --data-urlencode status=ee05d016-6eab-4263-aa2f-b5a01040d6ab
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+    <deployment deployed="1" endedAt="1796895013911" id="ee05d016-6eab-4263-aa2f-b5a01040d6ab" instance="convertigo-0" mode="async" projects="1" service="Deploy" startedAt="1796895012270" state="succeeded" success="true" updatedAt="1796895013912" user="admin">
+        <file name="sample_admin_api.car" size="5532"/>
+        <message>The project 'sample_admin_api' has been successfully deployed.</message>
+        <project name="sample_admin_api" status="deployed" version=""/>
+    </deployment>
+</admin>
+```
+
+* `state` is `preparing` while the server reads and checks the archives, then `running`, and at the end `succeeded`, `failed` or `interrupted`. `success` is `true` for `succeeded` only.
+* `projects` is the number of projects to deploy, `deployed` the number already deployed. Each `<project>` has a `status`: `pending`, `installing`, `loading`, `deployed`, `failed`, `installed` (sources installed, project not loaded), `not_attempted` or `interrupted`. `detail` tells why a project failed, `warning` holds a warning.
+* `reason` tells why a deployment failed or was interrupted. `conflict` gives the id of the deployment that holds one of its projects.
+* `instance` is the instance that runs the deployment, `user` the account that started it, `mode` is `async` or `sync`, and the dates are in milliseconds since 1970-01-01 UTC.
+
+`status` with no id lists the 20 most recent deployments, the unfinished ones first, without their projects:
+
+```bash
+c8o projects.Deploy --data-urlencode status=
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+    <deployments>
+        <deployment deployed="1" endedAt="1796895013911" id="ee05d016-6eab-4263-aa2f-b5a01040d6ab" instance="convertigo-0" mode="async" projects="1" service="Deploy" startedAt="1796895012270" state="succeeded" success="true" updatedAt="1796895013912" user="admin">
+            <file name="sample_admin_api.car" size="5532"/>
+        </deployment>
+    </deployments>
+</admin>
+```
+
+An unknown id answers HTTP 500, with the message `Unknown deployment <id>`. The server keeps the 50 most recent deployments that have ended.
+
+Since 8.4.9, every deployment is recorded and follows the same rules, with or without `async`. For a script written for 8.4.8, two deployments that overlap can now be refused:
+
+* The same archives (the same content, whatever their names) sent again while they are being deployed are not deployed twice. With `async=true`, the answer is the running deployment (`attached="true"`); without it, HTTP 500 with the message `The same archives are already being deployed (deployment <id>)`.
+* A project is never deployed by two deployments at the same time. Without `async`, HTTP 500 with the message `The project <name> is already being deployed (deployment <id>)`. With `async=true`, the deployment ends `failed` with this `reason`, and its `conflict` attribute gives the id of the running deployment.
+* Deployments are recorded in the configuration of the workspace. With several instances sharing the workspace, any of them answers `status`, whichever instance runs the deployment: the load balancer can send each call to any instance. A deployment whose instance stops ends `interrupted`: at once when this instance starts again, after about one minute on the other instances.
+* `status` needs the same roles as the deployment, for instance `PROJECTS_CONFIG` for a dedicated account: `PROJECTS_VIEW` is not enough.
+
+Without `async`, both services answer at the end of the deployment, as before 8.4.9; `projects.DeployBundle` adds the `id` and `state` attributes to its `<deployment>` element. Since 8.4.9, an archive of several projects, or with a `bundle.json` manifest, sent to `projects.Deploy` deploys all its projects in the order of their dependencies, and answers like `projects.DeployBundle` (a `<deployment>` element instead of a `<message>`). Before 8.4.9, only its first project was deployed. An archive of one project is deployed and answered as before (`<message>`).
 
 ## Responses and errors
 
@@ -351,6 +417,8 @@ const projects = await fetch(services + 'projects.List', {
 
 With several instances sharing their sessions in Redis, the load balancer chooses which instance answers each call. To send a call to one instance, add the header `X-C8O-Instance: <id>`. `engine.ListInstances` gives the ids of the instances, and the `X-C8O-Instance` header of each response names the instance that answered.
 
+The state of a deployment (`projects.Deploy` with `status`) does not need this header: every instance that shares the workspace tells it.
+
 ## Complete script
 
 This script deploys an archive, and logs out even when the deployment fails:
@@ -387,3 +455,23 @@ grep -q '<authenticated>true</authenticated>' "$T/login.xml" || { echo "Login re
 
 call projects.Deploy -F "file=@$CAR"
 ```
+
+To deploy without waiting for the end of the deployment, then follow it (8.4.9 and later), replace the last line with these lines. A server older than 8.4.9 ignores `async` in the query string and answers once the project is deployed, without an id: the loop is then skipped, so the script works with both.
+
+```bash
+out=$(call 'projects.Deploy?async=true' -F "file=@$CAR")
+id=$(sed -n 's/.*<deployment [^>]*id="\([^"]*\)".*/\1/p' <<< "$out")
+[ -z "$id" ] || echo "Deployment $id" >&2
+while [ -n "$id" ]; do
+  sleep 2
+  out=$(call projects.Deploy --data-urlencode "status=$id")
+  case $(sed -n 's/.*<deployment [^>]*state="\([^"]*\)".*/\1/p' <<< "$out") in
+    preparing|running) ;;
+    succeeded) break ;;
+    *) printf '%s\n' "$out" >&2; exit 1 ;;
+  esac
+done
+printf '%s\n' "$out"
+```
+
+The first failed call stops the script, for example an error of a proxy (502, 504). The deployment may still continue on the server: call `status` again with the id printed by the script, or check the **Projects** page of the console, before deploying again.
