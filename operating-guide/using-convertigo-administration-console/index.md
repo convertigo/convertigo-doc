@@ -1,7 +1,7 @@
 ---
 title: Using Convertigo Administration Console
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 23/11/2026
+last_updated: 10/12/2026
 summary: "This chapter describes several of the actions and configurations possible with the Convertigo engine Administration Console"
 sidebar: c8o_sidebar
 permalink: /operating-guide/using-convertigo-administration-console/
@@ -937,8 +937,7 @@ The Projects table lists projects deployed on the Convertigo Server.
 This section is separated in the following paragraphs:
 
 - [Description of the Projects table](#description-of-the-projects-table)
-- [Deploying a project](#deploying-a-project)
-- [Deploying several projects or a bundle](#deploying-several-projects-or-a-bundle)
+- [Deploying projects](#deploying-projects)
 - [Importing a project from URL](#importing-a-project-from-url)
 - [Reloading a project](#reloading-a-project)
 - [Exporting a project](#exporting-a-project)
@@ -966,7 +965,7 @@ For each project, the table includes:
 
 At the top of the page:
 
-- **Deploy project** opens a dialog to upload a `.car`/`.zip` file or, since 8.4.8, several project archives or a bundle.
+- **Deploy project** opens a dialog to deploy one `.car`/`.zip` archive or, since 8.4.8, several archives or a bundle. Since 8.4.9, the page then shows the progress of the deployment.
 - **Import a Remote Project URL** opens a dialog to import from a remote Git/HTTP source.
 - **Export projects** (since 8.4.8) selects several projects to download together as a bundle.
 
@@ -979,13 +978,35 @@ The page also includes:
 - a search field to filter displayed projects,
 - sortable columns by clicking table headers (project/comment/version/exported/deployment).
 
-#### Deploying a project
+#### Deploying projects
+<a id="deploying-a-project"></a><a id="deploying-several-projects-or-a-bundle"></a>
 
-##### To deploy a project
+Since Convertigo **8.4.9**, a single dialog deploys one project or several. The
+server answers as soon as it has received the archives, and deploys them
+afterwards: the page then follows the deployment, project by project. Before
+8.4.9, several projects needed the **Deploy several projects or a bundle**
+option of the dialog, and the console waited for the end of the deployment.
 
-In the Projects page header, click **Deploy project**.
+Deploying requires the <b>Projects</b> <b>Config</b> role (or the Web Admin role).
+The same role is needed to follow a deployment: with the read-only <b>Projects</b>
+<b>View</b> role, the page does not show the deployments.
 
-In the deploy dialog, either drop a `.car`/`.zip` archive or use file selection. If needed, enable the *Assemble XSL files* option, then click **Deploy**.
+##### To deploy one or several projects
+
+1. In the Projects page header, click **Deploy project**.
+2. Drop or choose the files to deploy:
+   - one `.car` or `.zip` project archive;
+   - several project archives, up to 64 files;
+   - or one distribution `.zip` (a bundle) that contains project archives or
+     project folders.
+3. If needed, enable **Assemble XSL files included in style sheets when deploying**.
+4. Click **Deploy**.
+
+The dialog closes once the files are sent. The deployment continues on the server,
+even if you close the page: see [Following a deployment](#following-a-deployment).
+If the server refuses the upload, for example because it is too large, the dialog
+stays open and shows why. An archive that cannot be deployed is reported in the
+deployment panel.
 
 If a project with the same name already exists, deployment updates the project on the server.
 
@@ -993,19 +1014,12 @@ If a project with the same name already exists, deployment updates the project o
 A <code>&lt;ProjectName&gt;.car</code> archive placed in the <code>projects</code> directory of the workspace is still deployed automatically at engine startup. Since Convertigo 8.4.4, a CAR archive found in this directory (or uploaded through the console) is removed after a successful deployment and kept when the deployment fails, so that it is not deployed again at the next restart. Deleting a project also removes the matching CAR archives of this directory, even when their filename carries a version.
 {{site.data.alerts.end}}
 
-#### Deploying several projects or a bundle
+##### Several projects and bundles
 
 Since Convertigo **8.4.8**, the console can deploy an application made of several
-projects in one operation. The existing single-project deployment remains available.
-
-1. Click **Deploy project**, then enable **Deploy several projects or a bundle**.
-2. Drop or choose the files to deploy. You can select several `.car` or project
-   `.zip` files together, or choose one distribution `.zip` containing project
-   archives or project folders. Only one outer bundle level is expanded; archives
-   inside a project remain its files.
-3. If needed, enable **Assemble XSL files included in style sheets when deploying**.
-4. Click **Deploy** and read the **Bundle deployment result**. It lists each
-   project's name, version, status and details, together with any warnings.
+projects in one operation: several `.car` or project `.zip` files together, or one
+distribution `.zip` containing project archives or project folders. Only one
+outer bundle level is expanded; archives inside a project remain its files.
 
 A bundle exported by the console contains one `.car` per project and a
 `bundle.json` manifest recording the projects, versions and dependency order.
@@ -1021,8 +1035,8 @@ accepted with a warning: all their sources are installed before loading the grou
 Deployment uses the server's normal replacement, backup and automatic-start
 settings. It does not enable backups automatically. If a project fails, deployment
 stops: projects already deployed and sources already installed remain in place.
-There is no rollback of the whole bundle. The result distinguishes **Deployed**,
-**Failed**, **Installed, not finalized** and **Not attempted** projects.
+There is no rollback of the whole bundle. The status of each project tells what
+was done: see [Following a deployment](#following-a-deployment).
 
 The bundle import accepts at most 64 uploaded files, 200 projects and 200,000
 entries. The combined expanded content of outer and inner archives is limited to
@@ -1031,6 +1045,81 @@ size by default (optional `net.upload.admin.max_size` engine property): the
 reverse proxy or ingress in front of the server does, and must accept the
 request, 1 MiB larger than its archives. See
 [Large files and timeouts](../large-files-and-timeouts/).
+
+##### Following a deployment
+
+Since Convertigo **8.4.9**, once the files are sent, a panel titled **Deployment of**
+followed by the names of the files appears above the projects table. It shows:
+
+- **Checking the archives…** while the server reads the archives and checks the
+  projects and their dependencies;
+- **Deploying: n of m project(s) deployed…** with a progress bar;
+- at the end, the result (for example **All projects were deployed.**), or the
+  reason why the deployment stopped.
+
+It also lists the warnings found in the archives, and the name, version, status
+and details of each project:
+
+| Status | Meaning |
+| --- | --- |
+| **Waiting** | The project waits for its turn. |
+| **Installing** | Its sources are being copied into the workspace. |
+| **Loading** | The engine is loading the project. |
+| **Deployed** | The project is deployed. The details can hold a warning, for example a migrated project that could not be saved. |
+| **Failed** | The deployment of this project failed: the details tell why. The deployment stops there. |
+| **Installed, not finalized** | Its sources are installed, but the deployment stopped before the project was loaded. Deploy it again. |
+| **Not attempted** | The deployment stopped before this project. |
+| **Interrupted** | The instance that ran the deployment stopped while it was installing or loading this project. Deploy it again. |
+
+The list of projects is refreshed at the end of the deployment. Click **Dismiss**
+to close the panel.
+
+The page follows the deployment until you dismiss it, even after a reload of the
+page. When the page opens and follows no deployment, it shows a deployment running
+on the server, whoever started it: another administrator, the Studio, the CLI or
+a script. If the answer to the upload is lost, for example because a proxy gave up
+waiting, the page looks for a running deployment of the same files and follows it.
+
+##### Deploying again during a deployment
+
+- Sending the same archives again while they are being deployed follows the
+  running deployment: the dialog closes and the panel shows that deployment. The
+  archives are not deployed a second time. Archives are the same
+  when their content is the same, whatever their names.
+- A project is never deployed by two deployments at the same time. A deployment
+  that contains a project already being deployed by another one stops before
+  deploying anything, with the message *The project … is already being deployed*.
+  Click **Follow that deployment** to follow the running one, and deploy again once
+  it has ended.
+
+Deployments are recorded in the `deployments` folder of the configuration of the
+workspace (`<workspace>/configuration/deployments`); the server keeps the 50 most
+recent deployments that have ended. With several instances sharing the workspace, every instance shows
+the same deployments and applies the same rules, whichever instance received the
+files. A deployment runs on the instance that received its files. If this instance
+stops (restart, crash, scale-down), the deployment is shown as **Interrupted**: at
+once when this instance starts again, after about one minute on the other instances.
+Its projects can then be deployed again.
+
+##### Deploying from the Studio and the CLI
+
+Since Convertigo **8.4.9**, the deployment wizard of the Studio and the `deploy`
+task of the CLI and of the Gradle plugin deploy the same way: they get the answer
+once the archive is sent, then follow the deployment until its end. Their
+deployments appear in the Projects page too. When a deployment fails, they report
+the status of each project.
+
+- If they cannot read the state of the deployment for 3 minutes, for example
+  while the server restarts or the network is cut, they stop with an error, but
+  the deployment may continue on the server: check the Projects page before
+  deploying again.
+- The `deploy` task makes up to 5 attempts by default (`convertigo.deploy.retry`
+  in Gradle). An attempt sent while the archive is still being deployed follows
+  that deployment instead of deploying it again.
+- With a server older than 8.4.9, they wait for the end of the deployment, as before.
+
+Scripts and pipelines can follow a deployment the same way: see
+[Deploy without waiting for the end of the deployment](../administration-api/#deploy-without-waiting-for-the-end-of-the-deployment).
 
 #### Importing a project from URL
 
