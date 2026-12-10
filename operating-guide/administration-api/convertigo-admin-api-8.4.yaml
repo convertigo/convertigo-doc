@@ -4,7 +4,7 @@ info:
   description: |
     Administration API of the Convertigo server 8.4.x, also used by its administration console. This reference is for reading: try the calls with curl or from your own tools, on your own server.
 
-    **Calls.** `POST <server>/convertigo/admin/services/<category>.<Service>`. GET works the same way, with the parameters in the query string. Parameters travel in a URL-encoded form body or in the query string. An upload is a `multipart/form-data` body, with its options in the query string. A few services read an XML body.
+    **Calls.** `POST <server>/convertigo/admin/services/<category>.<Service>`. GET works the same way, with the parameters in the query string. Parameters travel in a URL-encoded form body or in the query string. An upload is a `multipart/form-data` body, with its options in the query string; `projects.DeployBundle`, and `projects.Deploy` since 8.4.9, also read them from text parts of the body. A few services read an XML body.
 
     **Session.** Log in with `engine.Authenticate` (`authType=login`). The server answers with a session cookie (`JSESSIONID` by default): send it back with every later call, for instance with a cookie jar. Log out with `authType=logout`.
 
@@ -2875,11 +2875,21 @@ paths:
     post:
       tags:
       - projects
-      summary: Deploys a project archive.
+      summary: Deploys a project archive, or tells the state of the deployments.
       description: |-
         **Roles:** WEB_ADMIN, TRIAL, PROJECTS_CONFIG.
 
-        The file goes in a `multipart/form-data` body, its options in the query string.
+        The file goes in a `multipart/form-data` body, its options in the query string. Since 8.4.9, the options can also go in text parts of the body; before 8.4.9, a text part makes this service fail.
+
+        Without `async`, the answer comes once the archive is deployed. Since 8.4.9, with `async=true`, it comes once the archive is received, with the id of its deployment, which continues on the server: call this service with `status=<id>`, without archive, until the `state` of the deployment is `succeeded`, `failed` or `interrupted`.
+
+        Since 8.4.9, every deployment is recorded in the configuration of the workspace, and any instance sharing the workspace tells its state:
+
+        - the same archives sent again while they are being deployed are not deployed twice: with `async=true`, the answer is that deployment (`attached="true"`); without it, an error that names it;
+        - a project is not deployed by two deployments at the same time: the second one answers an error without `async`, or ends `failed` with a `reason` and a `conflict` attribute with `async=true`;
+        - an archive of several projects, or with a `bundle.json` manifest, is deployed like by `projects.DeployBundle` and answers like it. Before 8.4.9, only its first project was deployed.
+
+        `status=` with no id lists the 20 most recent deployments, the unfinished ones first. An unknown id answers an error. The server keeps the 50 most recent deployments that have ended.
       operationId: projects.Deploy
       parameters:
       - name: bAssembleXsl
@@ -2887,7 +2897,18 @@ paths:
         description: true to assemble the XSL style sheets of the project
         schema:
           type: boolean
+      - name: async
+        in: query
+        description: Since 8.4.9. true to answer once the archive is received, with the id of its deployment
+        schema:
+          type: boolean
+      - name: status
+        in: query
+        description: Since 8.4.9. Sent without archive (query string or form body), the id of the deployment whose state is asked; empty to list the 20 most recent deployments
+        schema:
+          type: string
       requestBody:
+        description: The archive to deploy. Not sent with `status`.
         content:
           multipart/form-data:
             schema:
@@ -2897,12 +2918,18 @@ paths:
               properties:
                 file:
                   type: string
-                  description: the .car or .zip archive of the project
+                  description: the .car or .zip archive of the project, or a .zip archive of several projects
                   format: binary
-        required: true
+                async:
+                  type: boolean
+                  description: Since 8.4.9, the `async` option, sent next to the archive
+                bAssembleXsl:
+                  type: boolean
+                  description: Since 8.4.9, the `bAssembleXsl` option, sent next to the archive
+        required: false
       responses:
         '200':
-          description: the result of the deployment
+          description: the result of the deployment, the deployment started, or the state of the deployments
           content:
             text/xml:
               schema:
@@ -2915,10 +2942,54 @@ paths:
                       attribute: true
                 xml:
                   name: admin
-              example: |
-                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
-                    <message>The project 'sample_admin_api' has been successfully deployed.</message>
-                </admin>
+              examples:
+                deployed:
+                  summary: Deployed (without async)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+                        <message>The project 'sample_admin_api' has been successfully deployed.</message>
+                    </admin>
+                started:
+                  summary: Deployment started (async=true, since 8.4.9)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+                        <deployment attached="false" id="ee05d016-6eab-4263-aa2f-b5a01040d6ab" state="preparing"/>
+                    </admin>
+                attached:
+                  summary: Same archives already being deployed (async=true, since 8.4.9)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+                        <deployment attached="true" id="ee05d016-6eab-4263-aa2f-b5a01040d6ab" state="running"/>
+                    </admin>
+                status:
+                  summary: State of a deployment (status=<id>, since 8.4.9)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+                        <deployment deployed="1" endedAt="1796895013911" id="ee05d016-6eab-4263-aa2f-b5a01040d6ab" instance="convertigo-0" mode="async" projects="1" service="Deploy" startedAt="1796895012270" state="succeeded" success="true" updatedAt="1796895013912" user="admin">
+                            <file name="sample_admin_api.car" size="5532"/>
+                            <message>The project 'sample_admin_api' has been successfully deployed.</message>
+                            <project name="sample_admin_api" status="deployed" version=""/>
+                        </deployment>
+                    </admin>
+                conflict:
+                  summary: Deployment failed, a project is already being deployed (status=<id>, since 8.4.9)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+                        <deployment conflict="860e6015-438f-4cb8-b552-18ee7c710c3f" deployed="0" endedAt="1796895020118" id="0b3f7a52-9c1e-4d8a-b6f0-2e7d5c4a9183" instance="convertigo-0" mode="async" projects="1" reason="The project sample_admin_api is already being deployed (deployment 860e6015-438f-4cb8-b552-18ee7c710c3f)" service="Deploy" startedAt="1796895020104" state="failed" success="false" updatedAt="1796895020119" user="admin">
+                            <file name="sample_admin_api.car" size="5532"/>
+                            <project name="sample_admin_api" status="not_attempted" version=""/>
+                        </deployment>
+                    </admin>
+                list:
+                  summary: Recent deployments (status=, since 8.4.9)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.Deploy">
+                        <deployments>
+                            <deployment deployed="1" endedAt="1796895013911" id="ee05d016-6eab-4263-aa2f-b5a01040d6ab" instance="convertigo-0" mode="async" projects="1" service="Deploy" startedAt="1796895012270" state="succeeded" success="true" updatedAt="1796895013912" user="admin">
+                                <file name="sample_admin_api.car" size="5532"/>
+                            </deployment>
+                        </deployments>
+                    </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
@@ -2932,7 +3003,12 @@ paths:
       tags:
       - projects
       summary: Deploys several project archives, in the order of their dependencies. Since 8.4.8.
-      description: '**Roles:** WEB_ADMIN, TRIAL, PROJECTS_CONFIG.'
+      description: |-
+        **Roles:** WEB_ADMIN, TRIAL, PROJECTS_CONFIG.
+
+        The archives go in a `multipart/form-data` body, their options in the query string or in text parts of the body.
+
+        Since 8.4.9, `async` and `status` work as for `projects.Deploy`, and both services share the same deployments. Without `async`, the answer comes once the projects are deployed; since 8.4.9, its `<deployment>` element also has the `id` and `state` of the deployment.
       operationId: projects.DeployBundle
       parameters:
       - name: bAssembleXsl
@@ -2940,7 +3016,18 @@ paths:
         description: true to assemble the XSL style sheets of the projects
         schema:
           type: boolean
+      - name: async
+        in: query
+        description: Since 8.4.9. true to answer once the archives are received, with the id of their deployment
+        schema:
+          type: boolean
+      - name: status
+        in: query
+        description: Since 8.4.9. Sent without archives (query string or form body), the id of the deployment whose state is asked; empty to list the 20 most recent deployments
+        schema:
+          type: string
       requestBody:
+        description: The archives to deploy. Not sent with `status`.
         content:
           multipart/form-data:
             schema:
@@ -2954,10 +3041,16 @@ paths:
                   items:
                     type: string
                     format: binary
-        required: true
+                async:
+                  type: boolean
+                  description: Since 8.4.9, the `async` option, sent next to the archives
+                bAssembleXsl:
+                  type: boolean
+                  description: the `bAssembleXsl` option, sent next to the archives
+        required: false
       responses:
         '200':
-          description: the result of each project
+          description: the result of each project, the deployment started, or the state of the deployments
           content:
             text/xml:
               schema:
@@ -2970,12 +3063,21 @@ paths:
                       attribute: true
                 xml:
                   name: admin
-              example: |
-                <?xml version="1.0" encoding="UTF-8"?><admin service="projects.DeployBundle">
-                    <deployment success="true">
-                        <project name="sample_admin_api" status="deployed" version="1.0.0"/>
-                    </deployment>
-                </admin>
+              examples:
+                deployed:
+                  summary: Deployed (without async)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.DeployBundle">
+                        <deployment id="3c1e9f48-2b7d-4a05-8e6c-d19f0a5b7e21" state="succeeded" success="true">
+                            <project name="sample_admin_api" status="deployed" version="1.0.0"/>
+                        </deployment>
+                    </admin>
+                started:
+                  summary: Deployment started (async=true, since 8.4.9)
+                  value: |
+                    <?xml version="1.0" encoding="UTF-8"?><admin service="projects.DeployBundle">
+                        <deployment attached="false" id="3c1e9f48-2b7d-4a05-8e6c-d19f0a5b7e21" state="preparing"/>
+                    </admin>
         '413':
           $ref: '#/components/responses/TooLarge'
         '500':
