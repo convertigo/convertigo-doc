@@ -1,7 +1,7 @@
 ---
 title: Large files and timeouts
 keywords: upload, download, file size, request size, bundle, timeout, reverse proxy, load balancer, ingress, gateway, 413, 502, 504
-last_updated: 11/23/2026
+last_updated: 12/10/2026
 summary: "A large upload or a long operation crosses every component between the client and Convertigo, each with its own size limit and timeouts. This chapter lists them, from Convertigo to the frontends usually found in front of it, with the values to check at each installation."
 sidebar: c8o_sidebar
 permalink: /operating-guide/large-files-and-timeouts/
@@ -18,7 +18,7 @@ A project bundle uploaded from the administration console, a file sent to a sequ
 
 | Path | Requests | Convertigo limit | Notes |
 | --- | --- | --- | --- |
-| Administration uploads | Console: deploy a project, several projects or a bundle; import certificates, global symbols, roles or scheduler jobs. Studio: deployment to a remote server. | None by default. Optional `net.upload.admin.max_size` (8.4.8+, `-1` by default): limit of the files of one request, plus 1 MiB of envelope. | The frontend sets the limit (1025m in the Helm chart). Over the optional limit: HTTP 413 with a message naming the property. |
+| Administration uploads | Console: deploy a project, several projects or a bundle; import certificates, global symbols, roles or scheduler jobs. Studio: deployment to a remote server. | None by default. Optional `net.upload.admin.max_size` (8.4.8+, `-1` by default): limit of the files of one request, plus 1 MiB of envelope. | The frontend sets the limit (1025m in the Helm chart). Over the optional limit: HTTP 413 with a message naming the property. Since 8.4.9, a project deployment from the console, the Studio or the CLI is answered once its archives are received: its request lasts as long as the upload, not as the deployment. |
 | Business requests with files | Multipart requests to transactions and sequences (`/convertigo/projects/...`), multipart REST operations of the URL mapper. | `net.upload.max_file_size` per file (10 MiB by default), `net.upload.max_request_size` per request (`-1`: no limit). | Kept small by default on purpose: raise them only for the applications that need it. |
 | Import from URL or Git | Console: **Import a Remote Project URL**. | No size property. | The server downloads the archive itself: the frontends do not carry it, but the console waits for the download and the import, so their read timeouts apply. |
 | Downloads | Export of a project or of a bundle, files returned by sequences. | No size property. | An export is built on the server before its first byte is sent: the read timeouts must cover that time. The console receives the whole file before saving it: very large exports depend on the memory of the browser. |
@@ -41,7 +41,7 @@ Set `net.upload.admin.max_size` only when no frontend limits the requests, for e
 
 ### Bundle quotas
 
-A bundle that crosses the network can still be refused by the checks of its content, which do not depend on the transport: at most 64 uploaded files, 200 projects and 200,000 entries, 4 GiB of expanded content for the outer and inner archives together, 1 GiB per entry, and an expansion ratio of 200 for the entries larger than 1 MiB. These quotas are fixed: they protect the server, whatever the transport. They are reported with HTTP 500 and an explicit message, for example `The bundle exceeds its expanded size limit`. Very compressible content can be refused even when the archive is small. A bundle exported by the console is checked with the same quotas, and the optional size limit, before it is offered for download. See [Deploying several projects or a bundle](../using-convertigo-administration-console/#deploying-several-projects-or-a-bundle).
+A bundle that crosses the network can still be refused by the checks of its content, which do not depend on the transport: at most 64 uploaded files, 200 projects and 200,000 entries, 4 GiB of expanded content for the outer and inner archives together, 1 GiB per entry, and an expansion ratio of 200 for the entries larger than 1 MiB. These quotas are fixed: they protect the server, whatever the transport. They are reported with HTTP 500 and an explicit message, for example `The bundle exceeds its expanded size limit`. Very compressible content can be refused even when the archive is small. A bundle exported by the console is checked with the same quotas, and the optional size limit, before it is offered for download. See [Several projects and bundles](../using-convertigo-administration-console/#several-projects-and-bundles).
 
 ## Tomcat
 
@@ -105,10 +105,11 @@ The **Response timeout** of a transaction or a sequence is 60 s by default: once
 Dimension the chain as follows:
 
 * the read timeout of every component, from the client to Convertigo, is longer than the Response timeout of the longest sequence exposed through it, plus a margin. The shortest component wins;
-* the administration operations count too: deploying a large bundle (upload, extraction, loading of the projects), exporting, importing from a URL can take minutes. The console waits for the result. The Helm chart uses 3600 s;
-* a 504 during a deployment does not mean that the deployment failed: check the **Projects** page or the logs before deploying again.
+* the administration operations count too: exporting and importing from a URL can take minutes, and the console waits for their result. The Helm chart uses 3600 s;
+* since 8.4.9, deploying projects from the console, the Studio or the CLI no longer waits for the end of the deployment: the server answers once the archives are received, and the deployment, with the extraction and the loading of the projects, continues without a request in progress. Only the upload must fit in the timeouts. A script that calls `projects.Deploy` or `projects.DeployBundle` without `async=true`, and any deployment before 8.4.9, still waits for the end of the deployment: see [Deploy without waiting for the end of the deployment](../administration-api/#deploy-without-waiting-for-the-end-of-the-deployment);
+* a 504 during a deployment does not mean that the deployment failed: check the **Projects** page or the logs before deploying again. Since 8.4.9, the **Projects** page shows the deployment in progress, and sending the same archives again from the console, the Studio or the CLI follows it instead of deploying them a second time; without `async=true`, the call is refused with an error that names the running deployment.
 
-Raising timeouts has a limit: connections held for long tie up threads and connection slots, and some frontends cap them (Cloudflare). For an operation longer than a few minutes, prefer a tracked processing: a first call records the request and answers at once with an identifier; the work runs apart, for example as a job of the **Scheduler** page of the administration console; the client then calls a status sequence, or receives the result through FullSync. Each request stays short, and a lost response costs nothing.
+Raising timeouts has a limit: connections held for long tie up threads and connection slots, and some frontends cap them (Cloudflare). For an operation longer than a few minutes, prefer a tracked processing: a first call records the request and answers at once with an identifier; the work runs apart, for example as a job of the **Scheduler** page of the administration console; the client then calls a status sequence, or receives the result through FullSync. Each request stays short, and a lost response costs nothing. Since 8.4.9, project deployments work this way.
 
 ## Symptoms
 

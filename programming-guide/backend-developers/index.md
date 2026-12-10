@@ -1,7 +1,7 @@
 ---
 title: Backend Developers
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 27/11/2026
+last_updated: 10/12/2026
 summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
 sidebar: c8o_sidebar
 permalink: /programming-guide/backend-developers/
@@ -685,6 +685,10 @@ excluded. Every omitted dependency must already be available on the destination
 server. These choices do not edit the project references.
 
 Choose a destination under `build` or outside project sources. The existing
-`car`, `deploy` and `exportDependencies` tasks retain their behavior. For all
-bundle options and the import limits, see the
+`car` and `exportDependencies` tasks retain their behavior. Since 8.4.9, the
+`deploy` task gets the answer of the server once the archive is sent, then
+follows the deployment until its end; with an older server, it waits for the end
+of the deployment as before. See
+[Deploying from the Studio and the CLI]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#deploying-from-the-studio-and-the-cli).
+For all bundle options and the import limits, see the
 [Gradle plugin bundle reference](https://github.com/convertigo/convertigo/blob/hotfix/gradle-plugin/README.md).
