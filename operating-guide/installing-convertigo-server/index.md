@@ -1,7 +1,7 @@
 ---
 title: Installing Convertigo Server
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 23/11/2026
+last_updated: 10/12/2026
 summary: "This chapter describes how to install Convertigo Server in several qualified environments and operating systems."
 sidebar: c8o_sidebar
 permalink: /operating-guide/installing-convertigo-server/
@@ -199,6 +199,11 @@ See [workspace startup and administrator provisioning](https://github.com/conver
 and [installation credentials and upgrades](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo#installation-credentials-and-upgrades)
 for the chart settings. The [installation credentials guide](https://github.com/convertigo/convertigo-helm/blob/hotfix/docs/installation-credentials.md)
 explains Secret keys, existing installations and upgrade behavior.
+
+Before upgrading to the 8.4.9 chart, read its
+[upgrade notes](https://github.com/convertigo/convertigo-helm/blob/hotfix/docs/upgrading-849.md):
+from 8.4.9, each upgrade builds `JAVA_OPTS` from the values (`additionalJavaOpts`,
+`sessionStore.*`, `redis.*`) instead of keeping the options of the running installation.
 
 #### Custom Kubernetes manifests
 
