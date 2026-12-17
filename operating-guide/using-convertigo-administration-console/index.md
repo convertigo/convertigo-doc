@@ -1,7 +1,7 @@
 ---
 title: Using Convertigo Administration Console
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 10/12/2026
+last_updated: 17/12/2026
 summary: "This chapter describes several of the actions and configurations possible with the Convertigo engine Administration Console"
 sidebar: c8o_sidebar
 permalink: /operating-guide/using-convertigo-administration-console/
@@ -721,6 +721,7 @@ Edit the session parameters in Session management tab. This tab can be opened by
 - **Default session TTL in seconds when no timeout is specified** : Default session lifetime when no explicit timeout is set.
 - **When Redis is unreachable at startup: none (retry until reachable, not ready meanwhile) or tomcat (local sessions until restart)** (`session.redis.startup.fallback`, 8.4.7+) : Advanced property. The default is `none`. See [Redis unreachable](#redis-unreachable-847).
 - **Seconds Redis can be unreachable, once connected, before the supervision reports the session store as KO** (`session.redis.readiness.grace`, 8.4.7+) : Advanced property. The default is `60`. See [Redis unreachable](#redis-unreachable-847).
+- **Enable runtime synchronization between instances sharing the same workspace** (`session.shared_workspace.sync.enabled`) : Advanced property. Applies on each instance the changes made by the other instances sharing its workspace. The default is `false`. See [Instances sharing a workspace](#instances-sharing-a-workspace).
 - **Disable SSL certificate validation for internal admin forwarding** : Disables certificate validation for internal admin forwarding only.
 
 {{site.data.alerts.note}}
@@ -871,6 +872,21 @@ The Convertigo Helm chart waits while `convertigo.projects=KO`, while remaining
 compatible with older images that do not report this line. The supervision HTTP
 status alone is not a readiness verdict: the service remains available for
 liveness and diagnosis during project loading or Redis startup retries.
+
+#### Instances sharing a workspace
+
+Several Convertigo instances can share one workspace, for example the pods of the
+Convertigo Helm chart on a shared volume. Enable
+`session.shared_workspace.sync.enabled` on each instance so that a change made on
+one of them applies to the others within a few seconds: projects deployed,
+reloaded or deleted, users and roles, global symbols, engine properties, cache
+settings and, since 8.4.9, license keys. The
+[Convertigo Helm chart](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo)
+sets this property with `sharedWorkspaceSync.enabled`.
+
+Since 8.4.9, changes made in a row on several instances, for example behind a
+round-robin load balancer, are all kept: an instance takes into account the
+changes of the other instances before saving its own.
 
 ## Connections
 
