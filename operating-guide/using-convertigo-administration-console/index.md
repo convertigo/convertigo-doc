@@ -454,6 +454,13 @@ the bundled Administration Console and Dashboard files:
 | Other static application files without a fingerprint | `public, max-age=<net.max-age>, must-revalidate` (60 seconds by default) |
 | Other bundled Admin/Dashboard static files without a fingerprint | `public, max-age=60, must-revalidate`, independently of `net.max-age` |
 
+Since 8.4.9, the fingerprinted bundles of an application (for example
+`main-GZ62CSQV.js`, `styles-L7DE6WN3.css`, their `.mjs` and `.map` variants) and the
+fingerprinted files of a `media/` folder are recognized in any subfolder of
+`DisplayObjects/mobile` and `DisplayObjects/pwas/<application>`, such as the
+`scripts/` folder of the PWAs published by No Code Studio. Files of an `assets/`
+folder are copied as is: they keep the `net.max-age` lifetime.
+
 Stable Monaco JavaScript entry points also revalidate because they can reference
 version-specific files. These policies preserve an explicit `Cache-Control`
 header already set by the response, including `no-store` fallback policies. They
