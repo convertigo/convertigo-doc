@@ -886,6 +886,9 @@ for this line as well as the engine and session store: a running engine cannot
 yet serve a project still being loaded. Studio and CLI modes, which do not run
 this background loading phase, report `OK`.
 
+Since 8.4.9, a request on a project still being loaded at the engine start waits for
+the end of its loading, one minute at most, instead of failing at once.
+
 The Convertigo Helm chart waits while `convertigo.projects=KO`, while remaining
 compatible with older images that do not report this line. The supervision HTTP
 status alone is not a readiness verdict: the service remains available for
