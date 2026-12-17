@@ -888,6 +888,13 @@ Since 8.4.9, changes made in a row on several instances, for example behind a
 round-robin load balancer, are all kept: an instance takes into account the
 changes of the other instances before saving its own.
 
+Some shared storages, such as NFS with the default client options or s3fs, show a
+file written by another instance with a delay. Since 8.4.9, an instance applies a
+change once it reads the new version of the file; after one minute, it applies the
+change anyway and logs a warning. A project that reads files written by another
+instance can wait for them: see
+[Reading a file written by another instance]({{site.baseurl}}/programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
+
 ## Connections
 
 The left menu contains a link to the **Connections** page. This page displays real-time activity on the Convertigo Server.
