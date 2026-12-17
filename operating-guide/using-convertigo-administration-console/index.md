@@ -14,6 +14,7 @@ This section introduces you to Convertigo Administration Console:
 
 - [Accessing the Administration Console](#accessing-the-administration-console)
 - [Home page](#home-page)
+- [Refreshing a page](#refreshing-a-page-849)
 
 ### Accessing the Administration Console
 
@@ -75,6 +76,16 @@ This card presents the system properties of the host and the browser you're usin
 {% include image.html file="guide_img/admin-console-06-monitoring-charts-in-administration-console-home-page.png" caption="Figure 4 - 8: Monitoring charts in Administration Console Home page" %}
 
 These charts show engine activity in real-time (memory, threads, contexts, request duration, and sessions).
+
+### Refreshing a page (8.4.9+)
+
+The **Refresh this page** button of the top bar is shown on every page, with one
+instance or several. It reloads the list of instances and the data of the current
+page. The page keeps its values until the new ones arrive. If the page has unsaved
+changes, a confirmation is asked first, as when leaving the page.
+
+Pages that follow a state, such as **Projects**, also refresh their data
+periodically while they are displayed and the browser tab is visible.
 
 ## Configuration
 
