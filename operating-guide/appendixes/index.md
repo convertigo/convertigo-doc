@@ -1,7 +1,7 @@
 ---
 title: Operating Guide Appendixes
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 21/03/2019
+last_updated: 17/12/2026
 summary: "This chapter contains all appendixes related to the Operating Guide"
 sidebar: c8o_sidebar
 permalink: /operating-guide/appendixes/
@@ -489,6 +489,7 @@ session.redis.port | Redis port in single mode; ignored in Sentinel mode | 6379
 session.redis.ssl | Enable TLS for both Redis data nodes and Sentinel connections | false
 session.redis.startup.fallback | When Redis is unreachable at startup: `none` retries until reachable; `tomcat` keeps local sessions until restart (8.4.7+) | none
 session.redis.readiness.grace | Seconds Redis may remain unreachable after its first connection before supervision reports the store as `KO` (8.4.7+) | 60
+session.shared_workspace.sync.enabled | Apply on each instance the changes made by the other instances sharing its workspace. See [Instances sharing a workspace](../using-convertigo-administration-console/#instances-sharing-a-workspace) | false
 
 See [Redis unreachable](../using-convertigo-administration-console/#redis-unreachable-847)
 for HTTP 503 responses, readiness and the consequences of selecting local sessions.
