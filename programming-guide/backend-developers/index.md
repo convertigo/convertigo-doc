@@ -1,7 +1,7 @@
 ---
 title: Backend Developers
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 10/12/2026
+last_updated: 17/12/2026
 summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
 sidebar: c8o_sidebar
 permalink: /programming-guide/backend-developers/
@@ -497,6 +497,33 @@ If you need to read data from a Text file or any other data format not covered b
 #### Write Text file
 If you need to write data to a Text file or any other data format not covered by existing Steps you can write your own Java code, for example:
 ![Step READ TEXT](../../images/pguide_img/backend/read_write_file/write_java.png)
+
+#### Reading a file written by another instance (8.4.9+)
+
+When several instances
+[share a workspace]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#instances-sharing-a-workspace),
+some shared storages, such as NFS with the default client options or s3fs, show a
+file written by another instance with a delay: the file is still missing, or still
+has its previous content. Before reading such a file in a **Sequence JS** step, wait
+until it is visible:
+
+```javascript
+var SharedFileUtils = com.twinsoft.convertigo.engine.util.SharedFileUtils;
+if (!SharedFileUtils.awaitVisible(path)) {
+    // the file is still missing after 3 seconds
+}
+```
+
+- `awaitVisible(path)` takes the absolute path of the file. It returns `true` at once
+  when the file is visible, and waits 3 seconds at most otherwise.
+- `awaitVisible(path, timeout)` sets the longest wait, in milliseconds.
+- `awaitVisible(path, 0, -1, sha256, timeout)` also waits for the expected content,
+  given by its SHA-256 in hexadecimal, for example computed by the instance that
+  wrote the file with `SharedFileUtils.sha256(path)`.
+
+On a storage that shows the files at once, the call costs a single check. Otherwise,
+each attempt lists the folder of the file, and reads the file when a SHA-256 is
+given: avoid it on large files and in folders of thousands of files.
 
 ### Understanding session management
 
