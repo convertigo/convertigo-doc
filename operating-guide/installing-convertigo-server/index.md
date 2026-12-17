@@ -197,11 +197,11 @@ The 8.4.8 chart changes how fresh workspaces and initial accounts are prepared:
 
 See [workspace startup and administrator provisioning](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo#workspace-startup-and-administrator-provisioning)
 and [installation credentials and upgrades](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo#installation-credentials-and-upgrades)
-for the chart settings. The [installation credentials guide](https://github.com/convertigo/convertigo-helm/blob/hotfix/docs/installation-credentials.md)
+for the chart settings. The [installation credentials guide](https://github.com/convertigo/convertigo-helm/blob/master/docs/installation-credentials.md)
 explains Secret keys, existing installations and upgrade behavior.
 
 Before upgrading to the 8.4.9 chart, read its
-[upgrade notes](https://github.com/convertigo/convertigo-helm/blob/hotfix/docs/upgrading-849.md):
+[upgrade notes](https://github.com/convertigo/convertigo-helm/blob/master/docs/upgrading-849.md):
 from 8.4.9, each upgrade builds `JAVA_OPTS` from the values (`additionalJavaOpts`,
 `sessionStore.*`, `redis.*`) instead of keeping the options of the running installation.
 
