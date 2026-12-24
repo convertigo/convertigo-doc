@@ -1025,6 +1025,17 @@ other project roots, for example projects whose names are used only in scripts.
 excluded. Every omitted dependency must already be available on the destination
 server. These choices do not edit the project references.
 
+To get separate CAR files instead of one bundle, run the `car` and `exportDependencies`
+tasks:
+
+```shell
+./gradlew car exportDependencies
+```
+
+`car` exports the current project, and `exportDependencies` exports each other project
+loaded by the build, with the same archive options. The files are written in the `build`
+folder: deploy the dependencies first, then the project.
+
 Choose a destination under `build` or outside project sources. The existing
 `car` and `exportDependencies` tasks retain their behavior. Since 8.4.9, the
 `deploy` task gets the answer of the server once the archive is sent, then
