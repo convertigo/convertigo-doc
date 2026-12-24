@@ -43,7 +43,7 @@ For example, in case of a Convertigo Studio or a default Convertigo Server insta
 For a fresh installation with the **8.4.8 or later Helm chart**, use its generated
 or configured administration credentials. The image's default administration
 credentials do not apply. See
-[Helm installation credentials]({{site.baseurl}}/operating-guide/installing-convertigo-server/#helm-installations-848-and-later).
+[Helm installation credentials](../installing-convertigo-server/#helm-installations-848-and-later).
 
 **4**. Click on the **Login** button or press *Enter* on your keyboard.
 
@@ -309,7 +309,7 @@ When **Hide all error information** is deactivated, the following properties cho
 
 - **Show error stacktrace** : the `stacktrace` element, the Java stack trace of the exception. Deactivated by default.
 
-- **Automatically performs a dated zip backup of replaced projects** : When activated, this option makes Convertigo Server archive the deployed project version to a zip file with the date in the filename, next to a project folder, just before a new version is deployed.
+- **Automatically performs a dated zip backup of replaced projects** : When activated, this option makes Convertigo Server archive the deployed project version to a zip file with the date in the filename, next to a project folder, just before a new version is deployed. Deactivated by default since 8.4.0: activate it if you rely on these archives to restore a previous version, and remove the old ones from time to time.
 
 - **CORS Policy** : Defines how `Access-Control-Allow-Origin` is resolved for CORS requests:
   - empty: disallow all
@@ -385,7 +385,7 @@ This tab includes an Advanced properties section that can be opened by following
 In the Advanced properties section, configure the advanced parameters of XML generation of the transactions and sequences results.
 
 - [Properties](#properties-1)
-- [Advanced properties](#advanced-properties-1)
+- [Advanced properties](#advanced-properties-2)
 
 #### Properties
 
@@ -486,11 +486,11 @@ Configure the Convertigo Server unified proxy in the Proxy tab. This tab can be 
 
 - **Proxy mode**: In this parameter, three different modes are available to configure the proxy:
     - *disabled*: No proxy.
-    - *automatic*: Using this mode, it is possible to automatically configure the proxy through a proxy auto-configuration (PAC) file. The URL of this file has to be set in **Autoconfiguration** proxy url parameter.
+    - *automatic*: Using this mode, it is possible to automatically configure the proxy through a proxy auto-configuration (PAC) file. The URL of this file has to be set in **Autoconfiguration** proxy url parameter. See [Auto-Configuring proxy](#auto-configuring-proxy).
     - *manual*: The proxy must be configured manually by filling different fields:
         - **Proxy port**: Port which has to be used by the proxy,
         - **Proxy host**: Address of the proxy server,
-        - **Do not apply proxy settings on**: In this field, it is possible to configure the domains to which the proxy should not be applied.
+        - **Do not apply proxy settings on**: In this field, it is possible to configure the domains to which the proxy should not be applied: full host names, separated by commas without spaces, for example `localhost,127.0.0.1,intranet.example.com`.
 
 - **Proxy authentication method**: This parameter allows to choose what authentication method the proxy should use. The value is to be chosen amongst the following values:
     - *anonymous*
@@ -520,6 +520,47 @@ In case of NTLM authentication, if the proxy is related to LDAP, the username mu
 
 1. Proxy mode: automatic
 2. Autoconfiguration proxy url: http://192.168.100.141:18080/qualif/proxy.pac
+
+The PAC file can also be a file of the server: enter its path, or a `file:/` URL. Its
+`FindProxyForURL` function chooses the proxy of each destination:
+
+```javascript
+function FindProxyForURL(url, host) {
+    if (isPlainHostName(host) || dnsDomainIs(host, ".example.com")) {
+        return "DIRECT";
+    }
+    return "PROXY proxy1.example.com:3128; PROXY proxy2.example.com:3128; DIRECT";
+}
+```
+
+Since 8.4.8, Convertigo reads the entries of the answer in order. It supports
+`PROXY host:port` and `DIRECT`, skips the other ones (`SOCKS`, `HTTPS`...) with a
+warning in the log, and connects directly when no entry can be used. The connectors use
+the first supported entry. The commands started by Convertigo, described below, try the
+next entries when a proxy cannot be reached.
+
+When the PAC file cannot be read, Convertigo connects directly and logs a warning. Set
+the `cems.ProxyManager` logger to `DEBUG` to see the answer of the PAC file for each URL.
+
+##### Proxy of the commands started by Convertigo
+
+Convertigo runs external commands such as `npm`, for example to build an application.
+`npm` uses the proxy of this page in *manual* mode, with the *NTLM* authentication too
+since 8.4.2. Since 8.4.8, all the commands that Convertigo runs to build an application use
+it, in *manual* and *automatic* modes. There is nothing to configure for `npm`: Convertigo
+gives these commands the address of a local relay in the `HTTP_PROXY` and `HTTPS_PROXY`
+environment variables, with your exclusions in `NO_PROXY`, and the relay connects to your
+proxy. The username and the password of the proxy are not given to the commands.
+
+The commands of your **Process execute** steps do not receive these variables: set the proxy
+in the command, or in the **Environment parameters** property of the step.
+
+##### Git projects
+
+Convertigo clones and updates the projects referenced by a Git URL without an external
+command. These connections use the proxy in *manual* mode only: in *automatic* mode, they are
+direct, whatever the PAC file answers. If the server cannot reach the Git repository
+directly, use the *manual* mode.
 
 ### SSL
 
@@ -579,8 +620,8 @@ for configuration, overflow handling and shutdown behavior.
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the analytics feature, i.e. all properties defining the database into which the tickets are stored.
 
-- [Properties](#properties-4)
-- [Advanced properties](#advanced-properties-4)
+- [Properties](#properties-2)
+- [Advanced properties](#advanced-properties-3)
 
 #### Properties
 
@@ -631,8 +672,8 @@ Enable the notifications feature in Notifications tab. This tab can be opened by
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the notifications feature.
 
-- [Properties](#properties-5)
-- [Advanced properties](#advanced-properties-5)
+- [Properties](#properties-3)
+- [Advanced properties](#advanced-properties-4)
 
 #### Properties
 
@@ -645,10 +686,13 @@ Beware that checking this option requires filling the Advanced properties.
 #### Advanced properties
 
 - **Target email** : this property defines the email address to which notifications will be sent.
-- **STMP host** : this property defines the SMTP host of target email.
-- **STMP port** : this property defines the SMTP port of target email, default is 465.
-- **STMP user** : this property defines the SMTP username of target email.
-- **STMP password** : this property defines the SMTP password of target email.
+- **Sender email** (8.4.3+) : this property defines the sender of the notifications, default is `noreply@convertigo.com`. Many SMTP servers require an address of your domain.
+- **Subject prefix** (8.4.3+) : this property defines the text at the start of the subject, default is `[convertigo]`. Use it to tell your servers apart, for example `[production]`.
+- **Project URL prefix** (8.4.3+) : this property defines the public address of the server, for the link to the project in the message, for example `https://convertigo.example.com/convertigo`. When empty, the **Convertigo Server endpoint URL** is used, or the **Convertigo Server local URL**.
+- **SMTP host** : this property defines the SMTP server that sends the notifications.
+- **SMTP port** : this property defines the port of the SMTP server, default is 465.
+- **SMTP user** : this property defines the username on the SMTP server.
+- **SMTP password** : this property defines the password on the SMTP server.
 
 ### Mobile builder
 
@@ -657,8 +701,8 @@ Edit the mobile builder parameters in Mobile builder tab. This tab can be opened
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the mobile builder feature.
 
-- [Properties](#properties-6)
-- [Advanced properties](#advanced-properties-6)
+- [Properties](#properties-4)
+- [Advanced properties](#advanced-properties-5)
 
 #### Properties
 
@@ -739,6 +783,7 @@ Edit the session parameters in Session management tab. This tab can be opened by
 - **Default session TTL in seconds when no timeout is specified** : Default session lifetime when no explicit timeout is set.
 - **When Redis is unreachable at startup: none (retry until reachable, not ready meanwhile) or tomcat (local sessions until restart)** (`session.redis.startup.fallback`, 8.4.7+) : Advanced property. The default is `none`. See [Redis unreachable](#redis-unreachable-847).
 - **Seconds Redis can be unreachable, once connected, before the supervision reports the session store as KO** (`session.redis.readiness.grace`, 8.4.7+) : Advanced property. The default is `60`. See [Redis unreachable](#redis-unreachable-847).
+- **Keep on its instance a session attribute or a context value that fails its Redis serialization, and pin its session to that instance** (`session.redis.pin_on_serialization_failure`, 8.4.10+) : Advanced property. The default is `false`. See [Keeping a session on one instance](#keeping-a-session-on-one-instance-8410).
 - **Enable runtime synchronization between instances sharing the same workspace** (`session.shared_workspace.sync.enabled`) : Advanced property. Applies on each instance the changes made by the other instances sharing its workspace. The default is `false`. See [Instances sharing a workspace](#instances-sharing-a-workspace).
 - **Disable SSL certificate validation for internal admin forwarding** : Disables certificate validation for internal admin forwarding only.
 
@@ -867,15 +912,55 @@ the session store starts, and can also be set as a JVM option
 Once connected, Convertigo keeps reporting `OK` while Redis is unreachable for less
 than `session.redis.readiness.grace` seconds (60 by default), so that a Sentinel
 failover does not remove every instance from the load balancer; it then reports
-`KO` until Redis is reachable again. Requests that need Redis wait during this time.
-A load balancer or a readiness probe removes the instance after this delay plus its
-own failure threshold.
+`KO` until Redis is reachable again. A load balancer or a readiness probe removes the
+instance after this delay plus its own failure threshold. For the requests received
+during this time, see [Requests during a Redis outage](#requests-during-a-redis-outage-8410).
 
 Use this line for the readiness of the instance, not for its liveness: restarting
 Convertigo does not make Redis reachable. The
 [Convertigo Helm chart](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo#redis-unreachable-at-startup)
 configures its readiness probe this way and exposes these settings as
 `sessionStore.redis.startupFallback` and `sessionStore.redis.readinessGrace`.
+
+#### Requests during a Redis outage (8.4.10+)
+
+Since 8.4.10, a request that needs Redis while it does not answer (timeout,
+connection refused or lost, server starting or changing role) receives an HTTP
+`503`, instead of a new empty session or an unrelated error:
+
+```text
+HTTP/1.1 503
+Retry-After: 10
+Content-Type: text/plain;charset=UTF-8
+
+Session store unavailable, retry later
+```
+
+This applies to every entry point: project requests, REST API, SOAP, FullSync and
+administration services. The session of the client and its cookie are left as they
+were: once Redis answers again, the client continues with the same session. Nothing
+changes with the `tomcat` store.
+
+What to do on the client side:
+
+- Send the request again after the delay given by `Retry-After`. A short Redis
+  failover can give a few `503` responses.
+- Do not repeat blindly a request that writes data: the `503` can come at the end of
+  a request that has already done its work. Check the result first, or make the
+  request safe to run twice.
+- If the request was using a
+  [SQL transaction left open](../../programming-guide/backend-developers/#keeping-a-sql-transaction-open),
+  send a `ROLLBACK` before starting again.
+
+For example, `curl` waits for the `Retry-After` delay by itself:
+
+```shell
+curl --retry 3 "https://convertigo.example.com/convertigo/projects/MyProject/.json?__sequence=GetProducts"
+```
+
+A script of a sequence that catches the failure does not change the response: the
+client still receives the `503`. On the server, look for `RedisHealth` in the engine
+log to find when Redis became unreachable, and why.
 
 #### Projects loading and readiness (8.4.7+)
 
@@ -914,7 +999,69 @@ file written by another instance with a delay. Since 8.4.9, an instance applies 
 change once it reads the new version of the file; after one minute, it applies the
 change anyway and logs a warning. A project that reads files written by another
 instance can wait for them: see
-[Reading a file written by another instance]({{site.baseurl}}/programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
+[Reading a file written by another instance](../../programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
+
+#### Keeping a session on one instance (8.4.10+)
+
+With the `redis` session store, any instance can serve any request of a session. Some
+work exists on one instance only: a running process, an open file, a Java object that
+cannot be stored in Redis. Since 8.4.10, a project can pin the session to the instance
+that holds this work. The requests of the session then reach this instance, whichever
+instance the load balancer chooses, without sticky sessions.
+
+For example, in a **Sequence JS** step of the sequence that starts the work:
+
+```javascript
+if (!context.pinInstance("export")) {
+    log.debug("No pin: the sessions are not in Redis, or the request has no session");
+}
+```
+
+And in the sequence that ends it:
+
+```javascript
+context.unpinInstance("export");
+```
+
+Without the `redis` store, these calls do nothing: the same project runs on a single
+server.
+
+`context.pinInstance("export")` pins the session for the current project. The long
+form `context.pinInstance(name, projects, reason, onLost)` chooses:
+
+- `projects`: names separated by commas, or an empty text for every project;
+- `reason`: a free text;
+- `onLost`: the behavior when the instance has stopped.
+
+| `onLost` | When the instance has stopped |
+| --- | --- |
+| `error` (default) | The requests receive an HTTP `502`, with the `X-C8O-Instance-Unreachable` header. |
+| `release` | The pin is removed and another instance serves the request. The response has the `X-C8O-Instance-Released` header, and `context.getReleasedInstance(name)` returns the lost instance: the project can tell the user, or start the work again. |
+
+```javascript
+// every project of the session, and go on with another instance if this one stops
+context.pinInstance("export", "", "Export in progress", "release");
+```
+
+Good to know:
+
+- The pin applies to the project URLs (`/convertigo/projects/...`). The files of the
+  applications (`DisplayObjects`) and the REST API (`/convertigo/api/...`) are served
+  by the instance chosen by the load balancer.
+- The instances must be able to call each other over HTTP.
+- A session can have several pins, with different names. A new pin replaces the pin of
+  the same name.
+- Remove the pin as soon as the work is over: a pinned session does not benefit from
+  the other instances.
+
+By default, a session attribute or a context value that cannot be stored in Redis is
+not available to the next requests. With `session.redis.pin_on_serialization_failure`
+set to `true`, Convertigo keeps the value on its instance and pins the session there,
+for every project. If this instance stops, the requests of the session receive an HTTP
+`502`. Prefer values that Redis can store, such as texts, numbers and JSON.
+
+The methods are listed in the
+[Context API]({{site.baseurl}}/reference-manual/convertigo-mbaas-server/javascript-objects-apis/#context-api-documentation).
 
 ## Connections
 
@@ -1053,6 +1200,24 @@ stays open and shows why. An archive that cannot be deployed is reported in the
 deployment panel.
 
 If a project with the same name already exists, deployment updates the project on the server.
+
+##### Project saved by Convertigo 8.5
+
+Convertigo 8.5 can save a project in standard YAML, a format that 8.4 does not read.
+Since 8.4.10, an 8.4 server refuses to deploy such a project, and the version already
+deployed keeps running. The message gives the required version:
+
+```text
+Unable to load the project 'MyProject' for a Convertigo version 8.5.0 (standard YAML) superior to the current Convertigo version 8.4.10.m006, from '...'.
+```
+
+Deploy the project on a Convertigo 8.5 server, or deploy a version of the project saved
+with Convertigo 8.4. When such a project is found in the `projects` folder of the
+workspace, it is not loaded and the engine log says:
+
+```text
+Project descriptor '...' uses standard YAML and requires Convertigo 8.5.0 or later.
+```
 
 {{site.data.alerts.note}}
 A <code>&lt;ProjectName&gt;.car</code> archive placed in the <code>projects</code> directory of the workspace is still deployed automatically at engine startup. Since Convertigo 8.4.4, a CAR archive found in this directory (or uploaded through the console) is removed after a successful deployment and kept when the deployment fails, so that it is not deployed again at the next restart. Deleting a project also removes the matching CAR archives of this directory, even when their filename carries a version.
@@ -1222,7 +1387,7 @@ only in a script or assembled dynamically is not discovered automatically: selec
 that project explicitly when it belongs in the distribution.
 
 The same bundle can be produced during a build with the
-[Gradle projectBundle task]({{site.baseurl}}/programming-guide/backend-developers/#building-a-project-bundle-with-gradle).
+[Gradle projectBundle task](../../programming-guide/backend-developers/#building-a-project-bundle-with-gradle).
 The export action on an individual project row still downloads a single `.car`;
 the Eclipse Studio's single-project export is unchanged.
 
@@ -1340,6 +1505,11 @@ This section introduces the Logs page and its three operating modes:
 - [Viewer mode](#viewer-mode)
 - [Purge mode](#purge-mode)
 - [Log levels mode](#log-levels-mode)
+
+Since 8.4.4, the viewer keeps the last 100,000 lines loaded in the browser, and removes the
+oldest ones. To keep more or fewer lines, change **Maximum loaded lines**, from 1,000 to
+1,000,000: a high value uses more memory in the browser. This setting belongs to your
+browser, and does not change the log files of the server.
 
 ### Logs page
 

@@ -393,7 +393,7 @@ hiding_error_information | Hide detailed information in case of unrecoverable se
 throw_http_500.soap_fault | Throw HTTP 500 in case of SOAP fault | false
 update.steps | update.steps | false
 crypto.passphrase | Cryptographic services passphrase | A8dkLmsdfkKze0e34FGh
-project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | true
+project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | false
 cors.policy | CORS Policy\n• empty: disallow all\n• '=Origin': use client 'Origin' header\n• 'url1#url2#url3': allow if 'Origin' one of 'url' | =Origin
 delegate.url | Delegate URL for extra functionality | 
 
@@ -489,10 +489,13 @@ session.redis.port | Redis port in single mode; ignored in Sentinel mode | 6379
 session.redis.ssl | Enable TLS for both Redis data nodes and Sentinel connections | false
 session.redis.startup.fallback | When Redis is unreachable at startup: `none` retries until reachable; `tomcat` keeps local sessions until restart (8.4.7+) | none
 session.redis.readiness.grace | Seconds Redis may remain unreachable after its first connection before supervision reports the store as `KO` (8.4.7+) | 60
+session.redis.pin_on_serialization_failure | Keep on its instance a session attribute or a context value that fails its Redis serialization, and pin its session to that instance (8.4.10+). See [Keeping a session on one instance](../using-convertigo-administration-console/#keeping-a-session-on-one-instance-8410) | false
 session.shared_workspace.sync.enabled | Apply on each instance the changes made by the other instances sharing its workspace. See [Instances sharing a workspace](../using-convertigo-administration-console/#instances-sharing-a-workspace) | false
 
 See [Redis unreachable](../using-convertigo-administration-console/#redis-unreachable-847)
-for HTTP 503 responses, readiness and the consequences of selecting local sessions.
+for readiness and the consequences of selecting local sessions, and
+[Requests during a Redis outage](../using-convertigo-administration-console/#requests-during-a-redis-outage-8410)
+for the HTTP 503 responses.
 
 ### Network
 
@@ -579,10 +582,13 @@ property key | description | default value
 --- | --- | ---
 notifications.notify.project_deployment| Notify project deployment| false
 notifications.target_email| Target email| 
-notifications.smtp.host| STMP host|
-notifications.smtp.port| STMP port| 465
-notifications.smtp.user| STMP user| 
-notifications.smtp.password| STMP password|
+notifications.sender_email| Sender email (8.4.3+)| noreply@convertigo.com
+notifications.subject_prefix| Subject prefix (8.4.3+)| [convertigo]
+notifications.project_url_prefix| Project URL prefix (8.4.3+)|
+notifications.smtp.host| SMTP host|
+notifications.smtp.port| SMTP port| 465
+notifications.smtp.user| SMTP user|
+notifications.smtp.password| SMTP password|
 
 ### Mobile builder
 

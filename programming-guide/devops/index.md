@@ -10,21 +10,21 @@ Convertigo Platform enables collaborative development and DevOps operations usin
  
 __Coding__ : code development and review, source code management tools, code merging.
  
-Convertigo enables coding using Low Code technologies. You can have more information on collaborative development & source control / code merging [here](#collaborative_development).
+Convertigo enables coding using Low Code technologies. You can have more information on collaborative development & source control / code merging [here](#collaborative-development).
  
 __Building__ : continuous integration tools, build status.
  
-On Convertigo platform building can be made manually or using Continuous integration tools. More information on this [here](#integrating_in_ci).
+On Convertigo platform building can be made manually or using Continuous integration tools. More information on this [here](#integrating-in-ci).
  
 __Testing__ : continuous testing tools that provide quick and timely feedback on business risks
  
 __Packaging__ : artifact repository, application pre-deployment staging. 
  
-On Convertigo platform application packaging is done using the .CAR (Convertigo ARchive) format. This can be done manually by simply exporting a project from studio , or using Continuous Integration. see [here](#integrating_in_ci).
+On Convertigo platform application packaging is done using the .CAR (Convertigo ARchive) format. This can be done manually by simply exporting a project from studio , or using Continuous Integration. see [here](#integrating-in-ci).
  
 __Releasing__ : change management, release approvals, release automation.
  
-On Convertigo platform, release is simply done by deploying projects on a Convertigo server. This can be done manually using the studio's deploy menu or by using Continuous Integration as described [here](#integrating_in_ci).
+On Convertigo platform, release is simply done by deploying projects on a Convertigo server. This can be done manually using the studio's deploy menu or by using Continuous Integration as described [here](#integrating-in-ci).
  
 __Configuring__ : infrastructure configuration and management, infrastructure as code tools.
  
@@ -72,6 +72,25 @@ The project is linked to the repository. You can see it thanks the project icon 
  
 ![Team menu](../../images/pguide_img/devops/team_menu.png)
  
+### Importing a project from the Marketplace (8.4+)
+
+The [Convertigo Marketplace](https://marketplace.convertigo.com/) lists libraries, samples and
+application starters. The Studio opens it in a view and installs a project in one click:
+
+1. Open the **Convertigo** menu, then **Open the Marketplace**.
+2. Search for a project, and open its page.
+3. Click its install button. The Studio imports the project, then selects it in the
+   **Projects** view.
+
+The wizards of the **File > New** menu open the same view on a selection: **Convertigo App
+Starters from Marketplace**, **Convertigo Libraries from Marketplace** and **Convertigo
+Samples from Marketplace**.
+
+To use a library in your application, add it to the references of your project.
+
+If your company has its own Marketplace, set its address in the preferences of the Studio,
+in **Marketplace View URL**.
+
 ### Using the Staging & Commit views
  
 After modification done and saved in your Convertigo project, the __Git Staging view__ shows current modifications. Files with `?` are new, with `>` are modified and with `x` are deleted.

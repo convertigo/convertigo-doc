@@ -32,6 +32,59 @@ The administration console and its services are protected by authentication and 
 
 Remember to change the default administration account, and to set an account for the Test Platform if it must not be anonymous: see [Installing Convertigo Server](../installing-convertigo-server/).
 
+## Publish an application on its own domain
+
+Since 8.4.0, a web application can be served on its own address, such as
+`https://myapp.example.com/`, instead of
+`https://convertigo.example.com/convertigo/projects/MyApp/DisplayObjects/mobile/`. The
+reverse proxy publishes the path of the application only: the administration console and its
+services cannot be reached at this address.
+
+For example with NGINX, for the project `MyApp`:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name myapp.example.com;
+
+    ssl_certificate     /etc/nginx/certs/myapp.crt;
+    ssl_certificate_key /etc/nginx/certs/myapp.key;
+
+    location / {
+        proxy_pass http://convertigo:28080/convertigo/projects/MyApp/DisplayObjects/mobile/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path /convertigo /;
+    }
+}
+```
+
+The application finds its address by itself, and calls everything under it:
+
+| Called by the application | Served by |
+| --- | --- |
+| `/.json`, `/.xml`, `/.bin`... | the sequences and transactions of the project |
+| `/.services/...` | `/convertigo/services/...` |
+| `/.fullsync/...` | `/convertigo/fullsync/...` |
+
+What to check:
+
+* This address does not isolate the project from the other ones. A request can name another
+  project with the `__project` parameter, and `/.fullsync/` gives access to the FullSync
+  databases of the server. Their own access rules apply, as at the usual address: check the
+  **Accessibility** of the sequences and transactions, and **Authenticated context required**,
+  in every project of the server.
+* The application must be built with an 8.4 template (`mobilebuilder_tpl_8_4_0_ngx` or
+  `mobilebuilder_tpl_8_4_0_ngx_legacy`). Build again an older application after the
+  change of its template.
+* The session cookie must have a path that the browser accepts on the new address. The
+  Docker image uses `/` by default (`COOKIE_PATH`): nothing to do. On another Tomcat, the
+  path is `/convertigo`: keep the `proxy_cookie_path` line of the example.
+* The proxy must forward the paths that start with a dot. Some configurations block them
+  with a rule such as `location ~ /\.`: remove it for this domain.
+* Adapt the size limits and timeouts of the proxy: see
+  [Large files and timeouts](../large-files-and-timeouts/).
+
 ## Declare the public origins
 
 By default the `cors.policy` property (**Main Parameters**) is `=Origin`: Convertigo answers cross-origin requests with the origin sent by the browser. In production, declare the origins that are really allowed to call the server, separated with `#`:

@@ -1,7 +1,7 @@
 ---
 title: Backend Developers
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 17/12/2026
+last_updated: 24/12/2026
 summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
 sidebar: c8o_sidebar
 permalink: /programming-guide/backend-developers/
@@ -217,13 +217,101 @@ Double-click your **Call Transaction** Step to refresh and display schema in the
 
 ![SQL transaction updated schema](../../images/pguide_img/backend/sql/14_sql_source_picker_updated.png)
 
+#### Keeping a SQL transaction open
+
+By default, each query is committed as soon as it is executed. To commit or cancel
+several queries together, use the **Auto-commit** property (**Expert** category) of
+the [SQL transaction](../../reference-manual/convertigo-objects/databases/sql/sql-transaction/):
+
+- to group the queries of **one** SQL transaction object, select
+  `enabled, once at the end`;
+- to group the queries of **several** SQL transaction objects, select
+  `disabled, manual commit` on each of them, then run a SQL transaction whose query is
+  `COMMIT` or `ROLLBACK`.
+
+For example, a sequence that creates an order calls these SQL transactions, one after
+the other:
+
+SQL transaction | Query | Auto-commit
+--- | --- | ---
+InsertOrder | `INSERT INTO orders (id, customer) VALUES ({id}, {customer})` | `disabled, manual commit`
+InsertOrderLine | `INSERT INTO order_lines (order_id, product) VALUES ({id}, {product})` | `disabled, manual commit`
+Commit | `COMMIT` | any value since 8.4.10, `disabled, manual commit` before
+Rollback | `ROLLBACK` | any value since 8.4.10, `disabled, manual commit` before
+
+The sequence calls **Commit** when everything succeeded, and **Rollback** otherwise.
+
+Rules to follow:
+
+- **Same context**: the queries and the `COMMIT` or `ROLLBACK` must run in the same
+  context, since the database connection belongs to the context. The **Call
+  Transaction** steps of a sequence share one context when their **Context name** is
+  empty, except inside a **Parallel** step.
+- **Same Auto-commit**: a query run in this context with
+  `enabled, after each query` also commits what was left open.
+- **Stop at the first error**: when a query of the group fails, the changes left open
+  are rolled back. Do not run the following queries of the group.
+- **Finish what you start**: end with `COMMIT` or `ROLLBACK` in every case, errors
+  included, and in the same request if you can. An open transaction holds a database
+  connection, and often locks.
+
+##### If the open transaction is lost
+
+Since 8.4.10, Convertigo reports an open SQL transaction that no longer exists,
+instead of running the next queries as if nothing had happened. The next query of the
+context fails, `COMMIT` and `ROLLBACK` included. The `message` or the `details` of the error
+contains one of these texts:
+
+Text | Cause
+--- | ---
+`The SQL transaction left open is over: its changes are rolled back` | The connection to the database was lost.
+`The SQL transaction left open by a previous request of the context '<name>' on the instance <id> is lost: its changes are rolled back` | The Convertigo instance that held the transaction has stopped.
+
+The database has cancelled the pending changes: run the whole group of queries again.
+The context can be used again at once. A connection lost while no change is pending is
+replaced, without any error.
+
+##### With several Convertigo instances
+
+Since 8.4.10, when the sessions are
+[stored in Redis](../../operating-guide/using-convertigo-administration-console/#session-management),
+a transaction left open at the end of a request keeps its session on the instance that
+holds the connection, until the `COMMIT`, the `ROLLBACK` or the end of the context. The
+next requests of the session reach this instance, whatever the load balancer does.
+
+This applies to the project URLs (`/convertigo/projects/...`), not to the REST API
+(`/convertigo/api/...`): there, always finish the transaction in the request that
+started it.
+
 #### Generate a CRUD interface from a SQL table
 
 Since 8.4.8, the SQL connector's **Design** tab can generate transactions, sequences and a reusable NGX grid and form. See [Generate an NGX CRUD interface](./sql-crud-ui/) for the generation options and component bindings.
 
 ### Connect to NoSQL Databases
 
+| Database | Connector |
+| --- | --- |
+| FullSync, the database synchronized with mobile applications | [FullSync connector](../../reference-manual/convertigo-objects/fullsync/fullsync-connector/) |
+| Another CouchDB database | [CouchDB connector](../../reference-manual/convertigo-objects/databases/couchdb/couchdb-connector/) |
+| Any other NoSQL database with an HTTP API | [HTTP connector](#connect-to-rest-web-services) |
+
+With the first two, the transactions read and write JSON documents: [GetDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/getdocument/), [PostDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/postdocument/), [PostBulkDocuments](../../reference-manual/convertigo-objects/fullsync/document-transactions/postbulkdocuments/) and [GetView](../../reference-manual/convertigo-objects/fullsync/other-transactions/getview/). *PostDocument* writes each of its variables as a field of the document. The variables whose name starts with `_use_` are parameters of the transaction, for example `_use_docid`, the identifier of the document read by *GetDocument*. For a complete example, see [Importing data to FullSync databases](#importing-data-to-fullsync-databases).
+
 ### Connect to SAP NetWeaver Systems
+
+The [SAP connector](../../reference-manual/convertigo-objects/sap/sap-connector/) calls the BAPIs of an SAP system through the SAP Java Connector (JCo). Convertigo does not ship this library.
+
+1. Download SAP JCo 3 from SAP, for the system of your server.
+2. Install `sapjco3.jar`, without renaming it, and its native library (`libsapjco3.so` on Linux):
+   * with the Docker image, in the `/workspace/lib/` folder, then restart the container;
+   * in the Studio, in the `plugins/com.twinsoft.convertigo.studio_<version>/lib/` folder of its installation, instead of the file of the same name, then restart the Studio;
+   * on another server, in the `WEB-INF/lib/` folder of the web application, instead of the file of the same name, then restart the server.
+
+   Except with the Docker image, which does it for you, the folder of the native library must be in the library path of the system: `PATH` on Windows, `LD_LIBRARY_PATH` on Linux.
+3. In the project, create an SAP connector and set **Application server host**, **System number**, **Client**, **User name** and **User password**. Use [global symbols](../../operating-guide/using-convertigo-administration-console/#global-symbols) for the values that change from one server to another.
+4. Add an [SAP transaction](../../reference-manual/convertigo-objects/sap/sap-transaction/) for each BAPI, then call it from a Sequence.
+
+**Most common error:** the connector works in the Studio and not on the server. The library must be installed on both, each with the native library of its own system.
 
 ### Understanding Data schemas
 
@@ -359,11 +447,11 @@ This is why in any Step under an **Iterator** you can source it from the Iterato
 Any Sequence in Convertigo can have input variables. These variables can be used all along the Sequence execution flow and passed to Subsequences or Transactions. Variables can be accessed within the Sequence in 2 ways :
 
 * By Using the [Input Variables](../../reference-manual/convertigo-objects/sequencer/steps/others/input-variables/) step. This step is generally the  first step in a sequence and represents all the Input Variables of the sequence. Any other step can 'Source' a given variable from this step.
-* The variable is also automatically inserted in the JavaScript scope of the Sequence. You can access it within any [SequenceJS](../..reference-manual/convertigo-objects/sequencer/steps/javascript-steps/sequence-js/) or within any **jXXXX** type of step such as [jIf](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jif/) or [jDoWhile](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jdowhile/)
+* The variable is also automatically inserted in the JavaScript scope of the Sequence. You can access it within any [SequenceJS](../../reference-manual/convertigo-objects/sequencer/steps/javascript-steps/sequence-js/) or within any **jXXXX** type of step such as [jIf](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jif/) or [jDoWhile](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jdowhile/)
 
 Variables are not typed and are always considered as Strings. It is the Sequence (And Connector) responsibility to handle type conversions properly. For example if you a variable is passed to a SQL connector Transaction, be sure in the Transaction's SQL request to properly CAST this variable to match a give SQL table column type.
 
-Sequences variables will also appear in the Front End builder as [CallSequence](../../reference-manual/convertigo-objects/mobile-application/components/action-components/callsequence/) Variables you will be able to bind to UI components.
+Sequences variables will also appear in the Front End builder as [CallSequence](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/callsequence/) Variables you will be able to bind to UI components.
 
 ### Compute data & business logic
 
@@ -501,7 +589,7 @@ If you need to write data to a Text file or any other data format not covered by
 #### Reading a file written by another instance (8.4.9+)
 
 When several instances
-[share a workspace]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#instances-sharing-a-workspace),
+[share a workspace](../../operating-guide/using-convertigo-administration-console/#instances-sharing-a-workspace),
 some shared storages, such as NFS with the default client options or s3fs, show a
 file written by another instance with a delay: the file is still missing, or still
 has its previous content. Before reading such a file in a **Sequence JS** step, wait
@@ -564,6 +652,43 @@ To explicitly close a session after a Sequence execution add as the last step a 
 
 #### Importing data to FullSync databases
 
+**Goal:** copy data of a back end, for example a SQL table, into a FullSync database, and run the import again without creating duplicates.
+
+1. In the FullSync connector, create a [PostBulkDocuments](../../reference-manual/convertigo-objects/fullsync/document-transactions/postbulkdocuments/) transaction with these properties, and with a variable `_use_json_base`:
+   * **Policy**: *merge*, to update the documents that already exist.
+   * **Update if changed**: *true*, to write only the documents that changed.
+   * **Acl Policy**: *Anonymous*, to synchronize the documents with every user. With *From authenticated user*, they belong to the user who runs the import.
+2. Create a Sequence that reads the data and gives each document a stable `_id`, made from the key of the back end.
+3. Call the transaction once, with all the documents in `_use_json_base`.
+4. Run the Sequence from the [scheduler](../../operating-guide/using-convertigo-administration-console/#scheduler) to import regularly.
+
+Example, with a transaction named `SaveOrders`. The Sequence `ImportOrders` has two steps:
+
+* A *Sequence JS* step. Replace `rows` with the result of your connector:
+
+```javascript
+var rows = [
+  { number: "1001", customer: "Smith", amount: 120 },
+  { number: "1002", customer: "Garcia", amount: 80 }
+];
+var docs = [];
+for (var i = 0; i < rows.length; i++) {
+  docs.push({
+    _id: "order-" + rows[i].number,
+    type: "order",
+    customer: rows[i].customer,
+    amount: rows[i].amount
+  });
+}
+var _use_json_base = JSON.stringify(docs);
+```
+
+* A *Call Transaction* step on `SaveOrders`, with the variable `_use_json_base`. The variable has no source, so it takes the JavaScript variable of the same name.
+
+The first run creates both documents. A second run with the same data writes nothing, so the devices have nothing to synchronize.
+
+**Most common error:** each import creates the documents again. They have no `_id`, so the database gives them a new one each time.
+
 #### Creating Views on data
 
 A FullSync view contains a map function and, optionally, a reduce function that
@@ -596,18 +721,260 @@ is another option supported by CouchDB and PouchDB.
 
 #### Monitoring client data changes
 
-### Miscellaneous backend steps
+**Goal:** run a Sequence on the server when a device synchronizes the documents it created or changed, for example to update a back end.
+
+1. Create a Sequence with a **multi-valued** variable named `doc`. It receives the list of the documents.
+2. In this Sequence, add an [Input variables](../../reference-manual/convertigo-objects/sequencer/steps/others/input-variables/) step, then an [Iterator](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/iterator/) step with the source `./doc/item` of the *Input variables* step.
+3. Under the *Iterator*, add the steps that process one document, for example a *Call Transaction*. Their variables take their source in the *Iterator*: `./customer`, `./amount`.
+4. In the FullSync connector, add a **Listener** and select this Sequence:
+
+| Listener | Runs the Sequence for |
+| --- | --- |
+| [FullSync Update Listener Filter](../../reference-manual/convertigo-objects/fullsync/fullsync-update-listener-filter/) | The documents created or changed. All of them with the default filter `_doc_ids`. |
+| [FullSync Update Listener View](../../reference-manual/convertigo-objects/fullsync/fullsync-update-listener-view/) | The documents created or changed that a view selects. |
+| [FullSync Delete Listener View](../../reference-manual/convertigo-objects/fullsync/fullsync-delete-listener-view/) | The deleted documents that a view selects. |
+
+The Sequence runs in the background, with the user of the device, and receives at most **Chunk size** documents at a time (10 by default). Its input looks like this:
+
+```xml
+<doc>
+  <item type="object">
+    <type type="string">order</type>
+    <customer type="string">Lee</customer>
+    <amount type="integer">42</amount>
+    <_id type="string">1c024317-397d-4b55-954b-911da4e5450c</_id>
+  </item>
+</doc>
+```
+
+The device does not receive the result or the errors of the Sequence: look for them in the logs of the server.
+
+**Most common error:** the Sequence never runs with a *View* listener. The view must emit the identifier of the document as its key: `emit(doc._id, null)`.
+
+The changes written by a transaction of the server do not run the listeners.
 
 ### Optionally expose Services as RESTful services
 
+**Goal:** give another application a REST API, with its own paths, HTTP methods, status codes and an OpenAPI definition, on top of your Sequences.
+
+You do not need this for a Convertigo front end, which calls Sequences directly. Use it when the caller is another application, a partner or an API gateway.
+
+The API is described in the project by a **UrlMapper** object:
+
+| Object | Role | In the example |
+| --- | --- | --- |
+| [UrlMapper](../../reference-manual/convertigo-objects/url-mapper/urlmapper/) | One per project. Its **Path prefix** starts all the URLs of the API. | `/orders-api/v1` |
+| [PathMapping](../../reference-manual/convertigo-objects/url-mapper/rest-api/mappings/pathmapping/) | A path below the prefix. `{name}` is a path variable. | `/orders/{id}` |
+| [Operation](../../reference-manual/convertigo-objects/url-mapper/rest-api/operations/) | An HTTP method of the path, and the Sequence or Transaction it runs. | `GET` runs `GetOrder` |
+| [Parameter](../../reference-manual/convertigo-objects/url-mapper/rest-api/parameters/) | A query, header, form or body value, sent to a variable of the Sequence. | `currency` |
+| [OperationResponse](../../reference-manual/convertigo-objects/url-mapper/rest-api/responses/operationresponse/) | The status code to answer when an XPath matches the result of the Sequence. | `//notFound` answers `404` |
+
+The API is then available on the server at `/convertigo/api`, followed by the prefix and the path: `https://<server>/convertigo/api/orders-api/v1/orders/1001`.
+
+#### Creating the API
+
+1. Create the Sequences. Leave their **Accessibility** to *Private*: they can be called through the API, and not directly by their name. See [Private requestables](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#private-requestables-847).
+2. Right-click the project, choose **New > URL mapper**, and set its **Path prefix**. The paths are shared by all the projects of a server, so choose a prefix that no other project uses, with a version number.
+3. Add a **PathMapping** for each path, and set its **Mapping path**. A path variable such as `{id}` goes to the variable of the same name in the Sequence.
+4. Add an operation to each path (**GetOperation**, **PostOperation**, **PutOperation**, **DeleteOperation**…) and select the Sequence in its **Target requestable** property.
+5. Right-click the operation and choose **Import variables from target requestable** to create its parameters, or add them one by one. A parameter goes to the variable of the same name, or to the one selected in **Mapped variable name**.
+6. Add an **OperationResponse** for each status code other than `200`, and set its **XPath condition**. The first response whose XPath matches is used.
+7. Deploy the project, then test the API with `curl` or with the Swagger console.
+
+#### Example: an orders API
+
+This project, `OrdersAPI`, reads and creates orders. The data is in the code, so that you can run it as is.
+
+**Sequence `GetOrder`**, *Private*, with the variables `id` and `currency`:
+
+| Step | Setting |
+| --- | --- |
+| *Sequence JS* | the code below |
+| *IfThenElse* | condition `order != undefined` |
+| ↳ *Then*: *Complex* `order` with four *jElement* steps | `id` = `id`, `customer` = `order.customer`, `amount` = `order.amount`, `currency` = `currency` |
+| ↳ *Else*: *jElement* `notFound` | `"No order " + id` |
+
+```javascript
+var orders = {
+  "1001": { customer: "Smith", amount: 120 },
+  "1002": { customer: "Garcia", amount: 80 }
+};
+var order = orders[id];
+if (!currency) {
+  currency = "EUR";
+}
+```
+
+**Sequence `CreateOrder`**, *Private*, with the variable `order`, which receives the JSON body as a text:
+
+| Step | Setting |
+| --- | --- |
+| *Sequence JS* | `var data = JSON.parse(order);` |
+| *IfThenElse* | condition `data.customer != undefined` |
+| ↳ *Then*: *Complex* `created` with three *jElement* steps | `id` = `"1003"`, `customer` = `data.customer`, `amount` = `data.amount` |
+| ↳ *Else*: *jElement* `invalid` | `"The customer is missing"` |
+
+**UrlMapper**, with the **Path prefix** `/orders-api/v1`:
+
+| PathMapping | Operation | Target requestable | Parameters | Responses |
+| --- | --- | --- | --- | --- |
+| `/orders/{id}` | *GetOperation* | `OrdersAPI.GetOrder` | *QueryParameter* `currency` | `//notFound`: `404`<br>`/document/error`: `500` |
+| `/orders` | *PostOperation* | `OrdersAPI.CreateOrder` | *BodyParameter* `order`, with **Input content** set to *Do not convert* | `//created`: `201`<br>`//invalid`: `400`<br>`/document/error`: `500` |
+
+The calls, on a server at `http://localhost:28080`:
+
+```bash
+API=http://localhost:28080/convertigo/api/orders-api/v1
+
+curl -i "$API/orders/1001?currency=USD"
+curl -i "$API/orders/9999"
+curl -i -H 'Content-Type: application/json' -d '{"customer":"Lee","amount":42}' "$API/orders"
+curl -i -H 'Content-Type: application/json' -d '{"amount":42}' "$API/orders"
+```
+
+The first call answers `200`:
+
+```json
+{
+ "order": {
+  "id": "1001",
+  "customer": "Smith",
+  "amount": "120",
+  "currency": "USD"
+ }
+}
+```
+
+The next ones answer `404` with `notFound`, `201` with `created`, and `400` with `invalid`.
+
+#### Protecting the API
+
+To ask for a user name and a password:
+
+1. Create a Sequence with the variables `user` and `password`, which checks them and, if they are right, calls the [SetAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user/) step.
+2. Add a [BasicAuthentication](../../reference-manual/convertigo-objects/url-mapper/rest-api/authentications/basicauthentication/) object to the UrlMapper, and select this Sequence in its **Auth requestable** property.
+3. Set **Authenticated context required** to *true* on every Sequence to protect.
+
+```bash
+curl -i "$API/my-orders"                  # 401
+curl -i -u demo:secret "$API/my-orders"   # 200
+```
+
+{{site.data.alerts.important}}
+The third step is the one that protects the Sequence. Without it, the operation runs for everybody, even with a wrong password.
+{{site.data.alerts.end}}
+
+By default, the session ends after each call (**Terminate session** property of the operation), so the caller sends its credentials each time.
+
+#### Publishing the definition of the API
+
+| Address | Content |
+| --- | --- |
+| `/convertigo/openapi?YAML&__project=OrdersAPI` | The OpenAPI definition, for an API gateway or a client generator. Use `JSON` instead of `YAML` for a JSON file. |
+| `/convertigo/swagger/dist/index.html?url=<encoded address of the definition>` | The Swagger console, to read and try the API in a browser. |
+
+#### Common errors of a REST API
+
+* **An error of the Sequence answers `200`.** When a step fails, for example on a body that is not valid JSON, the result holds an `error` element but the status stays `200`. Add a response with the XPath `/document/error` and the status `500` to every operation.
+* **`404` with an HTML page.** No operation matches the method and the path. Check that the URL contains `/api`, then the **Path prefix**, then the path, and that the project is deployed.
+* **The body cannot be read in the JavaScript steps.** By default, a JSON body is converted to XML, to be used as the source of other steps. Set **Input content** to *Do not convert* and use `JSON.parse`, as in the example.
+* **The answer is JSON although the caller asks for XML.** The **Output content** property of the operation is *Json* by default. Choose *Use header specific* to follow the `Accept` header.
+
 ### Deploying & testing projects on Servers
+
+**Goal:** put a project on a Convertigo server, then check that it answers there.
+
+A project is deployed as an archive, a `.car` file, which holds the project and its built front end. The Studio, the administration console, Gradle and `curl` all send the same archive.
+
+| Deploy with | When |
+| --- | --- |
+| The Studio | You try your work on a development or test server. |
+| The administration console | You received an archive, or you do not have the Studio. |
+| Gradle | A CI builds and deploys the project from its Git repository. |
+| The administration API | A script deploys an archive that is already built. |
+
+#### Deploying from the Studio
+
+1. Save the project, and change its version if needed: the version is displayed in the list of projects of the server.
+2. Right-click the project and choose **Deploy**.
+3. Enter the address of the server, for example `https://<server>/convertigo`, and the account of an administrator.
+4. For a project with a front end, keep **Build in production mode (recommended)**.
+5. Start the deployment and wait for its end.
+
+To only create the archive, right-click the project and choose **Export**. It can then be deployed from the **Projects** page of the administration console: see [Deploying projects](../../operating-guide/using-convertigo-administration-console/#deploying-projects).
+
+#### Deploying from a CI
+
+With the Gradle files of the project (see [Setting up gradle tasks](../devops/#setting-up-gradle-tasks)), one command builds the front end, creates the archive and deploys it:
+
+```bash
+./gradlew deploy \
+  -Pconvertigo.mobileBuilder.mode=production \
+  -Pconvertigo.deploy.server=https://<server>/convertigo \
+  -Pconvertigo.deploy.user=admin \
+  -Pconvertigo.deploy.password="$C8O_PASSWORD"
+```
+
+Keep the password in the secrets of the CI, here in the variable `C8O_PASSWORD`. Without a server address, the task is skipped with a warning and nothing is deployed.
+
+#### Example: deploy an archive and test it
+
+This script deploys `OrdersAPI.car`, the project of the [REST API example](#example-an-orders-api), then checks an answer of the API. It stops with an error if one of the steps fails.
+
+```bash
+#!/usr/bin/env bash
+# Usage: C8O_PASSWORD=... ./deploy-and-test.sh OrdersAPI.car
+set -euo pipefail
+CAR=$1
+C8O_URL=${C8O_URL:-http://localhost:28080/convertigo}
+JAR=$(mktemp)
+trap 'rm -f "$JAR"' EXIT
+
+admin() {
+  local service=$1; shift
+  curl -sS --fail-with-body -b "$JAR" -c "$JAR" "$@" "$C8O_URL/admin/services/$service"
+}
+
+# 1. log in: a refused login also answers 200, so check the text
+printf %s "$C8O_PASSWORD" | admin engine.Authenticate \
+  -d authType=login -d "authUserName=${C8O_USER:-admin}" \
+  --data-urlencode authPassword@- | grep -q '<authenticated>true</authenticated>' \
+  || { echo "Login refused" >&2; exit 1; }
+
+# 2. deploy
+admin projects.Deploy -F "file=@$CAR" | grep 'successfully deployed'
+
+# 3. test
+curl -sS --fail "$C8O_URL/api/orders-api/v1/orders/1001" | grep '"customer": "Smith"'
+echo "Deployed and tested"
+```
+
+[Administration API](../../operating-guide/administration-api/) describes these services, the accounts limited to deployment, and how to follow a long deployment.
+
+#### Testing on the server
+
+1. In the administration console, open the **Projects** page and check the version of the project.
+2. Open the front end at `https://<server>/convertigo/projects/<project>/DisplayObjects/mobile/index.html`.
+3. Run the Sequences from the [Dashboard](../../operating-guide/using-convertigo-dashboard/) of the server, or call a public Sequence with `curl`:
+
+   ```bash
+   curl "https://<server>/convertigo/projects/<project>/.json?__sequence=<sequence>&<variable>=<value>"
+   ```
+
+4. If the answer is not the expected one, read the [logs](../../operating-guide/using-convertigo-administration-console/#logs-page) of the server.
+
+#### Common errors of a deployment
+
+* **It works in the Studio and not on the server.** The project uses a [global symbol](../../operating-guide/using-convertigo-administration-console/#global-symbols), a connection or a referenced project that exists only in the Studio. Declare the symbols and deploy the referenced projects on the server.
+* **A private Sequence answers in the Studio and is refused on the server.** The Studio can run a *Private* Sequence for the developer, and an administrator can run it from the console of the server. The other callers are refused. Set the **Accessibility** to *Public* or *Hidden* if a client calls it directly.
+* **The page of the application is not found, or is an old one.** The archive holds no build of the front end. Deploy again with a production build.
 
 ### Debugging & Monitoring
 
 Debugging a sequence can consist of adding Log steps or more complex custom logs throughout its execution. It is also possible to perform a Step by Step execution of a sequence by using its Debug mode feature.
 #### Setting log levels
 
-Setting log levels for the different loggers will permit you to [debug your sequences](#debugging--monitoring-1) or to see only important your [custom logs](#adding-custom-logs-1) as milestones throughout execution.
+Setting log levels for the different loggers will permit you to [debug your sequences](#debugging--monitoring) or to see only important your [custom logs](#adding-custom-logs) as milestones throughout execution.
 Lowering log levels will be used to save CPU and I/O disk, but debugging an application will be harder.
 Raising log levels will consume more CPU, I/O disk ans disk space, but it will be easier to debug an application or to follow the application flow.
 Each log levels display logs from **ERROR** up to the target level.
@@ -631,7 +998,20 @@ You may also use the **log** object in a **sequence JS** step to add logs when u
 
 ![JS Log](../../images/pguide_img/backend/logs/custom_logs_js_04.png)
 
-**Note:** To be able to see your different log levels, you must set the target logger high enough to see logs and below levels. For example, if you set the **Context** logger level to **WARN**, you will only see logs *ERROR* and *WARN*. If you set it to **TRACE** you will see *ERROR*, *WARN*, *INFO*, *DEBUG* and *TRACE* logs. See [Setting log levels](#setting-log-levels-1) for more details.
+**Note:** To be able to see your different log levels, you must set the target logger high enough to see logs and below levels. For example, if you set the **Context** logger level to **WARN**, you will only see logs *ERROR* and *WARN*. If you set it to **TRACE** you will see *ERROR*, *WARN*, *INFO*, *DEBUG* and *TRACE* logs. See [Setting log levels](#setting-log-levels) for more details.
+
+#### Finding broken sources and inactive objects
+
+Since 8.4.6, the Studio finds the objects whose source is broken, and the objects that are
+not active. Open the **Search** dialog, then its **Convertigo Search** tab, and check
+**Broken sources** or **Inactive objects**. When both are checked, only the objects that
+match both are found. The text to search can stay empty.
+
+#### Web log viewer in the Studio
+
+The **Engine Log** view of the Studio shows the logs of its engine. Since 8.4.4, the log
+viewer of the administration console is also available in the Studio, as a preview: open the
+**Convertigo** menu, then **Open web log viewer preview**.
 
 #### Debug mode
 
@@ -680,7 +1060,7 @@ Finally, when reaching the last Step in Sequence you will get the response in th
 Since Convertigo **8.4.8**, the Convertigo Gradle plugin provides the
 `projectBundle` task. It produces the same ZIP of project CAR files and
 `bundle.json` manifest as the
-[Administration Console bundle export]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#exporting-several-projects-as-a-bundle).
+[Administration Console bundle export](../../operating-guide/using-convertigo-administration-console/#exporting-several-projects-as-a-bundle).
 Use version **8.4.8 or later** of the plugin with the matching Convertigo engine.
 
 In a project already configured to use the Convertigo Gradle plugin, add:
@@ -716,6 +1096,24 @@ Choose a destination under `build` or outside project sources. The existing
 `deploy` task gets the answer of the server once the archive is sent, then
 follows the deployment until its end; with an older server, it waits for the end
 of the deployment as before. See
-[Deploying from the Studio and the CLI]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#deploying-from-the-studio-and-the-cli).
+[Deploying from the Studio and the CLI](../../operating-guide/using-convertigo-administration-console/#deploying-from-the-studio-and-the-cli).
 For all bundle options and the import limits, see the
 [Gradle plugin bundle reference](https://github.com/convertigo/convertigo/blob/hotfix/gradle-plugin/README.md).
+
+To get separate CAR files instead of one bundle, run the `car` and `exportDependencies`
+tasks:
+
+```shell
+./gradlew car exportDependencies
+```
+
+`car` exports the current project, and `exportDependencies` exports each other project
+loaded by the build, the template of the application included. The files are written in the
+`build` folder: deploy the dependencies first, then the project.
+
+A `car { }` block of `build.gradle` changes the options of the `car` task only. Give the
+options as Gradle parameters to apply them to both tasks:
+
+```shell
+./gradlew car exportDependencies -Pconvertigo.car.includeTestCases=false
+```

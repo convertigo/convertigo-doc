@@ -38,7 +38,9 @@
         <td>Name of the context in which run the specified transaction / sequence.<br>
             <br>If this parameter is not present, Convertigo automatically creates or reuses a context, named <i>default</i>, and attaches it to the client HTTP session cookie (<i>JSessionId</i>). <br>
             <br>When XML response is returned from Convertigo, the context name is present in the <i>context</i> attribute of the document element.<br>
-            <br>To reuse a context that was previously created, the <i>__context</i> parameter should be set to the context name returned by Convertigo.
+            <br>To reuse a context that was previously created, the <i>__context</i> parameter should be set to the context name returned by Convertigo.<br>
+            <br>To run each request in a new context, end the value with <code>*</code>. Convertigo replaces the <code>*</code> with a number that is not in use: <code>__context=job*</code> gives <i>job1</i>, then <i>job2</i>. Requests of the same session can then run at the same time, instead of waiting for each other in the same context. Since 8.4.10, this also applies between several instances that store their sessions in Redis.
+            {{site.data.alerts.note}}Each of these contexts stays in memory until the <strong>Context timeout</strong> of the project (300 seconds by default), and counts in the <strong>Maximum number of contexts</strong> of the server. Unless the context is used again, add <code>__removeContext=true</code> to remove it at the end of the request: <code>.json?__sequence=MySequence&amp;__context=job*&amp;__removeContext=true</code>{{site.data.alerts.end}}
         </td>
     </tr>
     <tr>
@@ -113,6 +115,13 @@
         <td>Defines the output language for the requested transaction/sequence response. This parameter value is added as a lang attribute in the document element of the output XML and has to be managed with the response XML. <br>
             Once the __lang parameter is received for a transaction/sequence, the context keeps and re-uses this value in every other transaction/sequence output XML.<br>
             <br>The lang attribute of the document element is automatically used by the legacy translation extraction rule. For more information, see Translate text extraction rule documentation in chapter 2 of this manual.
+        </td>
+    </tr>
+    <tr>
+        <td>__nolog</td>
+        <td>If <code>true</code>, the engine writes no log for this request, errors included. Useful for a request sent very often, such as a poll.<br>
+            In an HTTP request, this parameter is read from the query string only, not from the body of a POST. The <code>X-Convertigo-No-Log</code> header has the same effect, whatever its value: do not send it to keep the logs.<br>
+            Since Convertigo 8.4.7, it also applies to an internal request, for example one started by a script or a library, and to all that this request runs.
         </td>
     </tr>
     <tr>
