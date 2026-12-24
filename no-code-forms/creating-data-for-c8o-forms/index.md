@@ -19,7 +19,7 @@ A data source lets a No-Code Forms application retrieve data from a Convertigo s
 
 Data sources are created with [Convertigo Studio](https://www.convertigo.com/mobile-application-development-studio/), available from the [Convertigo releases page](https://github.com/convertigo/convertigo/releases).
 
-Create a [Sequence](https://www.convertigo.com/documentation/develop/reference-manual/convertigo-objects/sequencer/generic-sequence/) that retrieves and transforms the data. No-Code Forms discovers the sequence and its configurable variables from their names and metadata.
+Create a [Sequence](https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/sequencer/generic-sequence/) that retrieves and transforms the data. No-Code Forms discovers the sequence and its configurable variables from their names and metadata.
 
 Example projects include [C8Oforms actions](https://github.com/convertigo/c8oprj-lib-actions-c8oforms) and the [Baserow data source](https://github.com/convertigo/c8oprj-lib-baserow).
 
@@ -377,7 +377,7 @@ Once published, the same action can be configured and reused by multiple no-code
 
 ### Creating a submit action ###
 
-Create the action as a regular Convertigo [Sequence](https://www.convertigo.com/documentation/develop/reference-manual/convertigo-objects/sequencer/generic-sequence/).
+Create the action as a regular Convertigo [Sequence](https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/sequencer/generic-sequence/).
 
 #### Expose a sequence as a submit action ####
 
