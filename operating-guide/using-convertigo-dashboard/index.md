@@ -39,6 +39,8 @@ With `sampleMobileRetailStore`:
 - Copy a request as a URL, a cURL command, a JavaScript `fetch` call or a POST body to reuse it outside the Dashboard.
 - Expand the result panel to the full available height to read large responses.
 
+{% include image.html file="guide_img/dashboard-02-backend-view-for-samplemobileretailstore.png" caption="Figure: Backend view for sampleMobileRetailStore" %}
+
 ### Comments of the sequences, transactions and variables
 
 The Backend view shows the comments written in the Studio. Since 8.4.7, they can use
@@ -64,8 +66,6 @@ its session, as in the Studio.
 A request copied from the view does not have this context: your application runs it in the
 default context of its session, unless you add the `__context`
 [parameter](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#generic-engine-reserved-parameters).
-
-{% include image.html file="guide_img/dashboard-02-backend-view-for-samplemobileretailstore.png" caption="Figure: Backend view for sampleMobileRetailStore" %}
 
 ## Frontend
 
