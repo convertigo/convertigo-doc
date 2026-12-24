@@ -902,7 +902,7 @@ echo "Deployed and tested"
 #### Common errors of a deployment
 
 * **It works in the Studio and not on the server.** The project uses a [global symbol](../../operating-guide/using-convertigo-administration-console/#global-symbols), a connection or a referenced project that exists only in the Studio. Declare the symbols and deploy the referenced projects on the server.
-* **A private Sequence answers in the Studio and is refused on the server.** The Studio runs *Private* Sequences for the developer, the server does not. Set the **Accessibility** to *Public* or *Hidden* if a client calls it directly.
+* **A private Sequence answers in the Studio and is refused on the server.** The Studio can run a *Private* Sequence for the developer, and an administrator can run it from the console of the server. The other callers are refused. Set the **Accessibility** to *Public* or *Hidden* if a client calls it directly.
 * **The page of the application is not found, or is an old one.** The archive holds no build of the front end. Deploy again with a production build.
 
 ### Debugging & Monitoring
