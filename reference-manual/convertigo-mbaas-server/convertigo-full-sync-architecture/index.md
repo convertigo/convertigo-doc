@@ -247,47 +247,47 @@ The response of the query View will be 'tagged' as 'suffix' and you can select i
   <tr>
     <td>CallFullSync</td>
     <td>FullSync calls are used to interact with the local offline data synchronized database. You can use this call to get, post, delete and query (View) data from the database.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/callfullsync/">CallFullSync</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/callfullsync/">CallFullSync</a></td>
   </tr>
   <tr>
     <td>ClearDataSource</td>
     <td>Use the ClearDataSource to delete data stored from a previous fullsync query or sequence call.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/cleardatasource/">ClearDataSource</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/cleardatasource/">ClearDataSource</a></td>
   </tr>
   <tr>
     <td>Delete Attachment</td>
     <td>This component helps deleting (delete_attachment) attachments on a local FullSync database document.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/delete-attachment/">Delete Attachment</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/delete-attachment/">Delete Attachment</a></td>
   </tr>
   <tr>
     <td>Delete Data</td>
     <td>This component helps deletting (delete) data from a FullSync database.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/delete-data/">Delete Data</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/delete-data/">Delete Data</a></td>
   </tr>
   <tr>
     <td>Get Data</td>
     <td>This component helps getting (get) data from a FullSync database.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/get-data/">Get Data</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/get-data/">Get Data</a></td>
   </tr>
   <tr>
     <td>Post Data</td>
     <td>This component helps writing (post) data to a FullSync database.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/post-data/">Post Data</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/post-data/">Post Data</a></td>
   </tr>
   <tr>
     <td>Put Attachment</td>
     <td>This component helps putting (put_attachment) attachments on a FullSync database document.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/put-attachment/">Put Attachment</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/put-attachment/">Put Attachment</a></td>
   </tr>
   <tr>
     <td>Query View</td>
     <td>This component helps querying a given view of a FullSync database.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/query-view/">Query View</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/query-view/">Query View</a></td>
   </tr>
   <tr>
     <td>Sync Data</td>
     <td>This component helps synchronizing data using FullSync.</td>
-    <td><a href="https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/mobile-application/components/fullsync-action-components/sync-data/">Sync Data</a></td>
+    <td><a href="https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/sync-data/">Sync Data</a></td>
   </tr>
 </table>
 
