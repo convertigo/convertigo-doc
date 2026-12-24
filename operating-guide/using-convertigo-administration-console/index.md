@@ -676,10 +676,13 @@ Beware that checking this option requires filling the Advanced properties.
 #### Advanced properties
 
 - **Target email** : this property defines the email address to which notifications will be sent.
-- **STMP host** : this property defines the SMTP host of target email.
-- **STMP port** : this property defines the SMTP port of target email, default is 465.
-- **STMP user** : this property defines the SMTP username of target email.
-- **STMP password** : this property defines the SMTP password of target email.
+- **Sender email** (8.4.3+) : this property defines the sender of the notifications, default is `noreply@convertigo.com`. Many SMTP servers require an address of your domain.
+- **Subject prefix** (8.4.3+) : this property defines the text at the start of the subject, default is `[convertigo]`. Use it to tell your servers apart, for example `[production]`.
+- **Project URL prefix** (8.4.3+) : this property defines the public address of the server, for the link to the project in the message, for example `https://convertigo.example.com/convertigo`. When empty, the **Convertigo Server endpoint URL** is used, or the **Convertigo Server local URL**.
+- **SMTP host** : this property defines the SMTP server that sends the notifications.
+- **SMTP port** : this property defines the port of the SMTP server, default is 465.
+- **SMTP user** : this property defines the username on the SMTP server.
+- **SMTP password** : this property defines the password on the SMTP server.
 
 ### Mobile builder
 
