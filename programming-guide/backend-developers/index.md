@@ -259,9 +259,10 @@ Rules to follow:
 
 Since 8.4.10, Convertigo reports an open SQL transaction that no longer exists,
 instead of running the next queries as if nothing had happened. The next query of the
-context fails, `COMMIT` and `ROLLBACK` included, with one of these messages:
+context fails, `COMMIT` and `ROLLBACK` included. The `message` or the `details` of the error
+contains one of these texts:
 
-Message | Cause
+Text | Cause
 --- | ---
 `The SQL transaction left open is over: its changes are rolled back` | The connection to the database was lost.
 `The SQL transaction left open by a previous request of the context '<name>' on the instance <id> is lost: its changes are rolled back` | The Convertigo instance that held the transaction has stopped.
