@@ -39,6 +39,32 @@ With `sampleMobileRetailStore`:
 - Copy a request as a URL, a cURL command, a JavaScript `fetch` call or a POST body to reuse it outside the Dashboard.
 - Expand the result panel to the full available height to read large responses.
 
+### Comments of the sequences, transactions and variables
+
+The Backend view shows the comments written in the Studio. Since 8.4.7, they can use
+Markdown or HTML: titles, lists, links and code are formatted.
+
+Since 8.4.2, a comment can also hold several languages. Write a JSON object, with one text
+per language:
+
+```json
+{"en": "Name of the customer", "fr": "Nom du client"}
+```
+
+The view shows the language of the browser, or English when this language is missing. The
+key is a language code, such as `fr` or `fr-CA`.
+
+### Context of the requests
+
+Since 8.4.9, each sequence started from this view runs in a new context, removed at the end:
+several sequences started together do not wait for each other. A transaction runs in a
+context kept for its connector: the next transactions of this connector find its cookies and
+its session, as in the Studio.
+
+A request copied from the view does not have this context: your application runs it in the
+default context of its session, unless you add the `__context`
+[parameter](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#generic-engine-reserved-parameters).
+
 {% include image.html file="guide_img/dashboard-02-backend-view-for-samplemobileretailstore.png" caption="Figure: Backend view for sampleMobileRetailStore" %}
 
 ## Frontend
