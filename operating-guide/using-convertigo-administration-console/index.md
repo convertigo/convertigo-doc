@@ -546,11 +546,21 @@ the `cems.ProxyManager` logger to `DEBUG` to see the answer of the PAC file for 
 
 Convertigo runs external commands such as `npm`, for example to build an application.
 `npm` uses the proxy of this page in *manual* mode, with the *NTLM* authentication too
-since 8.4.2. Since 8.4.8, every command uses it, in *manual* and *automatic* modes.
-There is nothing to configure for `npm`: Convertigo gives these commands the address of
-a local relay in the `HTTP_PROXY` and `HTTPS_PROXY` environment variables, with your
-exclusions in `NO_PROXY`, and the relay connects to your proxy. The username and the password of the proxy are not given to the
-commands.
+since 8.4.2. Since 8.4.8, all the commands that Convertigo runs to build an application use
+it, in *manual* and *automatic* modes. There is nothing to configure for `npm`: Convertigo
+gives these commands the address of a local relay in the `HTTP_PROXY` and `HTTPS_PROXY`
+environment variables, with your exclusions in `NO_PROXY`, and the relay connects to your
+proxy. The username and the password of the proxy are not given to the commands.
+
+The commands of your **Process execute** steps do not receive these variables: set the proxy
+in the command, or in the **Environment parameters** property of the step.
+
+##### Git projects
+
+Convertigo clones and updates the projects referenced by a Git URL without an external
+command. These connections use the proxy in *manual* mode only: in *automatic* mode, they are
+direct, whatever the PAC file answers. If the server cannot reach the Git repository
+directly, use the *manual* mode.
 
 ### SSL
 
