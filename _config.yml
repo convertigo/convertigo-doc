@@ -42,6 +42,7 @@ exclude:
   - DOC_RELEASE_GUIDE.md
   - README.md
   - vendor
+  - domain-root
 # these are the files and directories that jekyll will exclude from the build
 
 feedback_subject_line: Convertigo Documentation
