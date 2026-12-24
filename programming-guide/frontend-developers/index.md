@@ -334,6 +334,69 @@ You process the event by dropping ‘Actions’ on the event. The action will be
 
 {% include image.html file="man_img/event-components.png" url="images/man_img/event-components.png" alt="Event component" caption="Event component" max-width="400" %}
 
+### Page access, language and theme (8.4+)
+
+An application based on the `mobilebuilder_tpl_8_4_0_ngx` template has five actions for
+needs that most applications share. A new project already uses them.
+
+Action | What it does | Result for the next actions
+--- | --- | ---
+**AuthorizePages** | Allows or denies a page, from the authentication, the permissions of the user and the rules you set. | `out.allowed`, `out.reason`, `out.authenticated`, `out.userPermissions`, `out.redirected`
+**SetLanguage** | Applies a language and remembers it in the browser. | `out.lang`
+**GetLanguage** | Finds the current language and applies it. | `out.lang`, `out.source`
+**SetTheme** | Applies the light or the dark mode and remembers it in the browser. |
+**GetTheme** | Finds the current mode, without changing it by default. | `out.dark`, `out.mode`, `out.source`
+
+#### Protecting pages
+
+Drop an [AppGuard](../../reference-manual/convertigo-objects/mobile-application/ngx-components/control-components/appguard/)
+on the application, then **AuthorizePages** on the guard. Every page change then goes
+through it. Set the rules in the properties, in **TS** mode:
+
+Property | Example | Effect
+--- | --- | ---
+Protected pages | `['Orders','account/*']` | Pages for authenticated users only.
+Guest-only pages | `['Login','Signup']` | Pages denied to authenticated users.
+Page permission rules | `[{page: 'Admin', permissions: ['admin.read']}]` | Pages for the users who have one of these permissions, or all of them when **Required permissions match** is `all`.
+Redirect unauthenticated to | `Login` | Page shown instead of a protected page.
+Redirect authenticated to | `Orders` | Page shown instead of a guest-only page.
+Redirect permission denied to | `Home` | Page shown when a permission is missing. Empty: the user stays on the current page.
+
+Without a matching rule, the page is allowed. The permissions come from the
+`permissions` array of the user profile, read by default from `this.global.userProfile`:
+
+{% highlight js %}
+this.global.userProfile = { name: 'Alice', permissions: ['admin.read'] };
+{% endhighlight js %}
+
+{{site.data.alerts.important}}
+These rules drive the navigation in the browser. They do not protect the data: keep <strong>Authenticated context required</strong> set to <code>true</code> on the sequences, and check the permissions in the sequences too.
+{{site.data.alerts.end}}
+
+#### Changing the language
+
+Add **SetLanguage** to the `ionChange` event of a language list, with the **Language**
+property set to `event.detail.value` in **TS** mode. Add it also to the start event of the
+application, with an empty **Language**: it then uses the language saved in the browser,
+or the language of the browser, or the **Fallback language** (`en`).
+
+**Supported languages** contains `['en','fr','it','es']` by default. A language that is
+not in this list is replaced by the fallback language: complete the list when you add a
+translation.
+
+#### Switching between light and dark
+
+Add **SetTheme** to the `onClick` event of a button, with the **Dark** property in **TS**
+mode:
+
+{% highlight js %}
+!(this.global && this.global.themeDark)
+{% endhighlight js %}
+
+With an empty **Dark**, the action uses the mode saved in the browser, or the one of the
+device. It sets the `force-dark` or the `force-light` CSS class on the root element of the
+page: use them in your styles.
+
 ## Shared Actions
 
 A [SharedAction](../../reference-manual/convertigo-objects/mobile-application/ngx-components/shared-action-components/sharedaction/) is a chain of actions written once and called from several pages, like a function.
