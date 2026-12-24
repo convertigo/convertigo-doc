@@ -229,7 +229,7 @@ Since 8.4.8, the SQL connector's **Design** tab can generate transactions, seque
 | Another CouchDB database | [CouchDB connector](../../reference-manual/convertigo-objects/databases/couchdb/couchdb-connector/) |
 | Any other NoSQL database with an HTTP API | [HTTP connector](#connect-to-rest-web-services) |
 
-With the first two, the transactions read and write JSON documents: [GetDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/getdocument/), [PostDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/postdocument/), [PostBulkDocuments](../../reference-manual/convertigo-objects/fullsync/document-transactions/postbulkdocuments/) and [GetView](../../reference-manual/convertigo-objects/fullsync/other-transactions/getview/). A transaction sends each of its variables as a field of the document. For a complete example, see [Importing data to FullSync databases](#importing-data-to-fullsync-databases).
+With the first two, the transactions read and write JSON documents: [GetDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/getdocument/), [PostDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/postdocument/), [PostBulkDocuments](../../reference-manual/convertigo-objects/fullsync/document-transactions/postbulkdocuments/) and [GetView](../../reference-manual/convertigo-objects/fullsync/other-transactions/getview/). *PostDocument* writes each of its variables as a field of the document. The variables whose name starts with `_use_` are parameters of the transaction, for example `_use_docid`, the identifier of the document read by *GetDocument*. For a complete example, see [Importing data to FullSync databases](#importing-data-to-fullsync-databases).
 
 ### Connect to SAP NetWeaver Systems
 
@@ -238,8 +238,11 @@ The [SAP connector](../../reference-manual/convertigo-objects/sap/sap-connector/
 1. Download SAP JCo 3 from SAP, for the system of your server.
 2. Install `sapjco3.jar`, without renaming it, and its native library (`libsapjco3.so` on Linux):
    * with the Docker image, in the `/workspace/lib/` folder, then restart the container;
-   * otherwise, in the `WEB-INF/lib/` folder of the web application, instead of the file of the same name, then restart the server.
-3. In the project, create an SAP connector and set **Application server host**, **System Number**, **Client**, **User name** and **User password**. Use [global symbols](../../operating-guide/using-convertigo-administration-console/#global-symbols) for the values that change from one server to another.
+   * in the Studio, in the `plugins/com.twinsoft.convertigo.studio_<version>/lib/` folder of its installation, instead of the file of the same name, then restart the Studio;
+   * on another server, in the `WEB-INF/lib/` folder of the web application, instead of the file of the same name, then restart the server.
+
+   Except with the Docker image, which does it for you, the folder of the native library must be in the library path of the system: `PATH` on Windows, `LD_LIBRARY_PATH` on Linux.
+3. In the project, create an SAP connector and set **Application server host**, **System number**, **Client**, **User name** and **User password**. Use [global symbols](../../operating-guide/using-convertigo-administration-console/#global-symbols) for the values that change from one server to another.
 4. Add an [SAP transaction](../../reference-manual/convertigo-objects/sap/sap-transaction/) for each BAPI, then call it from a Sequence.
 
 **Most common error:** the connector works in the Studio and not on the server. The library must be installed on both, each with the native library of its own system.
