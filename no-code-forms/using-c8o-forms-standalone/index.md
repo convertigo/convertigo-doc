@@ -121,7 +121,7 @@ Click on Deploy a project, and then browse file on your system.
 ## Environment
 ### Convertigo No Code Studio
   - Connect to url: [http://**my.dns.name**/convertigo/projects/C8Oforms/DisplayObjects/mobile/index.html](http://my.dns.name/convertigo/projects/C8Oforms/DisplayObjects/mobile/index.html)
-  - To login into **Convertigo No Code Studio** you can either [create a new account](#create-a-new-c8oforms-account) or [setup authentication with active directory](#authentication-active-directory) or setup authentication with [Google, Microsoft or OpenID](#authenticating-with-oauth-or-openid)
+  - To login into **Convertigo No Code Studio** you can either [create a new account](#create-a-new--convertigo-no-code-studio-account) or [setup authentication with active directory](#authentication-active-directory) or setup authentication with [Google, Microsoft or OpenID](#authenticating-with-oauth-or-openid)
 
 
 ### Convertigo Server admin console

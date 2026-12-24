@@ -385,7 +385,7 @@ This tab includes an Advanced properties section that can be opened by following
 In the Advanced properties section, configure the advanced parameters of XML generation of the transactions and sequences results.
 
 - [Properties](#properties-1)
-- [Advanced properties](#advanced-properties-1)
+- [Advanced properties](#advanced-properties-2)
 
 #### Properties
 
@@ -579,8 +579,8 @@ for configuration, overflow handling and shutdown behavior.
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the analytics feature, i.e. all properties defining the database into which the tickets are stored.
 
-- [Properties](#properties-4)
-- [Advanced properties](#advanced-properties-4)
+- [Properties](#properties-2)
+- [Advanced properties](#advanced-properties-3)
 
 #### Properties
 
@@ -631,8 +631,8 @@ Enable the notifications feature in Notifications tab. This tab can be opened by
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the notifications feature.
 
-- [Properties](#properties-5)
-- [Advanced properties](#advanced-properties-5)
+- [Properties](#properties-3)
+- [Advanced properties](#advanced-properties-4)
 
 #### Properties
 
@@ -657,8 +657,8 @@ Edit the mobile builder parameters in Mobile builder tab. This tab can be opened
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the mobile builder feature.
 
-- [Properties](#properties-6)
-- [Advanced properties](#advanced-properties-6)
+- [Properties](#properties-4)
+- [Advanced properties](#advanced-properties-5)
 
 #### Properties
 

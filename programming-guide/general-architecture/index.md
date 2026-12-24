@@ -63,7 +63,7 @@ Please refer to the [Studio installation documentation](../../operating-guide/in
 
 Once your project is developed, you will be able to deploy it on a running Convertigo Server. Your Studio will be automatically "attached" to your Cloud Convertigo server. This is done by the PSC (Personal Server Certificate) you received by email when you registered on Convertigo Cloud.
 
-At any time you will be able to add new servers for your deployments. See the [Deploying Convertigo Projects](../backend-developers#deploying--test-projects-on-servers) section for details.
+At any time you will be able to add new servers for your deployments. See the [Deploying Convertigo Projects](../backend-developers#deploying--testing-projects-on-servers) section for details.
 
 
 ## FullSync offline data

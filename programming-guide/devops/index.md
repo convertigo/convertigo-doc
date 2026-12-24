@@ -10,21 +10,21 @@ Convertigo Platform enables collaborative development and DevOps operations usin
  
 __Coding__ : code development and review, source code management tools, code merging.
  
-Convertigo enables coding using Low Code technologies. You can have more information on collaborative development & source control / code merging [here](#collaborative_development).
+Convertigo enables coding using Low Code technologies. You can have more information on collaborative development & source control / code merging [here](#collaborative-development).
  
 __Building__ : continuous integration tools, build status.
  
-On Convertigo platform building can be made manually or using Continuous integration tools. More information on this [here](#integrating_in_ci).
+On Convertigo platform building can be made manually or using Continuous integration tools. More information on this [here](#integrating-in-ci).
  
 __Testing__ : continuous testing tools that provide quick and timely feedback on business risks
  
 __Packaging__ : artifact repository, application pre-deployment staging. 
  
-On Convertigo platform application packaging is done using the .CAR (Convertigo ARchive) format. This can be done manually by simply exporting a project from studio , or using Continuous Integration. see [here](#integrating_in_ci).
+On Convertigo platform application packaging is done using the .CAR (Convertigo ARchive) format. This can be done manually by simply exporting a project from studio , or using Continuous Integration. see [here](#integrating-in-ci).
  
 __Releasing__ : change management, release approvals, release automation.
  
-On Convertigo platform, release is simply done by deploying projects on a Convertigo server. This can be done manually using the studio's deploy menu or by using Continuous Integration as described [here](#integrating_in_ci).
+On Convertigo platform, release is simply done by deploying projects on a Convertigo server. This can be done manually using the studio's deploy menu or by using Continuous Integration as described [here](#integrating-in-ci).
  
 __Configuring__ : infrastructure configuration and management, infrastructure as code tools.
  
