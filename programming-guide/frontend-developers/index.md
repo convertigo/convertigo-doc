@@ -513,8 +513,6 @@ For an Angular module, also fill **Local module imports** and **Local module NgM
 
 **Most common error:** the build fails with `Cannot find module`. The import is declared, but not the package.
 
-## Miscellaneous front-end steps
-
 ## Using FullSync in Convertigo front-end
 
 **Goal:** display and change data in a page, even without network. The application works on a local copy of a FullSync database, and FullSync synchronizes it with the server.

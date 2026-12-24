@@ -687,8 +687,6 @@ The device does not receive the result or the errors of the Sequence: look for t
 
 The changes written by a transaction of the server do not run the listeners.
 
-### Miscellaneous backend steps
-
 ### Optionally expose Services as RESTful services
 
 **Goal:** give another application a REST API, with its own paths, HTTP methods, status codes and an OpenAPI definition, on top of your Sequences.
