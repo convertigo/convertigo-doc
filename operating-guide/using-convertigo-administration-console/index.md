@@ -1375,6 +1375,11 @@ This section introduces the Logs page and its three operating modes:
 - [Purge mode](#purge-mode)
 - [Log levels mode](#log-levels-mode)
 
+Since 8.4.4, the viewer keeps the last 100,000 lines loaded in the browser, and removes the
+oldest ones. To keep more or fewer lines, change **Maximum loaded lines**, from 1,000 to
+1,000,000: a high value uses more memory in the browser. This setting belongs to your
+browser, and does not change the log files of the server.
+
 ### Logs page
 
 The Logs page header shows the active timezone and a mode selector:
