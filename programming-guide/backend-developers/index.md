@@ -600,6 +600,131 @@ is another option supported by CouchDB and PouchDB.
 
 ### Optionally expose Services as RESTful services
 
+**Goal:** give another application a REST API, with its own paths, HTTP methods, status codes and an OpenAPI definition, on top of your Sequences.
+
+You do not need this for a Convertigo front end, which calls Sequences directly. Use it when the caller is another application, a partner or an API gateway.
+
+The API is described in the project by a **UrlMapper** object:
+
+| Object | Role | In the example |
+| --- | --- | --- |
+| [UrlMapper](../../reference-manual/convertigo-objects/url-mapper/urlmapper/) | One per project. Its **Path prefix** starts all the URLs of the API. | `/orders-api/v1` |
+| [PathMapping](../../reference-manual/convertigo-objects/url-mapper/rest-api/mappings/pathmapping/) | A path below the prefix. `{name}` is a path variable. | `/orders/{id}` |
+| [Operation](../../reference-manual/convertigo-objects/url-mapper/rest-api/operations/) | An HTTP method of the path, and the Sequence or Transaction it runs. | `GET` runs `GetOrder` |
+| [Parameter](../../reference-manual/convertigo-objects/url-mapper/rest-api/parameters/) | A query, header, form or body value, sent to a variable of the Sequence. | `currency` |
+| [OperationResponse](../../reference-manual/convertigo-objects/url-mapper/rest-api/responses/operationresponse/) | The status code to answer when an XPath matches the result of the Sequence. | `//notFound` answers `404` |
+
+The API is then available on the server at `/convertigo/api`, followed by the prefix and the path: `https://<server>/convertigo/api/orders-api/v1/orders/1001`.
+
+#### Steps
+
+1. Create the Sequences. Leave their **Accessibility** to *Private*: they can be called through the API, and not directly by their name. See [Private requestables](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#private-requestables-847).
+2. Right-click the project, choose **New > URL mapper**, and set its **Path prefix**. The paths are shared by all the projects of a server, so choose a prefix that no other project uses, with a version number.
+3. Add a **PathMapping** for each path, and set its **Mapping path**. A path variable such as `{id}` goes to the variable of the same name in the Sequence.
+4. Add an operation to each path (**GetOperation**, **PostOperation**, **PutOperation**, **DeleteOperation**…) and select the Sequence in its **Target requestable** property.
+5. Right-click the operation and choose **Import variables from target requestable** to create its parameters, or add them one by one. A parameter goes to the variable of the same name, or to the one selected in **Mapped variable name**.
+6. Add an **OperationResponse** for each status code other than `200`, and set its **XPath condition**. The first response whose XPath matches is used.
+7. Deploy the project, then test the API with `curl` or with the Swagger console.
+
+#### Complete example
+
+This project, `OrdersAPI`, reads and creates orders. The data is in the code, so that you can run it as is.
+
+**Sequence `GetOrder`**, *Private*, with the variables `id` and `currency`:
+
+| Step | Setting |
+| --- | --- |
+| *Sequence JS* | the code below |
+| *IfThenElse* | condition `order != undefined` |
+| ↳ *Then*: *Complex* `order` with four *jElement* steps | `id` = `id`, `customer` = `order.customer`, `amount` = `order.amount`, `currency` = `currency` |
+| ↳ *Else*: *jElement* `notFound` | `"No order " + id` |
+
+```javascript
+var orders = {
+  "1001": { customer: "Smith", amount: 120 },
+  "1002": { customer: "Garcia", amount: 80 }
+};
+var order = orders[id];
+if (!currency) {
+  currency = "EUR";
+}
+```
+
+**Sequence `CreateOrder`**, *Private*, with the variable `order`, which receives the JSON body as a text:
+
+| Step | Setting |
+| --- | --- |
+| *Sequence JS* | `var data = JSON.parse(order);` |
+| *IfThenElse* | condition `data.customer != undefined` |
+| ↳ *Then*: *Complex* `created` with three *jElement* steps | `id` = `"1003"`, `customer` = `data.customer`, `amount` = `data.amount` |
+| ↳ *Else*: *jElement* `invalid` | `"The customer is missing"` |
+
+**UrlMapper**, with the **Path prefix** `/orders-api/v1`:
+
+| PathMapping | Operation | Target requestable | Parameters | Responses |
+| --- | --- | --- | --- | --- |
+| `/orders/{id}` | *GetOperation* | `OrdersAPI.GetOrder` | *QueryParameter* `currency` | `//notFound`: `404`<br>`/document/error`: `500` |
+| `/orders` | *PostOperation* | `OrdersAPI.CreateOrder` | *BodyParameter* `order`, with **Input content** set to *Do not convert* | `//created`: `201`<br>`//invalid`: `400`<br>`/document/error`: `500` |
+
+The calls, on a server at `http://localhost:28080`:
+
+```bash
+API=http://localhost:28080/convertigo/api/orders-api/v1
+
+curl -i "$API/orders/1001?currency=USD"
+curl -i "$API/orders/9999"
+curl -i -H 'Content-Type: application/json' -d '{"customer":"Lee","amount":42}' "$API/orders"
+curl -i -H 'Content-Type: application/json' -d '{"amount":42}' "$API/orders"
+```
+
+The first call answers `200`:
+
+```json
+{
+ "order": {
+  "id": "1001",
+  "customer": "Smith",
+  "amount": "120",
+  "currency": "USD"
+ }
+}
+```
+
+The next ones answer `404` with `notFound`, `201` with `created`, and `400` with `invalid`.
+
+#### Protecting the API
+
+To ask for a user name and a password:
+
+1. Create a Sequence with the variables `user` and `password`, which checks them and, if they are right, calls the [SetAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user/) step.
+2. Add a [BasicAuthentication](../../reference-manual/convertigo-objects/url-mapper/rest-api/authentications/basicauthentication/) object to the UrlMapper, and select this Sequence in its **Auth requestable** property.
+3. Set **Authenticated context required** to *true* on every Sequence to protect.
+
+```bash
+curl -i "$API/my-orders"                  # 401
+curl -i -u demo:secret "$API/my-orders"   # 200
+```
+
+{{site.data.alerts.important}}
+The third step is the one that protects the Sequence. Without it, the operation runs for everybody, even with a wrong password.
+{{site.data.alerts.end}}
+
+By default, the session ends after each call (**Terminate session** property of the operation), so the caller sends its credentials each time.
+
+#### Publishing the definition of the API
+
+| Address | Content |
+| --- | --- |
+| `/convertigo/openapi?YAML&__project=OrdersAPI` | The OpenAPI definition, for an API gateway or a client generator. Use `JSON` instead of `YAML` for a JSON file. |
+| `/convertigo/swagger/dist/index.html?url=<encoded address of the definition>` | The Swagger console, to read and try the API in a browser. |
+
+#### Most common errors
+
+* **An error of the Sequence answers `200`.** When a step fails, for example on a body that is not valid JSON, the result holds an `error` element but the status stays `200`. Add a response with the XPath `/document/error` and the status `500` to every operation.
+* **`404` with an HTML page.** No operation matches the method and the path. Check that the URL contains `/api`, then the **Path prefix**, then the path, and that the project is deployed.
+* **The body cannot be read in the JavaScript steps.** By default, a JSON body is converted to XML, to be used as the source of other steps. Set **Input content** to *Do not convert* and use `JSON.parse`, as in the example.
+* **The answer is JSON although the caller asks for XML.** The **Output content** property of the operation is *Json* by default. Choose *Use header specific* to follow the `Accept` header.
+
 ### Deploying & testing projects on Servers
 
 ### Debugging & Monitoring
