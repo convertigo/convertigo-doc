@@ -1201,6 +1201,24 @@ deployment panel.
 
 If a project with the same name already exists, deployment updates the project on the server.
 
+##### Project saved by Convertigo 8.5
+
+Convertigo 8.5 can save a project in standard YAML, a format that 8.4 does not read.
+Since 8.4.10, an 8.4 server refuses to deploy such a project, and the version already
+deployed keeps running. The message gives the required version:
+
+```text
+Unable to load the project 'MyProject' for a Convertigo version 8.5.0 (standard YAML) superior to the current Convertigo version 8.4.10, from '...'.
+```
+
+Deploy the project on a Convertigo 8.5 server, or deploy a version of the project saved
+with Convertigo 8.4. When such a project is found in the `projects` folder of the
+workspace, it is not loaded and the engine log says:
+
+```text
+Project descriptor '...' uses standard YAML and requires Convertigo 8.5.0 or later.
+```
+
 {{site.data.alerts.note}}
 A <code>&lt;ProjectName&gt;.car</code> archive placed in the <code>projects</code> directory of the workspace is still deployed automatically at engine startup. Since Convertigo 8.4.4, a CAR archive found in this directory (or uploaded through the console) is removed after a successful deployment and kept when the deployment fails, so that it is not deployed again at the next restart. Deleting a project also removes the matching CAR archives of this directory, even when their filename carries a version.
 {{site.data.alerts.end}}
