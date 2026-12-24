@@ -1208,7 +1208,7 @@ Since 8.4.10, an 8.4 server refuses to deploy such a project, and the version al
 deployed keeps running. The message gives the required version:
 
 ```text
-Unable to load the project 'MyProject' for a Convertigo version 8.5.0 (standard YAML) superior to the current Convertigo version 8.4.10, from '...'.
+Unable to load the project 'MyProject' for a Convertigo version 8.5.0 (standard YAML) superior to the current Convertigo version 8.4.10.m006, from '...'.
 ```
 
 Deploy the project on a Convertigo 8.5 server, or deploy a version of the project saved
