@@ -486,11 +486,11 @@ Configure the Convertigo Server unified proxy in the Proxy tab. This tab can be 
 
 - **Proxy mode**: In this parameter, three different modes are available to configure the proxy:
     - *disabled*: No proxy.
-    - *automatic*: Using this mode, it is possible to automatically configure the proxy through a proxy auto-configuration (PAC) file. The URL of this file has to be set in **Autoconfiguration** proxy url parameter.
+    - *automatic*: Using this mode, it is possible to automatically configure the proxy through a proxy auto-configuration (PAC) file. The URL of this file has to be set in **Autoconfiguration** proxy url parameter. See [Auto-Configuring proxy](#auto-configuring-proxy).
     - *manual*: The proxy must be configured manually by filling different fields:
         - **Proxy port**: Port which has to be used by the proxy,
         - **Proxy host**: Address of the proxy server,
-        - **Do not apply proxy settings on**: In this field, it is possible to configure the domains to which the proxy should not be applied.
+        - **Do not apply proxy settings on**: In this field, it is possible to configure the domains to which the proxy should not be applied: full host names, separated by commas without spaces, for example `localhost,127.0.0.1,intranet.example.com`.
 
 - **Proxy authentication method**: This parameter allows to choose what authentication method the proxy should use. The value is to be chosen amongst the following values:
     - *anonymous*
@@ -520,6 +520,37 @@ In case of NTLM authentication, if the proxy is related to LDAP, the username mu
 
 1. Proxy mode: automatic
 2. Autoconfiguration proxy url: http://192.168.100.141:18080/qualif/proxy.pac
+
+The PAC file can also be a file of the server: enter its path, or a `file:/` URL. Its
+`FindProxyForURL` function chooses the proxy of each destination:
+
+```javascript
+function FindProxyForURL(url, host) {
+    if (isPlainHostName(host) || dnsDomainIs(host, ".example.com")) {
+        return "DIRECT";
+    }
+    return "PROXY proxy1.example.com:3128; PROXY proxy2.example.com:3128; DIRECT";
+}
+```
+
+Since 8.4.8, Convertigo reads the entries of the answer in order. It supports
+`PROXY host:port` and `DIRECT`, skips the other ones (`SOCKS`, `HTTPS`...) with a
+warning in the log, and connects directly when no entry can be used. The connectors use
+the first supported entry. The commands started by Convertigo, described below, try the
+next entries when a proxy cannot be reached.
+
+When the PAC file cannot be read, Convertigo connects directly and logs a warning. Set
+the `cems.ProxyManager` logger to `DEBUG` to see the answer of the PAC file for each URL.
+
+##### Proxy of the commands started by Convertigo
+
+Convertigo runs external commands such as `npm`, for example to build an application.
+`npm` uses the proxy of this page in *manual* mode, with the *NTLM* authentication too
+since 8.4.2. Since 8.4.8, every command uses it, in *manual* and *automatic* modes.
+There is nothing to configure for `npm`: Convertigo gives these commands the address of
+a local relay in the `HTTP_PROXY` and `HTTPS_PROXY` environment variables, with your
+exclusions in `NO_PROXY`, and the relay connects to your proxy. The username and the password of the proxy are not given to the
+commands.
 
 ### SSL
 
