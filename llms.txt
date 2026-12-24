@@ -1,0 +1,64 @@
+---
+layout: null
+search: exclude
+permalink: /llms.txt
+---
+{%- assign u = site.url -%}
+# Convertigo Documentation
+
+> Technical documentation of Convertigo, an open source low code and no code platform: Studio to build projects, Server to run them, FullSync for offline data. It covers the current version.
+
+A project contains connectors with transactions (access to data), sequences made of steps (server logic), and a mobile application made of pages and components (front end). Every page exists in HTML and in Markdown: add `index.md` to the address of a page to get its Markdown. For a property or the behavior of one object, search its name in the [index of all objects]({{ u }}/reference-manual/objects.md).
+
+## Get started
+
+- [Installing Convertigo Studio]({{ u }}/operating-guide/installing-convertigo-studio/index.md): install, start and update the Studio on Windows, Linux and macOS
+- [General architecture]({{ u }}/programming-guide/general-architecture/index.md): Server, Studio, clients, and how FullSync fits in
+- [Understanding Convertigo objects]({{ u }}/programming-guide/understanding-convertigo-objects/index.md): the back-end and front-end objects of a project
+- [Back-end developers guide]({{ u }}/programming-guide/backend-developers/index.md): connect to REST, SOAP and SQL; build sequences, sources, variables, sessions; test, debug and deploy
+- [Front-end developers guide]({{ u }}/programming-guide/frontend-developers/index.md): pages, data binding, events, actions, custom code, forms, theming and styling, Android build
+- [SQL CRUD user interface]({{ u }}/programming-guide/backend-developers/sql-crud-ui/index.md): generate table and form components from a SQL database
+
+## Objects
+
+- [Index of all objects]({{ u }}/reference-manual/objects.md): one line for each object, with the link to its properties (long file, search it by name)
+- [Sequence]({{ u }}/reference-manual/convertigo-objects/sequencer/generic-sequence/index.md): properties of a sequence, accessibility, timeout, cache
+- [Steps]({{ u }}/reference-manual/convertigo-objects/sequencer/steps/index.md): all the steps of a sequence, by category
+- [Call steps]({{ u }}/reference-manual/convertigo-objects/sequencer/steps/convertigo-request-steps/index.md): Call Sequence and Call Transaction, to call another sequence or a transaction with variables
+- [Flow control steps]({{ u }}/reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/index.md): conditions, loops, parallel execution, errors
+- [Databases]({{ u }}/reference-manual/convertigo-objects/databases/index.md): SQL and CouchDB connectors and their transactions
+- [Web services]({{ u }}/reference-manual/convertigo-objects/web-services/index.md): HTTP, REST and SOAP connectors and transactions
+- [REST API with the URL Mapper]({{ u }}/reference-manual/convertigo-objects/url-mapper/rest-api/index.md): expose sequences and transactions as a REST API: path mappings, operations for each HTTP method, parameters, responses, authentication
+- [NGX components]({{ u }}/reference-manual/convertigo-objects/mobile-application/ngx-components/index.md): the components and actions of the current front-end builder
+- [JavaScript objects APIs]({{ u }}/reference-manual/convertigo-mbaas-server/javascript-objects-apis/index.md): `context`, `project` and the other objects available in server scripts, and how to add Java code
+
+## FullSync and offline data
+
+- [FullSync architecture]({{ u }}/reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/index.md): synchronization, filtered replication, views and queries, access from the device and from the server, users and groups
+- [FullSync objects]({{ u }}/reference-manual/convertigo-objects/fullsync/index.md): connector, design documents, listeners and transactions
+- [FullSync actions]({{ u }}/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/index.md): sync, read, write and query a local database from a page
+- [Client SDK]({{ u }}/reference-manual/convertigo-mbaas-server/convertigo-client-sdk/index.md): call Convertigo and FullSync from another application
+
+## Deploy
+
+- [Installing Convertigo Server]({{ u }}/operating-guide/installing-convertigo-server/index.md): WAR file, Docker image, Docker compose, Kubernetes with Helm
+- [Production deployment recommendations]({{ u }}/operating-guide/production-deployment-recommendations/index.md): HTTPS, access to the console, origins, error details, logs, engine properties set at deployment time
+- [DevOps]({{ u }}/programming-guide/devops/index.md): Git, Gradle tasks, continuous integration, iOS and Android builds
+- [Versioning and releases]({{ u }}/programming-guide/devops/versioning-and-releases/index.md): branches, versions of libraries and applications
+- [Large files and timeouts]({{ u }}/operating-guide/large-files-and-timeouts/index.md): limits of upload, download and duration in Convertigo, Tomcat, Kubernetes and reverse proxies
+
+## Administer
+
+- [Administration API]({{ u }}/operating-guide/administration-api/index.md): log in, deploy or export a project and call the administration services with curl; health probe
+- [Administration API, OpenAPI description]({{ u }}/operating-guide/administration-api/convertigo-admin-api-8.4.yaml): all the services and their parameters
+- [Administration Console]({{ u }}/operating-guide/using-convertigo-administration-console/index.md): configuration, connections, projects, certificates, logs, FullSync, cache, scheduler (long page)
+- [Engine properties and workspace]({{ u }}/operating-guide/appendixes/index.md): names and default values of the engine properties, content of the workspace, SQL drivers
+- [HTTP and web service interfaces]({{ u }}/reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/index.md): addresses and parameters to call a sequence or a transaction from outside
+
+## Optional
+
+- [No Code Studio administration]({{ u }}/no-code-forms/administration/index.md): users, groups, permissions and statistics
+- [Data sources and submit actions]({{ u }}/no-code-forms/creating-data-for-c8o-forms/index.md): connect no code forms to sequences
+- [Fill out a PDF from a form]({{ u }}/no-code-forms/fill-out-pdf/index.md): link the fields of a form to those of a PDF
+- [No Code Studio on your own server]({{ u }}/no-code-forms/using-c8o-forms-standalone/index.md): installation, update, authentication, backup
+- [Legacy mobile components]({{ u }}/reference-manual/convertigo-objects/mobile-application/mobile-components/index.md): components of the previous front-end builder
