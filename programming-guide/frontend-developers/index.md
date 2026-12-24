@@ -1,7 +1,7 @@
 ---
 title: Front-end Developers
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 02/04/2020
+last_updated: 24/12/2026
 summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
 sidebar: c8o_sidebar
 permalink: /programming-guide/frontend-developers/
@@ -336,7 +336,31 @@ You process the event by dropping ‘Actions’ on the event. The action will be
 
 ## Shared Actions
 
+A [SharedAction](../../reference-manual/convertigo-objects/mobile-application/ngx-components/shared-action-components/sharedaction/) is a chain of actions written once and called from several pages, like a function.
+
+1. Add a *SharedAction* under the application, and put the actions in it.
+2. Add a [SharedAction Variable](../../reference-manual/convertigo-objects/mobile-application/ngx-components/shared-action-components/sharedaction-variable/) for each parameter. Its **Variable value** is the default value.
+3. In the actions, read a parameter in TS mode with `params.<variable name>`.
+4. In a page, add an [Invoke SharedAction](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/invoke-sharedaction/) under an event, and select the action in its **Shared action** property.
+5. Right-click it, choose **Import variables from the targeted shared action**, and set the values.
+
+Example: a *SharedAction* `AddOrder`, with the variables `customer` and `amount`, contains a *Post Data* action whose variables are `params.customer` and `params.amount`. Two buttons call it, one with `'Lee'` and `42`, the other with `'Martin'` and `15`.
+
+An action can be called by the other projects when its **Is exposed** property is *true*.
+
 ## Shared Components
+
+A [SharedComponent](../../reference-manual/convertigo-objects/mobile-application/ngx-components/shared-components/sharedcomponent/) is a group of components designed once and displayed in several pages, for example a header.
+
+1. Add a *SharedComponent* under the application and build its content. To start from an existing part of a page, right-click it and choose **Create a shared component from the selected object**.
+2. Add a [SharedComponent Variable](../../reference-manual/convertigo-objects/mobile-application/ngx-components/shared-components/sharedcomponent-variable/) for each value that changes from one page to another.
+3. In the content, read a variable in TS mode with `this.<variable name>`.
+4. In a page, add a [UseSharedComponent](../../reference-manual/convertigo-objects/mobile-application/ngx-components/shared-components/usesharedcomponent/) and select the component in its **Shared component** property.
+5. Add a [UseVariable](../../reference-manual/convertigo-objects/mobile-application/ngx-components/shared-components/usevariable/) with the name of the variable, and set its value.
+
+Example: a *SharedComponent* `OrderLine`, with the variable `customer`, contains a *Text* with the TS value `'Order of ' + this.customer`. A page uses it with the value `'Durand'` and displays `Order of Durand`.
+
+When you change a *SharedComponent*, all the pages that use it are built again.
 
 ## Theming
 
@@ -471,6 +495,24 @@ let myService = this.getInstance(ServiceName)
 will inject dynamically “ServiceName” and let you use it by the “**myService**” reference variable.
 ## Using extended libraries
 
+To use a library of [npm](https://www.npmjs.com/) in your code, declare it in the [CustomAction](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/customaction/) that needs it. The build installs it.
+
+| Property of the *CustomAction* | Example |
+| --- | --- |
+| **Application packages**: the name and the version of the package | `date-fns` and `4.1.0` |
+| **Local component imports**: what the code imports, and from where | `{ format }` and `date-fns` |
+
+Then use it in the code of the action:
+
+```typescript
+page.c8o.log.warn('today is ' + format(new Date(), 'yyyy-MM-dd'));
+resolve();
+```
+
+For an Angular module, also fill **Local module imports** and **Local module NgModules**. For a Cordova plugin, use **Application plugins**.
+
+**Most common error:** the build fails with `Cannot find module`. The import is declared, but not the package.
+
 ## Miscellaneous front-end steps
 
 ## Using FullSync in Convertigo front-end
@@ -553,7 +595,22 @@ By default, a document created by an authenticated user is synchronized only wit
 See also the [architecture of FullSync](../../reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/), and how to [import data](../backend-developers/#importing-data-to-fullsync-databases) and [monitor the changes of the clients](../backend-developers/#monitoring-client-data-changes) on the server.
 
 ## Debugging front end applications
-	
+
+1. **In the Studio**, open the [mobile debugger](#mobile-debugger) with the **Debug** button of the Application Viewer. It shows the page, the console and the network calls.
+2. **In a browser**, open the application with **Open in default browser** and use the developer tools of the browser.
+3. **On an Android device**, connect the device with a USB cable and open `chrome://inspect#devices` in Google Chrome. See [Deploy front end applications on Android device](#deploy-front-end-applications-on-android-device).
+
+Then look for the problem in this order:
+
+| Symptom | Where to look |
+| --- | --- |
+| The page does not build, or is blank | The **Console** tab, for the first error |
+| A Sequence does not answer | The **Network** tab, for the calls to `.json` and their answers. An `error` element in the answer comes from the server. |
+| A Sequence answers an error | The [logs](../../operating-guide/using-convertigo-administration-console/#logs-page) of the server |
+| FullSync does not synchronize | The **Network** tab, for the calls to `fullsync`. `403` means that the session is not authenticated. |
+
+To write your own messages, add a [Log](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/log/) action, or use `page.c8o.log.warn('...')` in a *CustomAction*.
+
 ## Deploy front end applications on Android device
 
 There are two methods to test your application on a Android device:
