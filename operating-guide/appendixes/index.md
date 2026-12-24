@@ -393,7 +393,7 @@ hiding_error_information | Hide detailed information in case of unrecoverable se
 throw_http_500.soap_fault | Throw HTTP 500 in case of SOAP fault | false
 update.steps | update.steps | false
 crypto.passphrase | Cryptographic services passphrase | A8dkLmsdfkKze0e34FGh
-project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | true
+project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | false
 cors.policy | CORS Policy\n• empty: disallow all\n• '=Origin': use client 'Origin' header\n• 'url1#url2#url3': allow if 'Origin' one of 'url' | =Origin
 delegate.url | Delegate URL for extra functionality | 
 

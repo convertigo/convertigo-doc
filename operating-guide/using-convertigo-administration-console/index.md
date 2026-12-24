@@ -309,7 +309,7 @@ When **Hide all error information** is deactivated, the following properties cho
 
 - **Show error stacktrace** : the `stacktrace` element, the Java stack trace of the exception. Deactivated by default.
 
-- **Automatically performs a dated zip backup of replaced projects** : When activated, this option makes Convertigo Server archive the deployed project version to a zip file with the date in the filename, next to a project folder, just before a new version is deployed.
+- **Automatically performs a dated zip backup of replaced projects** : When activated, this option makes Convertigo Server archive the deployed project version to a zip file with the date in the filename, next to a project folder, just before a new version is deployed. Deactivated by default since 8.4.0: activate it if you rely on these archives to restore a previous version, and remove the old ones from time to time.
 
 - **CORS Policy** : Defines how `Access-Control-Allow-Origin` is resolved for CORS requests:
   - empty: disallow all
