@@ -63,6 +63,7 @@ The Mobile Builder has several controls you can use to help you running the app 
 - **Orientation**: Changes device orientation (Landscape / portrait)
 - **Refresh**: Relaunches the app on the current page
 - **Back**: Goes back on page (Like the back button on the device)
+- **Capture as thumbnail** (8.4+): Saves the current screen as an image of the project: its thumbnail (`thumbnail.jpg`), shown in the Dashboard, or one of its three screenshots (`marketplace/screen1.jpg` to `screen3.jpg`), for the Marketplace. Without thumbnail, the Studio makes one by itself (`thumbnail.auto.jpg`).
 - **Remove highlight**: Removes any highlighted object (Object are highlighted when you right click on them)
 - **Debug**: Shows Debugger view in the Studio.
 - **Open in default browser**: Launches application in your default external browser
