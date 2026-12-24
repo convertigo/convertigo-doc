@@ -1025,17 +1025,6 @@ other project roots, for example projects whose names are used only in scripts.
 excluded. Every omitted dependency must already be available on the destination
 server. These choices do not edit the project references.
 
-To get separate CAR files instead of one bundle, run the `car` and `exportDependencies`
-tasks:
-
-```shell
-./gradlew car exportDependencies
-```
-
-`car` exports the current project, and `exportDependencies` exports each other project
-loaded by the build, with the same archive options. The files are written in the `build`
-folder: deploy the dependencies first, then the project.
-
 Choose a destination under `build` or outside project sources. The existing
 `car` and `exportDependencies` tasks retain their behavior. Since 8.4.9, the
 `deploy` task gets the answer of the server once the archive is sent, then
@@ -1044,3 +1033,21 @@ of the deployment as before. See
 [Deploying from the Studio and the CLI](../../operating-guide/using-convertigo-administration-console/#deploying-from-the-studio-and-the-cli).
 For all bundle options and the import limits, see the
 [Gradle plugin bundle reference](https://github.com/convertigo/convertigo/blob/hotfix/gradle-plugin/README.md).
+
+To get separate CAR files instead of one bundle, run the `car` and `exportDependencies`
+tasks:
+
+```shell
+./gradlew car exportDependencies
+```
+
+`car` exports the current project, and `exportDependencies` exports each other project
+loaded by the build, the template of the application included. The files are written in the
+`build` folder: deploy the dependencies first, then the project.
+
+A `car { }` block of `build.gradle` changes the options of the `car` task only. Give the
+options as Gradle parameters to apply them to both tasks:
+
+```shell
+./gradlew car exportDependencies -Pconvertigo.car.includeTestCases=false
+```
