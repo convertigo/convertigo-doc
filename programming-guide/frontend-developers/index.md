@@ -572,6 +572,69 @@ let myService = this.getInstance(ServiceName)
 {% endhighlight js %}
 
 will inject dynamically “ServiceName” and let you use it by the “**myService**” reference variable.
+
+## Standalone applications (8.4+)
+
+Angular builds an application in two ways: with modules (`NgModule`), or with
+**standalone** components, that import what they need themselves. Since 8.4.0,
+Convertigo can generate standalone applications. The template of the application
+decides:
+
+Template project | Generated application
+--- | ---
+`mobilebuilder_tpl_8_4_0_ngx` | Standalone. Used by the new projects.
+`mobilebuilder_tpl_8_4_0_ngx_legacy` | With modules.
+`mobilebuilder_tpl_8_3_0_ngx` and older | With modules.
+
+You build your pages the same way in both cases. An existing application keeps its
+template, and its modules, until you change it.
+
+### Moving an existing application to standalone
+
+1. Commit or export your project.
+2. Import the template in the Studio, with the **Import project** button and this remote URL:
+   `mobilebuilder_tpl_8_4_0_ngx=https://github.com/convertigo/c8oprj-mobilebuilder-tpl/archive/mobilebuilder_tpl_8_4_0_ngx.zip`
+3. Select the **NgxApp** component, and set its **Template project** property to
+   `mobilebuilder_tpl_8_4_0_ngx`. The Studio reloads the project and removes its installed
+   packages.
+4. Execute the **NgxApp** component: the packages are installed again, then the
+   application is built.
+5. Check your custom code, as explained below.
+
+To update to the 8.4 frameworks and keep the modules, do the same with
+`mobilebuilder_tpl_8_4_0_ngx_legacy`.
+
+### Checking your custom code
+
+The version of Angular and Ionic changes with the template: a library added to the
+application must support it.
+
+In a standalone application, a page or a shared component has no `.module.ts` file. The
+import properties of a **CustomAction** are still used, but in another place:
+
+Property | With modules | Standalone
+--- | --- | ---
+Local component imports | `import` lines of the page or of the component | The same
+Local module imports | `import` lines of its `.module.ts` file | `import` lines of the page or of the component
+Local module NgModules | `imports` of its `@NgModule` | `imports` of its `@Component`
+
+Code that you wrote by hand in a `.module.ts` file must move to one of these properties.
+
+### Default imports
+
+With the 8.4 templates, some libraries must be imported with `import numeral from 'numeral'`
+instead of `import * as numeral from 'numeral'`. Since 8.4.0, the import properties accept a default import. Enter the
+name alone in the **Import** column:
+
+Import | Package | Generated line
+--- | --- | ---
+`numeral` | `numeral` | `import numeral from 'numeral';`
+`* as numeral` | `numeral` | `import * as numeral from 'numeral';`
+`{ Component }` | `@angular/core` | `import { Component } from '@angular/core';`
+
+When a project saved before 8.4.0 is opened, Convertigo rewrites its imports: `numeral`
+becomes `{ numeral }`, as it was understood before.
+
 ## Using extended libraries
 
 To use a library of [npm](https://www.npmjs.com/) in your code, declare it in the [CustomAction](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/customaction/) that needs it. The build installs it.
