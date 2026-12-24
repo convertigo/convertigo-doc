@@ -489,6 +489,7 @@ session.redis.port | Redis port in single mode; ignored in Sentinel mode | 6379
 session.redis.ssl | Enable TLS for both Redis data nodes and Sentinel connections | false
 session.redis.startup.fallback | When Redis is unreachable at startup: `none` retries until reachable; `tomcat` keeps local sessions until restart (8.4.7+) | none
 session.redis.readiness.grace | Seconds Redis may remain unreachable after its first connection before supervision reports the store as `KO` (8.4.7+) | 60
+session.redis.pin_on_serialization_failure | Keep on its instance a session attribute or a context value that fails its Redis serialization, and pin its session to that instance (8.4.10+). See [Keeping a session on one instance](../using-convertigo-administration-console/#keeping-a-session-on-one-instance-8410) | false
 session.shared_workspace.sync.enabled | Apply on each instance the changes made by the other instances sharing its workspace. See [Instances sharing a workspace](../using-convertigo-administration-console/#instances-sharing-a-workspace) | false
 
 See [Redis unreachable](../using-convertigo-administration-console/#redis-unreachable-847)

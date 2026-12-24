@@ -783,6 +783,7 @@ Edit the session parameters in Session management tab. This tab can be opened by
 - **Default session TTL in seconds when no timeout is specified** : Default session lifetime when no explicit timeout is set.
 - **When Redis is unreachable at startup: none (retry until reachable, not ready meanwhile) or tomcat (local sessions until restart)** (`session.redis.startup.fallback`, 8.4.7+) : Advanced property. The default is `none`. See [Redis unreachable](#redis-unreachable-847).
 - **Seconds Redis can be unreachable, once connected, before the supervision reports the session store as KO** (`session.redis.readiness.grace`, 8.4.7+) : Advanced property. The default is `60`. See [Redis unreachable](#redis-unreachable-847).
+- **Keep on its instance a session attribute or a context value that fails its Redis serialization, and pin its session to that instance** (`session.redis.pin_on_serialization_failure`, 8.4.10+) : Advanced property. The default is `false`. See [Keeping a session on one instance](#keeping-a-session-on-one-instance-8410).
 - **Enable runtime synchronization between instances sharing the same workspace** (`session.shared_workspace.sync.enabled`) : Advanced property. Applies on each instance the changes made by the other instances sharing its workspace. The default is `false`. See [Instances sharing a workspace](#instances-sharing-a-workspace).
 - **Disable SSL certificate validation for internal admin forwarding** : Disables certificate validation for internal admin forwarding only.
 
@@ -999,6 +1000,68 @@ change once it reads the new version of the file; after one minute, it applies t
 change anyway and logs a warning. A project that reads files written by another
 instance can wait for them: see
 [Reading a file written by another instance](../../programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
+
+#### Keeping a session on one instance (8.4.10+)
+
+With the `redis` session store, any instance can serve any request of a session. Some
+work exists on one instance only: a running process, an open file, a Java object that
+cannot be stored in Redis. Since 8.4.10, a project can pin the session to the instance
+that holds this work. The requests of the session then reach this instance, whichever
+instance the load balancer chooses, without sticky sessions.
+
+For example, in a **Sequence JS** step of the sequence that starts the work:
+
+```javascript
+if (!context.pinInstance("export")) {
+    log.debug("No pin: the sessions are not in Redis, or the request has no session");
+}
+```
+
+And in the sequence that ends it:
+
+```javascript
+context.unpinInstance("export");
+```
+
+Without the `redis` store, these calls do nothing: the same project runs on a single
+server.
+
+`context.pinInstance("export")` pins the session for the current project. The long
+form `context.pinInstance(name, projects, reason, onLost)` chooses:
+
+- `projects`: names separated by commas, or an empty text for every project;
+- `reason`: a free text;
+- `onLost`: the behavior when the instance has stopped.
+
+| `onLost` | When the instance has stopped |
+| --- | --- |
+| `error` (default) | The requests receive an HTTP `502`, with the `X-C8O-Instance-Unreachable` header. |
+| `release` | The pin is removed and another instance serves the request. The response has the `X-C8O-Instance-Released` header, and `context.getReleasedInstance(name)` returns the lost instance: the project can tell the user, or start the work again. |
+
+```javascript
+// every project of the session, and go on with another instance if this one stops
+context.pinInstance("export", "", "Export in progress", "release");
+```
+
+Good to know:
+
+- The pin applies to the project URLs (`/convertigo/projects/...`). The files of the
+  applications (`DisplayObjects`) and the REST API (`/convertigo/api/...`) are served
+  by the instance chosen by the load balancer.
+- The instances must be able to call each other over HTTP.
+- A session can have several pins, with different names. A new pin replaces the pin of
+  the same name.
+- Remove the pin as soon as the work is over: a pinned session does not benefit from
+  the other instances.
+
+By default, a session attribute or a context value that cannot be stored in Redis is
+not available to the next requests. With `session.redis.pin_on_serialization_failure`
+set to `true`, Convertigo keeps the value on its instance and pins the session there,
+for every project. If this instance stops, the requests of the session receive an HTTP
+`502`. Prefer values that Redis can store, such as texts, numbers and JSON.
+
+The methods are listed in the
+[Context API]({{site.baseurl}}/reference-manual/convertigo-mbaas-server/javascript-objects-apis/#context-api-documentation).
 
 ## Connections
 
