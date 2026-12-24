@@ -934,6 +934,19 @@ You may also use the **log** object in a **sequence JS** step to add logs when u
 
 **Note:** To be able to see your different log levels, you must set the target logger high enough to see logs and below levels. For example, if you set the **Context** logger level to **WARN**, you will only see logs *ERROR* and *WARN*. If you set it to **TRACE** you will see *ERROR*, *WARN*, *INFO*, *DEBUG* and *TRACE* logs. See [Setting log levels](#setting-log-levels) for more details.
 
+#### Finding broken sources and inactive objects
+
+Since 8.4.6, the Studio finds the objects whose source is broken, and the objects that are
+not active. Open the **Search** dialog, then its **Convertigo Search** tab, and check
+**Broken sources** or **Inactive objects**. When both are checked, only the objects that
+match both are found. The text to search can stay empty.
+
+#### Web log viewer in the Studio
+
+The **Engine Log** view of the Studio shows the logs of its engine. Since 8.4.4, the log
+viewer of the administration console is also available in the Studio, as a preview: open the
+**Convertigo** menu, then **Open web log viewer preview**.
+
 #### Debug mode
 
 Convertigo integrates a Step by Step Sequencer debugger.
