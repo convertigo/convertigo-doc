@@ -217,6 +217,71 @@ Double-click your **Call Transaction** Step to refresh and display schema in the
 
 ![SQL transaction updated schema](../../images/pguide_img/backend/sql/14_sql_source_picker_updated.png)
 
+#### Keeping a SQL transaction open
+
+By default, each query is committed as soon as it is executed. To commit or cancel
+several queries together, use the **Auto-commit** property (**Expert** category) of
+the [SQL transaction](../../reference-manual/convertigo-objects/databases/sql/sql-transaction/):
+
+- to group the queries of **one** SQL transaction object, select
+  `enabled, once at the end`;
+- to group the queries of **several** SQL transaction objects, select
+  `disabled, manual commit` on each of them, then run a SQL transaction whose query is
+  `COMMIT` or `ROLLBACK`.
+
+For example, a sequence that creates an order calls these SQL transactions, one after
+the other:
+
+SQL transaction | Query | Auto-commit
+--- | --- | ---
+InsertOrder | `INSERT INTO orders (id, customer) VALUES ({id}, {customer})` | `disabled, manual commit`
+InsertOrderLine | `INSERT INTO order_lines (order_id, product) VALUES ({id}, {product})` | `disabled, manual commit`
+Commit | `COMMIT` | any value since 8.4.10, `disabled, manual commit` before
+Rollback | `ROLLBACK` | any value since 8.4.10, `disabled, manual commit` before
+
+The sequence calls **Commit** when everything succeeded, and **Rollback** otherwise.
+
+Rules to follow:
+
+- **Same context**: the queries and the `COMMIT` or `ROLLBACK` must run in the same
+  context, since the database connection belongs to the context. The **Call
+  Transaction** steps of a sequence share one context when their **Context name** is
+  empty, except inside a **Parallel** step.
+- **Same Auto-commit**: a query run in this context with
+  `enabled, after each query` also commits what was left open.
+- **Stop at the first error**: when a query of the group fails, the changes left open
+  are rolled back. Do not run the following queries of the group.
+- **Finish what you start**: end with `COMMIT` or `ROLLBACK` in every case, errors
+  included, and in the same request if you can. An open transaction holds a database
+  connection, and often locks.
+
+##### If the open transaction is lost
+
+Since 8.4.10, Convertigo reports an open SQL transaction that no longer exists,
+instead of running the next queries as if nothing had happened. The next query of the
+context fails, `COMMIT` and `ROLLBACK` included, with one of these messages:
+
+Message | Cause
+--- | ---
+`The SQL transaction left open is over: its changes are rolled back` | The connection to the database was lost.
+`The SQL transaction left open by a previous request of the context '<name>' on the instance <id> is lost: its changes are rolled back` | The Convertigo instance that held the transaction has stopped.
+
+The database has cancelled the pending changes: run the whole group of queries again.
+The context can be used again at once. A connection lost while no change is pending is
+replaced, without any error.
+
+##### With several Convertigo instances
+
+Since 8.4.10, when the sessions are
+[stored in Redis](../../operating-guide/using-convertigo-administration-console/#session-management),
+a transaction left open at the end of a request keeps its session on the instance that
+holds the connection, until the `COMMIT`, the `ROLLBACK` or the end of the context. The
+next requests of the session reach this instance, whatever the load balancer does.
+
+This applies to the project URLs (`/convertigo/projects/...`), not to the REST API
+(`/convertigo/api/...`): there, always finish the transaction in the request that
+started it.
+
 #### Generate a CRUD interface from a SQL table
 
 Since 8.4.8, the SQL connector's **Design** tab can generate transactions, sequences and a reusable NGX grid and form. See [Generate an NGX CRUD interface](./sql-crud-ui/) for the generation options and component bindings.
