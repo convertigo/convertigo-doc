@@ -37,8 +37,8 @@ Remember to change the default administration account, and to set an account for
 Since 8.4.0, a web application can be served on its own address, such as
 `https://myapp.example.com/`, instead of
 `https://convertigo.example.com/convertigo/projects/MyApp/DisplayObjects/mobile/`. The
-reverse proxy publishes one path only, and the rest of the server, administration
-console included, stays private.
+reverse proxy publishes the path of the application only: the administration console and its
+services cannot be reached at this address.
 
 For example with NGINX, for the project `MyApp`:
 
@@ -69,6 +69,11 @@ The application finds its address by itself, and calls everything under it:
 
 What to check:
 
+* This address does not isolate the project from the other ones. A request can name another
+  project with the `__project` parameter, and `/.fullsync/` gives access to the FullSync
+  databases of the server. Their own access rules apply, as at the usual address: check the
+  **Accessibility** of the sequences and transactions, and **Authenticated context required**,
+  in every project of the server.
 * The application must be built with an 8.4 template (`mobilebuilder_tpl_8_4_0_ngx` or
   `mobilebuilder_tpl_8_4_0_ngx_legacy`). Build again an older application after the
   change of its template.
