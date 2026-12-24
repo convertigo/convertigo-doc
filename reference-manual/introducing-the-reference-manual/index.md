@@ -14,9 +14,9 @@ It contains the following chapters:
 
 - [Introducing the Reference Manual](./) *briefly describes the Reference Manual*.
 - [Convertigo Objects](../convertigo-objects/) *lists and describes all Convertigo objects ordered by groups and, for each group, by categories, with their properties*.
-- [JavaScript Objects APIs](../javascript-objects-apis/) *proposes APIs of JavaScript objects that are available in Convertigo transactions and sequences*.
+- [JavaScript Objects APIs](../convertigo-mbaas-server/javascript-objects-apis/) *proposes APIs of JavaScript objects that are available in Convertigo transactions and sequences*.
 - [Interfaces to Convertigo](../convertigo-mbaas-server/interfaces-to-convertigo/) *offers technical information about how to access to Convertigo*.
-- [Convertigo Mobile Builder](../convertigo-mobile-builder/) *presents in details the Mobile builder module able to build Mobile applications User interfaces using a Drag & Drop visual builder*.
+- [Convertigo Mobile Builder](../../programming-guide/frontend-developers/) *presents in details the Mobile builder module able to build Mobile applications User interfaces using a Drag & Drop visual builder*.
 
 In the Convertigo Objects chapter, object icons as displayed in the Convertigo studio appear next to object names. In this chapter, objects are described in three sections:
 

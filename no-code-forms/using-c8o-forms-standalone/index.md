@@ -111,7 +111,7 @@ $ docker-compose down
 ## Update guide ##
 You can access the No Code Studio Repository [here :](https://github.com/convertigo/C8oForms/releases).
 
-First of all, downlaod C8Oforms.car, and then Go to [Convertigo administration](../using-convertigo-administration-console/#projects-page), into projects to import your C8oForms.car
+First of all, downlaod C8Oforms.car, and then Go to [Convertigo administration](../../operating-guide/using-convertigo-administration-console/#projects-page), into projects to import your C8oForms.car
 
 Click on Deploy a project, and then browse file on your system.
 
@@ -121,7 +121,7 @@ Click on Deploy a project, and then browse file on your system.
 ## Environment
 ### Convertigo No Code Studio
   - Connect to url: [http://**my.dns.name**/convertigo/projects/C8Oforms/DisplayObjects/mobile/index.html](http://my.dns.name/convertigo/projects/C8Oforms/DisplayObjects/mobile/index.html)
-  - To login into **Convertigo No Code Studio** you can either [create a new account](#create-a-new-c8oforms-account) or [setup authentication with active directory](#authentication-active-directory) or setup authentication with [Google, Microsoft or OpenID](#authenticating-with-oauth-or-openid)
+  - To login into **Convertigo No Code Studio** you can either [create a new account](#create-a-new--convertigo-no-code-studio-account) or [setup authentication with active directory](#authentication-active-directory) or setup authentication with [Google, Microsoft or OpenID](#authenticating-with-oauth-or-openid)
 
 
 ### Convertigo Server admin console
@@ -135,7 +135,7 @@ Click on Deploy a project, and then browse file on your system.
   - This workspace contains all Convertigo user data: the projects, the configuration files, the logs, etc.
 
 ## Create a new  Convertigo No Code Studio account 
-Go to [convertigo administration](../using-convertigo-administration-console/#accessing-the-administration-console) and login,
+Go to [convertigo administration](../../operating-guide/using-convertigo-administration-console/#accessing-the-administration-console) and login,
 then navigate to test platform, and click on _lib_UserManager_, execute sequence **AddUser** with user email and password.
 
 {% include image.html file="guide_img/projectsPageCreateAccountForms.png" caption="Figure: CreateAccount Form Builder" %}
@@ -148,7 +148,7 @@ Before configuring symbols ensure that you have write rights on workspace folder
 {{site.data.alerts.end}}
 
 You have to configure project _lib_UserManager_ .
-To do so go to convertigo admin console: http://**my.dns.name**/convertigo/admin/ and type [login and password](../using-convertigo-administration-console/#accessing-the-administration-console).
+To do so go to convertigo admin console: http://**my.dns.name**/convertigo/admin/ and type [login and password](../../operating-guide/using-convertigo-administration-console/#accessing-the-administration-console).
 Then, click on project on the left hand side to access to project list view. On the left side of _lib_UserManager_ and _C8Oforms_ projects, you will se a red warning icon, click on it to create symbols.
 
 {% include image.html file="guide_img/UserManagerForms.png" caption="Figure: Symbols UserManager 1" %}
@@ -236,7 +236,7 @@ They are two built in features in Convertigo Forms to help you comply with the G
 
 2) You can display a message each time a user creates a form, to make him aware of the GDPR rules.
 
-To do this, Go to [Convertigo administration](../using-convertigo-administration-console/#projects-page), into symbols section, and create the following symbols:
+To do this, Go to [Convertigo administration](../../operating-guide/using-convertigo-administration-console/#projects-page), into symbols section, and create the following symbols:
 
 * `C8Oforms.GDRP-MENU` To define the text and show the GDPR menu (1)
 * `C8Oforms.GDRP-TOAST` To define and display the message before creating a new form (2)

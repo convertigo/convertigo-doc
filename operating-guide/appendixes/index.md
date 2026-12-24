@@ -393,7 +393,7 @@ hiding_error_information | Hide detailed information in case of unrecoverable se
 throw_http_500.soap_fault | Throw HTTP 500 in case of SOAP fault | false
 update.steps | update.steps | false
 crypto.passphrase | Cryptographic services passphrase | A8dkLmsdfkKze0e34FGh
-project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | true
+project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | false
 cors.policy | CORS Policy\n• empty: disallow all\n• '=Origin': use client 'Origin' header\n• 'url1#url2#url3': allow if 'Origin' one of 'url' | =Origin
 delegate.url | Delegate URL for extra functionality | 
 
@@ -579,10 +579,13 @@ property key | description | default value
 --- | --- | ---
 notifications.notify.project_deployment| Notify project deployment| false
 notifications.target_email| Target email| 
-notifications.smtp.host| STMP host|
-notifications.smtp.port| STMP port| 465
-notifications.smtp.user| STMP user| 
-notifications.smtp.password| STMP password|
+notifications.sender_email| Sender email (8.4.3+)| noreply@convertigo.com
+notifications.subject_prefix| Subject prefix (8.4.3+)| [convertigo]
+notifications.project_url_prefix| Project URL prefix (8.4.3+)|
+notifications.smtp.host| SMTP host|
+notifications.smtp.port| SMTP port| 465
+notifications.smtp.user| SMTP user|
+notifications.smtp.password| SMTP password|
 
 ### Mobile builder
 

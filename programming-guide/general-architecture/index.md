@@ -63,7 +63,7 @@ Please refer to the [Studio installation documentation](../../operating-guide/in
 
 Once your project is developed, you will be able to deploy it on a running Convertigo Server. Your Studio will be automatically "attached" to your Cloud Convertigo server. This is done by the PSC (Personal Server Certificate) you received by email when you registered on Convertigo Cloud.
 
-At any time you will be able to add new servers for your deployments. See the [Deploying Convertigo Projects](../backend-developers#deploying--test-projects-on-servers) section for details.
+At any time you will be able to add new servers for your deployments. See the [Deploying Convertigo Projects](../backend-developers#deploying--testing-projects-on-servers) section for details.
 
 
 ## FullSync offline data
@@ -128,7 +128,7 @@ This will create a project reference object to the [FullSyncGrp](https://github.
 Any Convertigo sequence can run anonymously or under a specific authenticated UserID. When a sequence pushes data to a FullSync database, this data will be flagged to belong to UserID the sequence runs for. The replication algorithm will filter the data and replicate only data belonging to the user authenticated on a mobile device. If the user if authenticated on several devices, the data will be replicated to all of them.
 
 
-If you want to push data to a full sync database to be replicated only for a specific user, you must use the step [setAuthenticatedUser](../../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user/) before calling one of the full sync connector  __POST__ or __PostBulk__ transactions.
+If you want to push data to a full sync database to be replicated only for a specific user, you must use the step [setAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user/) before calling one of the full sync connector  __POST__ or __PostBulk__ transactions.
 
 This way the data inserted in the full sync database will be tagged to belong to this specific user and the data will be replicated only on this user’s mobile devices.
 
@@ -139,7 +139,7 @@ In the same way , the __c8oGroup__ property controls the groups
 
 ### Pushing anonymous data
 
-If you want to push data to a full sync database to be replicated for all specific users, do not call any [setAuthenticatedUser](../../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user/) step.  This way the data inserted in the full sync database will not be tagged  and the data will be replicated all users. This is useful for product catalogs for examples
+If you want to push data to a full sync database to be replicated for all specific users, do not call any [setAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user/) step.  This way the data inserted in the full sync database will not be tagged  and the data will be replicated all users. This is useful for product catalogs for examples
 
 ## Full Sync underlying technology
 

@@ -116,6 +116,13 @@
         </td>
     </tr>
     <tr>
+        <td>__nolog</td>
+        <td>If <code>true</code>, the engine writes no log for this request, errors included. Useful for a request sent very often, such as a poll.<br>
+            In an HTTP request, this parameter is read from the query string only, not from the body of a POST. The <code>X-Convertigo-No-Log</code> header has the same effect, whatever its value: do not send it to keep the logs.<br>
+            Since Convertigo 8.4.7, it also applies to an internal request, for example one started by a script or a library, and to all that this request runs.
+        </td>
+    </tr>
+    <tr>
         <td>__async</td>
         <td>If true (or value 1), the requested transaction will be or is being processed asynchronously, an asynchronous job is created.
         {{site.data.alerts.warning}}Asynchronous mode should be used in specific cases and has to be evaluated by a Convertigo expert developer.{{site.data.alerts.end}}

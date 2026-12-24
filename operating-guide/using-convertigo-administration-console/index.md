@@ -43,7 +43,7 @@ For example, in case of a Convertigo Studio or a default Convertigo Server insta
 For a fresh installation with the **8.4.8 or later Helm chart**, use its generated
 or configured administration credentials. The image's default administration
 credentials do not apply. See
-[Helm installation credentials]({{site.baseurl}}/operating-guide/installing-convertigo-server/#helm-installations-848-and-later).
+[Helm installation credentials](../installing-convertigo-server/#helm-installations-848-and-later).
 
 **4**. Click on the **Login** button or press *Enter* on your keyboard.
 
@@ -309,7 +309,7 @@ When **Hide all error information** is deactivated, the following properties cho
 
 - **Show error stacktrace** : the `stacktrace` element, the Java stack trace of the exception. Deactivated by default.
 
-- **Automatically performs a dated zip backup of replaced projects** : When activated, this option makes Convertigo Server archive the deployed project version to a zip file with the date in the filename, next to a project folder, just before a new version is deployed.
+- **Automatically performs a dated zip backup of replaced projects** : When activated, this option makes Convertigo Server archive the deployed project version to a zip file with the date in the filename, next to a project folder, just before a new version is deployed. Deactivated by default since 8.4.0: activate it if you rely on these archives to restore a previous version, and remove the old ones from time to time.
 
 - **CORS Policy** : Defines how `Access-Control-Allow-Origin` is resolved for CORS requests:
   - empty: disallow all
@@ -385,7 +385,7 @@ This tab includes an Advanced properties section that can be opened by following
 In the Advanced properties section, configure the advanced parameters of XML generation of the transactions and sequences results.
 
 - [Properties](#properties-1)
-- [Advanced properties](#advanced-properties-1)
+- [Advanced properties](#advanced-properties-2)
 
 #### Properties
 
@@ -486,11 +486,11 @@ Configure the Convertigo Server unified proxy in the Proxy tab. This tab can be 
 
 - **Proxy mode**: In this parameter, three different modes are available to configure the proxy:
     - *disabled*: No proxy.
-    - *automatic*: Using this mode, it is possible to automatically configure the proxy through a proxy auto-configuration (PAC) file. The URL of this file has to be set in **Autoconfiguration** proxy url parameter.
+    - *automatic*: Using this mode, it is possible to automatically configure the proxy through a proxy auto-configuration (PAC) file. The URL of this file has to be set in **Autoconfiguration** proxy url parameter. See [Auto-Configuring proxy](#auto-configuring-proxy).
     - *manual*: The proxy must be configured manually by filling different fields:
         - **Proxy port**: Port which has to be used by the proxy,
         - **Proxy host**: Address of the proxy server,
-        - **Do not apply proxy settings on**: In this field, it is possible to configure the domains to which the proxy should not be applied.
+        - **Do not apply proxy settings on**: In this field, it is possible to configure the domains to which the proxy should not be applied: full host names, separated by commas without spaces, for example `localhost,127.0.0.1,intranet.example.com`.
 
 - **Proxy authentication method**: This parameter allows to choose what authentication method the proxy should use. The value is to be chosen amongst the following values:
     - *anonymous*
@@ -520,6 +520,47 @@ In case of NTLM authentication, if the proxy is related to LDAP, the username mu
 
 1. Proxy mode: automatic
 2. Autoconfiguration proxy url: http://192.168.100.141:18080/qualif/proxy.pac
+
+The PAC file can also be a file of the server: enter its path, or a `file:/` URL. Its
+`FindProxyForURL` function chooses the proxy of each destination:
+
+```javascript
+function FindProxyForURL(url, host) {
+    if (isPlainHostName(host) || dnsDomainIs(host, ".example.com")) {
+        return "DIRECT";
+    }
+    return "PROXY proxy1.example.com:3128; PROXY proxy2.example.com:3128; DIRECT";
+}
+```
+
+Since 8.4.8, Convertigo reads the entries of the answer in order. It supports
+`PROXY host:port` and `DIRECT`, skips the other ones (`SOCKS`, `HTTPS`...) with a
+warning in the log, and connects directly when no entry can be used. The connectors use
+the first supported entry. The commands started by Convertigo, described below, try the
+next entries when a proxy cannot be reached.
+
+When the PAC file cannot be read, Convertigo connects directly and logs a warning. Set
+the `cems.ProxyManager` logger to `DEBUG` to see the answer of the PAC file for each URL.
+
+##### Proxy of the commands started by Convertigo
+
+Convertigo runs external commands such as `npm`, for example to build an application.
+`npm` uses the proxy of this page in *manual* mode, with the *NTLM* authentication too
+since 8.4.2. Since 8.4.8, all the commands that Convertigo runs to build an application use
+it, in *manual* and *automatic* modes. There is nothing to configure for `npm`: Convertigo
+gives these commands the address of a local relay in the `HTTP_PROXY` and `HTTPS_PROXY`
+environment variables, with your exclusions in `NO_PROXY`, and the relay connects to your
+proxy. The username and the password of the proxy are not given to the commands.
+
+The commands of your **Process execute** steps do not receive these variables: set the proxy
+in the command, or in the **Environment parameters** property of the step.
+
+##### Git projects
+
+Convertigo clones and updates the projects referenced by a Git URL without an external
+command. These connections use the proxy in *manual* mode only: in *automatic* mode, they are
+direct, whatever the PAC file answers. If the server cannot reach the Git repository
+directly, use the *manual* mode.
 
 ### SSL
 
@@ -579,8 +620,8 @@ for configuration, overflow handling and shutdown behavior.
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the analytics feature, i.e. all properties defining the database into which the tickets are stored.
 
-- [Properties](#properties-4)
-- [Advanced properties](#advanced-properties-4)
+- [Properties](#properties-2)
+- [Advanced properties](#advanced-properties-3)
 
 #### Properties
 
@@ -631,8 +672,8 @@ Enable the notifications feature in Notifications tab. This tab can be opened by
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the notifications feature.
 
-- [Properties](#properties-5)
-- [Advanced properties](#advanced-properties-5)
+- [Properties](#properties-3)
+- [Advanced properties](#advanced-properties-4)
 
 #### Properties
 
@@ -645,10 +686,13 @@ Beware that checking this option requires filling the Advanced properties.
 #### Advanced properties
 
 - **Target email** : this property defines the email address to which notifications will be sent.
-- **STMP host** : this property defines the SMTP host of target email.
-- **STMP port** : this property defines the SMTP port of target email, default is 465.
-- **STMP user** : this property defines the SMTP username of target email.
-- **STMP password** : this property defines the SMTP password of target email.
+- **Sender email** (8.4.3+) : this property defines the sender of the notifications, default is `noreply@convertigo.com`. Many SMTP servers require an address of your domain.
+- **Subject prefix** (8.4.3+) : this property defines the text at the start of the subject, default is `[convertigo]`. Use it to tell your servers apart, for example `[production]`.
+- **Project URL prefix** (8.4.3+) : this property defines the public address of the server, for the link to the project in the message, for example `https://convertigo.example.com/convertigo`. When empty, the **Convertigo Server endpoint URL** is used, or the **Convertigo Server local URL**.
+- **SMTP host** : this property defines the SMTP server that sends the notifications.
+- **SMTP port** : this property defines the port of the SMTP server, default is 465.
+- **SMTP user** : this property defines the username on the SMTP server.
+- **SMTP password** : this property defines the password on the SMTP server.
 
 ### Mobile builder
 
@@ -657,8 +701,8 @@ Edit the mobile builder parameters in Mobile builder tab. This tab can be opened
 This tab includes an Advanced properties section that can be opened by following the procedure [To access the advanced properties of a configuration category](#to-access-the-advanced-properties-of-a-configuration-category). 
 In the Advanced properties section, configure the advanced parameters of the mobile builder feature.
 
-- [Properties](#properties-6)
-- [Advanced properties](#advanced-properties-6)
+- [Properties](#properties-4)
+- [Advanced properties](#advanced-properties-5)
 
 #### Properties
 
@@ -914,7 +958,7 @@ file written by another instance with a delay. Since 8.4.9, an instance applies 
 change once it reads the new version of the file; after one minute, it applies the
 change anyway and logs a warning. A project that reads files written by another
 instance can wait for them: see
-[Reading a file written by another instance]({{site.baseurl}}/programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
+[Reading a file written by another instance](../../programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
 
 ## Connections
 
@@ -1222,7 +1266,7 @@ only in a script or assembled dynamically is not discovered automatically: selec
 that project explicitly when it belongs in the distribution.
 
 The same bundle can be produced during a build with the
-[Gradle projectBundle task]({{site.baseurl}}/programming-guide/backend-developers/#building-a-project-bundle-with-gradle).
+[Gradle projectBundle task](../../programming-guide/backend-developers/#building-a-project-bundle-with-gradle).
 The export action on an individual project row still downloads a single `.car`;
 the Eclipse Studio's single-project export is unchanged.
 
@@ -1340,6 +1384,11 @@ This section introduces the Logs page and its three operating modes:
 - [Viewer mode](#viewer-mode)
 - [Purge mode](#purge-mode)
 - [Log levels mode](#log-levels-mode)
+
+Since 8.4.4, the viewer keeps the last 100,000 lines loaded in the browser, and removes the
+oldest ones. To keep more or fewer lines, change **Maximum loaded lines**, from 1,000 to
+1,000,000: a high value uses more memory in the browser. This setting belongs to your
+browser, and does not change the log files of the server.
 
 ### Logs page
 

@@ -311,7 +311,7 @@ The page must be filled with data in the Convertigo Versions panel. The Projects
 
 After you installed Convertigo Studio, you may want to use or change the default access URLs to the embedded engine, the default accounts or the default workspace location. This section presents all the needed information about Convertigo Studio default configurations.
 
-- [Convertigo Studio default configurations and access URLs](#convertigo-studio-default-configurations-and-access-URLs)
+- [Convertigo Studio default configurations and access URLs](#convertigo-studio-default-configurations-and-access-urls)
 - [Changing Convertigo Studio default configurations](#changing-convertigo-studio-default-configurations)
 
 #### Convertigo Studio default configurations and access URLs
@@ -445,9 +445,9 @@ Convertigo Studio ports can be changed.
 
 ##### To change the Convertigo Studio HTTP port
 
-**1**. Access the Configuration page of the Administration Console following the procedure [To access Configuration page in the Administration Console](#to-access-configuration-page-in-the-administration-console).
+**1**. Access the Configuration page of the Administration Console following the procedure [To access Configuration page in the Administration Console](../using-convertigo-administration-console/#to-access-configuration-page-in-the-administration-console).
 
-**2**. Access to the Main parameters category following the procedure [To access a configuration category in the Configuration page](#to-access-a-configuration-category-in-the-configuration-page). This category is generally the one expanded by default.
+**2**. Access to the Main parameters category following the procedure [To access a configuration category in the Configuration page](../using-convertigo-administration-console/#to-access-a-configuration-category-in-the-configuration-page). This category is generally the one expanded by default.
 
 The _Main parameters_ category opens:
 {% include image.html file="guide_img/c8ostudio_default10.PNG" caption="Figure 2 - 56: Main parameters category" %}
@@ -482,9 +482,9 @@ The Convertigo Studio **administrator** account can be changed using the followi
 
 ##### To change the Convertigo Studio administrator account
 
-**1**. Access the Configuration page of the Administration Console following the procedure [To access Configuration page in the Administration Console](#to-access-configuration-page-in-the-administration-console).
+**1**. Access the Configuration page of the Administration Console following the procedure [To access Configuration page in the Administration Console](../using-convertigo-administration-console/#to-access-configuration-page-in-the-administration-console).
 
-**2**. Access to the Accounts category following the procedure [To access a configuration category in the Configuration page](#to-access-a-configuration-category-in-the-configuration-page).
+**2**. Access to the Accounts category following the procedure [To access a configuration category in the Configuration page](../using-convertigo-administration-console/#to-access-a-configuration-category-in-the-configuration-page).
 
 The Accounts category opens:
 {% include image.html file="guide_img/c8ostudio_default16.PNG" caption="Figure 2 - 60: Accounts category" %}
@@ -507,9 +507,9 @@ As no **tester** account is defined by default after Studio installation, such a
 
 ##### To declare or change the Convertigo Studio tester account
 
-**1**. Access the Configuration page of the Administration Console following the procedure [To access Configuration page in the Administration Console](#to-access-configuration-page-in-the-administration-console).
+**1**. Access the Configuration page of the Administration Console following the procedure [To access Configuration page in the Administration Console](../using-convertigo-administration-console/#to-access-configuration-page-in-the-administration-console).
 
-**2**. Access to the Accounts category following the procedure [To access a configuration category in the Configuration page](#to-access-a-configuration-category-in-the-configuration-page).
+**2**. Access to the Accounts category following the procedure [To access a configuration category in the Configuration page](../using-convertigo-administration-console/#to-access-a-configuration-category-in-the-configuration-page).
 The Accounts category opens (see Figure 2 - 60).
 
 **3**. Enter the tester username and password in the **Test Platform username** and **Test Platform password** fields.
