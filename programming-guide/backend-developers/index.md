@@ -378,11 +378,11 @@ This is why in any Step under an **Iterator** you can source it from the Iterato
 Any Sequence in Convertigo can have input variables. These variables can be used all along the Sequence execution flow and passed to Subsequences or Transactions. Variables can be accessed within the Sequence in 2 ways :
 
 * By Using the [Input Variables](../../reference-manual/convertigo-objects/sequencer/steps/others/input-variables/) step. This step is generally the  first step in a sequence and represents all the Input Variables of the sequence. Any other step can 'Source' a given variable from this step.
-* The variable is also automatically inserted in the JavaScript scope of the Sequence. You can access it within any [SequenceJS](../..reference-manual/convertigo-objects/sequencer/steps/javascript-steps/sequence-js/) or within any **jXXXX** type of step such as [jIf](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jif/) or [jDoWhile](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jdowhile/)
+* The variable is also automatically inserted in the JavaScript scope of the Sequence. You can access it within any [SequenceJS](../../reference-manual/convertigo-objects/sequencer/steps/javascript-steps/sequence-js/) or within any **jXXXX** type of step such as [jIf](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jif/) or [jDoWhile](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jdowhile/)
 
 Variables are not typed and are always considered as Strings. It is the Sequence (And Connector) responsibility to handle type conversions properly. For example if you a variable is passed to a SQL connector Transaction, be sure in the Transaction's SQL request to properly CAST this variable to match a give SQL table column type.
 
-Sequences variables will also appear in the Front End builder as [CallSequence](../../reference-manual/convertigo-objects/mobile-application/components/action-components/callsequence/) Variables you will be able to bind to UI components.
+Sequences variables will also appear in the Front End builder as [CallSequence](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/callsequence/) Variables you will be able to bind to UI components.
 
 ### Compute data & business logic
 
@@ -520,7 +520,7 @@ If you need to write data to a Text file or any other data format not covered by
 #### Reading a file written by another instance (8.4.9+)
 
 When several instances
-[share a workspace]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#instances-sharing-a-workspace),
+[share a workspace](../../operating-guide/using-convertigo-administration-console/#instances-sharing-a-workspace),
 some shared storages, such as NFS with the default client options or s3fs, show a
 file written by another instance with a delay: the file is still missing, or still
 has its previous content. Before reading such a file in a **Sequence JS** step, wait
@@ -980,7 +980,7 @@ Finally, when reaching the last Step in Sequence you will get the response in th
 Since Convertigo **8.4.8**, the Convertigo Gradle plugin provides the
 `projectBundle` task. It produces the same ZIP of project CAR files and
 `bundle.json` manifest as the
-[Administration Console bundle export]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#exporting-several-projects-as-a-bundle).
+[Administration Console bundle export](../../operating-guide/using-convertigo-administration-console/#exporting-several-projects-as-a-bundle).
 Use version **8.4.8 or later** of the plugin with the matching Convertigo engine.
 
 In a project already configured to use the Convertigo Gradle plugin, add:
@@ -1016,6 +1016,6 @@ Choose a destination under `build` or outside project sources. The existing
 `deploy` task gets the answer of the server once the archive is sent, then
 follows the deployment until its end; with an older server, it waits for the end
 of the deployment as before. See
-[Deploying from the Studio and the CLI]({{site.baseurl}}/operating-guide/using-convertigo-administration-console/#deploying-from-the-studio-and-the-cli).
+[Deploying from the Studio and the CLI](../../operating-guide/using-convertigo-administration-console/#deploying-from-the-studio-and-the-cli).
 For all bundle options and the import limits, see the
 [Gradle plugin bundle reference](https://github.com/convertigo/convertigo/blob/hotfix/gradle-plugin/README.md).

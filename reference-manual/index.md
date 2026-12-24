@@ -9,5 +9,5 @@ permalink: /reference-manual/
 
 * [Introducing the Reference Manual](introducing-the-reference-manual/)
 * [Convertigo Objects](convertigo-objects/)
-* [JavaScript Objects APIs](javascript-objects-apis/)
+* [JavaScript Objects APIs](convertigo-mbaas-server/javascript-objects-apis/)
 * [Interfaces to Convertigo](convertigo-mbaas-server/interfaces-to-convertigo/)

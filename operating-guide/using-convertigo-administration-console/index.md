@@ -43,7 +43,7 @@ For example, in case of a Convertigo Studio or a default Convertigo Server insta
 For a fresh installation with the **8.4.8 or later Helm chart**, use its generated
 or configured administration credentials. The image's default administration
 credentials do not apply. See
-[Helm installation credentials]({{site.baseurl}}/operating-guide/installing-convertigo-server/#helm-installations-848-and-later).
+[Helm installation credentials](../installing-convertigo-server/#helm-installations-848-and-later).
 
 **4**. Click on the **Login** button or press *Enter* on your keyboard.
 
@@ -914,7 +914,7 @@ file written by another instance with a delay. Since 8.4.9, an instance applies 
 change once it reads the new version of the file; after one minute, it applies the
 change anyway and logs a warning. A project that reads files written by another
 instance can wait for them: see
-[Reading a file written by another instance]({{site.baseurl}}/programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
+[Reading a file written by another instance](../../programming-guide/backend-developers/#reading-a-file-written-by-another-instance-849).
 
 ## Connections
 
@@ -1222,7 +1222,7 @@ only in a script or assembled dynamically is not discovered automatically: selec
 that project explicitly when it belongs in the distribution.
 
 The same bundle can be produced during a build with the
-[Gradle projectBundle task]({{site.baseurl}}/programming-guide/backend-developers/#building-a-project-bundle-with-gradle).
+[Gradle projectBundle task](../../programming-guide/backend-developers/#building-a-project-bundle-with-gradle).
 The export action on an individual project row still downloads a single `.car`;
 the Eclipse Studio's single-project export is unchanged.
 

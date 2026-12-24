@@ -35,7 +35,7 @@ In the furthers sections, we will show you how to make your PDF a Fillable PDF F
 
 ### Linking an **Input text**, **Date**, **Time**, **Barcode**, or **Location** component to the PDF Form ###
 
-![](/images/c8oForms/forms_fill_out_pdf_1.gif)
+![](../../images/c8oForms/forms_fill_out_pdf_1.gif)
 
 
 1. Go to [pdfescape.com](https://www.pdfescape.com/) and click on Free Online.
@@ -63,7 +63,7 @@ In the furthers sections, we will show you how to make your PDF a Fillable PDF F
 
 ### Linking a **Camera**, or a **Signature**, component to the PDF Form ###
 
-![](/images/c8oForms/forms_fill_out_pdf_2.gif)
+![](../../images/c8oForms/forms_fill_out_pdf_2.gif)
 
 
 1. Go to [pdfescape.com](https://www.pdfescape.com/) and click on Free Online.
@@ -90,7 +90,7 @@ In the furthers sections, we will show you how to make your PDF a Fillable PDF F
 
 ### Linking a **Checkbox** component to the PDF Form ###
 
-![](/images/c8oForms/forms_fill_out_pdf_3.gif)
+![](../../images/c8oForms/forms_fill_out_pdf_3.gif)
 
 
 1. Go to [pdfescape.com](https://www.pdfescape.com/) and click on Free Online.
@@ -121,7 +121,7 @@ In the furthers sections, we will show you how to make your PDF a Fillable PDF F
 
 ### Answer to a form with a PDF Action and download the result ###
 
-![](/images/c8oForms/forms_fill_out_pdf_4.gif)
+![](../../images/c8oForms/forms_fill_out_pdf_4.gif)
 
 1. Now you can answer the form.
 2. When it's done, navigate to the view responses page.
@@ -135,13 +135,13 @@ In the furthers sections, we will show you how to make your PDF a Fillable PDF F
 
 ## Example ##
 
-You can download and import this [form (PDF_Form_demo.c8oforms) ](/images/c8oForms/PDF_Form_demo.c8oforms) and import it into your Convertigo Forms.
+You can download and import this [form (PDF_Form_demo.c8oforms) ](../../images/c8oForms/PDF_Form_demo.c8oforms) and import it into your Convertigo Forms.
 
-**Note: that you will have to set again the following [PDF (PDF_Form_tuto.pdf)](/images/c8oForms/PDF_Form_tuto.pdf) into your "Fill out a PDF document" action.**
+**Note: that you will have to set again the following [PDF (PDF_Form_tuto.pdf)](../../images/c8oForms/PDF_Form_tuto.pdf) into your "Fill out a PDF document" action.**
 
 Resources:
-* [PDF_Form_tuto.pdf](/images/c8oForms/PDF_Form_tuto.pdf)
-* [PDF_Form_demo.c8oforms](/images/c8oForms/PDF_Form_demo.c8oforms)
+* [PDF_Form_tuto.pdf](../../images/c8oForms/PDF_Form_tuto.pdf)
+* [PDF_Form_demo.c8oforms](../../images/c8oForms/PDF_Form_demo.c8oforms)
 
 
 
