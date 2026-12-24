@@ -119,5 +119,6 @@ sidebars:
 description: ""
 # the description is used in the feed.xml file
 
-# needed for sitemap.xml file only
-url: https://www.convertigo.com/documentation/latest
+# public address of the current version, used by the canonical links, sitemap.xml, feed.xml and llms.txt.
+# It must be the address that answers directly, not one that redirects.
+url: https://doc.convertigo.com/documentation/latest
