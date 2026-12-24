@@ -596,7 +596,7 @@ See also the [architecture of FullSync](../../reference-manual/convertigo-mbaas-
 
 ## Debugging front end applications
 
-1. **In the Studio**, open the [mobile debugger](#mobile-debugger) with the **Debug** button of the Application Viewer. It shows the page, the console and the network calls.
+1. **In the Studio**, open the [mobile debugger](#mobile-debugger) with the **Show debug** button of the Application Viewer. It shows the page, the console and the network calls.
 2. **In a browser**, open the application with **Open in default browser** and use the developer tools of the browser.
 3. **On an Android device**, connect the device with a USB cable and open `chrome://inspect#devices` in Google Chrome. See [Deploy front end applications on Android device](#deploy-front-end-applications-on-android-device).
 
@@ -604,7 +604,8 @@ Then look for the problem in this order:
 
 | Symptom | Where to look |
 | --- | --- |
-| The page does not build, or is blank | The **Console** tab, for the first error |
+| The page does not build | The Application Viewer, which displays the build error, and the **Console** view of the Studio |
+| The page is blank | The **Console** tab of the debugger, for the first error |
 | A Sequence does not answer | The **Network** tab, for the calls to `.json` and their answers. An `error` element in the answer comes from the server. |
 | A Sequence answers an error | The [logs](../../operating-guide/using-convertigo-administration-console/#logs-page) of the server |
 | FullSync does not synchronize | The **Network** tab, for the calls to `fullsync`. `403` means that the session is not authenticated. |
