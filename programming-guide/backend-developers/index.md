@@ -889,7 +889,7 @@ echo "Deployed and tested"
 
 1. In the administration console, open the **Projects** page and check the version of the project.
 2. Open the front end at `https://<server>/convertigo/projects/<project>/DisplayObjects/mobile/index.html`.
-3. Run the Sequences from the [test platform](../../operating-guide/using-convertigo-test-platform/), or call a public Sequence with `curl`:
+3. Run the Sequences from the [Dashboard](../../operating-guide/using-convertigo-dashboard/) of the server, or call a public Sequence with `curl`:
 
    ```bash
    curl "https://<server>/convertigo/projects/<project>/.json?__sequence=<sequence>&<variable>=<value>"
