@@ -72,6 +72,25 @@ The project is linked to the repository. You can see it thanks the project icon 
  
 ![Team menu](../../images/pguide_img/devops/team_menu.png)
  
+### Importing a project from the Marketplace (8.4+)
+
+The [Convertigo Marketplace](https://marketplace.convertigo.com/) lists libraries, samples and
+application starters. The Studio opens it in a view and installs a project in one click:
+
+1. Open the **Convertigo** menu, then **Open the Marketplace**.
+2. Search for a project, and open its page.
+3. Click its install button. The Studio imports the project, then selects it in the
+   **Projects** view.
+
+The wizards of the **File > New** menu open the same view on a selection: **Convertigo App
+Starters from Marketplace**, **Convertigo Libraries from Marketplace** and **Convertigo
+Samples from Marketplace**.
+
+To use a library in your application, add it to the references of your project.
+
+If your company has its own Marketplace, set its address in the preferences of the Studio,
+in **Marketplace View URL**.
+
 ### Using the Staging & Commit views
  
 After modification done and saved in your Convertigo project, the __Git Staging view__ shows current modifications. Files with `?` are new, with `>` are modified and with `x` are deleted.
