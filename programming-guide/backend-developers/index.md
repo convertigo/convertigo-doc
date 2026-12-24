@@ -619,7 +619,7 @@ Each log levels display logs from **ERROR** up to the target level.
 ![Log Level Server](../../images/pguide_img/backend/logs/custom_logs_level_server_06.png)
 #### Adding custom logs
 
-Throughout sequence execution you can add [Logs](https://doc.convertigo.com/documentation/develop/reference-manual/convertigo-objects/sequencer/steps/others/log/) Steps to place different messages, data or debug values in Convertigo logs.
+Throughout sequence execution you can add [Logs](https://doc.convertigo.com/documentation/latest/reference-manual/convertigo-objects/sequencer/steps/others/log/) Steps to place different messages, data or debug values in Convertigo logs.
 
 ![Log Step](../../images/pguide_img/backend/logs/custom_logs_step_01.png)
 
