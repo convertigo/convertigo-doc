@@ -444,6 +444,22 @@ This includes :
 
 You can add as many as themes you want.
 
+### Default theme of the new projects (8.4+)
+
+A new application comes with three style components, under the “**NgxApp**” component:
+
+* **LightTheme** and **AutoDarkTheme**: the Ionic colors of the light and the dark modes. Change
+  them first to apply the colors of your company.
+* **TailwindTheme**: fonts, sizes, rounded corners and shadows of the Ionic components, inspired
+  by the default look of Tailwind CSS.
+
+Double-click a component to edit it. To go back to the standard look of Ionic, set the
+**Is active** property of **TailwindTheme** to `false`.
+
+{{site.data.alerts.note}}
+<strong>TailwindTheme</strong> does not install Tailwind CSS: classes such as <code>flex</code> or <code>p-4</code> are not available. An existing application keeps its own theme.
+{{site.data.alerts.end}}
+
 ## Styling
 
 By default Ionic is coming with the Bootstrap framework for styling. You can overwrite default classes by adding new styles.
