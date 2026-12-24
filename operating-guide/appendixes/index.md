@@ -492,7 +492,9 @@ session.redis.readiness.grace | Seconds Redis may remain unreachable after its f
 session.shared_workspace.sync.enabled | Apply on each instance the changes made by the other instances sharing its workspace. See [Instances sharing a workspace](../using-convertigo-administration-console/#instances-sharing-a-workspace) | false
 
 See [Redis unreachable](../using-convertigo-administration-console/#redis-unreachable-847)
-for HTTP 503 responses, readiness and the consequences of selecting local sessions.
+for readiness and the consequences of selecting local sessions, and
+[Requests during a Redis outage](../using-convertigo-administration-console/#requests-during-a-redis-outage-8410)
+for the HTTP 503 responses.
 
 ### Network
 

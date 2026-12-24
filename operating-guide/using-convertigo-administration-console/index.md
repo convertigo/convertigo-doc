@@ -911,15 +911,55 @@ the session store starts, and can also be set as a JVM option
 Once connected, Convertigo keeps reporting `OK` while Redis is unreachable for less
 than `session.redis.readiness.grace` seconds (60 by default), so that a Sentinel
 failover does not remove every instance from the load balancer; it then reports
-`KO` until Redis is reachable again. Requests that need Redis wait during this time.
-A load balancer or a readiness probe removes the instance after this delay plus its
-own failure threshold.
+`KO` until Redis is reachable again. A load balancer or a readiness probe removes the
+instance after this delay plus its own failure threshold. For the requests received
+during this time, see [Requests during a Redis outage](#requests-during-a-redis-outage-8410).
 
 Use this line for the readiness of the instance, not for its liveness: restarting
 Convertigo does not make Redis reachable. The
 [Convertigo Helm chart](https://github.com/convertigo/convertigo-helm/tree/master/stable/convertigo#redis-unreachable-at-startup)
 configures its readiness probe this way and exposes these settings as
 `sessionStore.redis.startupFallback` and `sessionStore.redis.readinessGrace`.
+
+#### Requests during a Redis outage (8.4.10+)
+
+Since 8.4.10, a request that needs Redis while it does not answer (timeout,
+connection refused or lost, server starting or changing role) receives an HTTP
+`503`, instead of a new empty session or an unrelated error:
+
+```text
+HTTP/1.1 503
+Retry-After: 10
+Content-Type: text/plain;charset=UTF-8
+
+Session store unavailable, retry later
+```
+
+This applies to every entry point: project requests, REST API, SOAP, FullSync and
+administration services. The session of the client and its cookie are left as they
+were: once Redis answers again, the client continues with the same session. Nothing
+changes with the `tomcat` store.
+
+What to do on the client side:
+
+- Send the request again after the delay given by `Retry-After`. A short Redis
+  failover can give a few `503` responses.
+- Do not repeat blindly a request that writes data: the `503` can come at the end of
+  a request that has already done its work. Check the result first, or make the
+  request safe to run twice.
+- If the request was using a
+  [SQL transaction left open](../../programming-guide/backend-developers/#keeping-a-sql-transaction-open),
+  send a `ROLLBACK` before starting again.
+
+For example, `curl` waits for the `Retry-After` delay by itself:
+
+```shell
+curl --retry 3 "https://convertigo.example.com/convertigo/projects/MyProject/.json?__sequence=GetProducts"
+```
+
+A script of a sequence that catches the failure does not change the response: the
+client still receives the `503`. On the server, look for `RedisHealth` in the engine
+log to find when Redis became unreachable, and why.
 
 #### Projects loading and readiness (8.4.7+)
 
