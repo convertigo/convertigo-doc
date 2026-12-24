@@ -37,6 +37,18 @@ jobs:
           s3cmd sync --no-mime-magic -P _site/* ${DESTINATION}/${VERS}/
           echo "export VERS=${VERS}" >> $BASH_ENV
     - run:
+        name: Copy robots.txt and llms.txt to the root of the domain
+        command: |
+          # Robots only read these names at the root of the domain, outside of /documentation/.
+          DEST="${DESTINATION%/}"
+          case "$DEST" in
+            */documentation) ;;
+            *) echo "DESTINATION does not end with /documentation, skipping the files of the domain root" ; exit 0 ;;
+          esac
+          if [ "$CIRCLE_BRANCH" = "master" ] ; then
+            s3cmd put --no-mime-magic -P domain-root/robots.txt _site/llms.txt "${DEST%/documentation}/"
+          fi
+    - run:
         name: Invalidate the CloudFront cache
         command: |
           if [ -z "${CLOUDFRONT_DISTRIBUTION_ID:-}" ] ; then
@@ -45,7 +57,7 @@ jobs:
           fi
           PATHS="[\"/documentation/${VERS}/*\"]"
           if [ "$CIRCLE_BRANCH" = "master" ] ; then
-            PATHS="[\"/documentation/${VERS}/*\", \"/documentation/latest/*\"]"
+            PATHS="[\"/documentation/${VERS}/*\", \"/documentation/latest/*\", \"/robots.txt\", \"/llms.txt\"]"
           fi
           QUANTITY=$(echo "$PATHS" | tr -cd ',' | wc -c)
           QUANTITY=$((QUANTITY + 1))

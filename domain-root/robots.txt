@@ -1,0 +1,6 @@
+# https://doc.convertigo.com/robots.txt
+User-agent: *
+Disallow: /documentation/develop/
+Disallow: /documentation/hotfix/
+
+Sitemap: https://doc.convertigo.com/documentation/latest/sitemap.xml
