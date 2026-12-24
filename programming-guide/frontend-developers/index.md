@@ -475,6 +475,83 @@ will inject dynamically “ServiceName” and let you use it by the “**myServi
 
 ## Using FullSync in Convertigo front-end
 
+**Goal:** display and change data in a page, even without network. The application works on a local copy of a FullSync database, and FullSync synchronizes it with the server.
+
+| Action | What it does |
+| --- | --- |
+| [Sync Data](../../reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/sync-data/) | Synchronizes the local database with the server. |
+| [Query View](../../reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/query-view/) | Reads a list of documents from the local database. |
+| [Get Data](../../reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/get-data/) | Reads one document from its identifier. |
+| [Post Data](../../reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/post-data/) | Creates or changes a document in the local database. |
+| [Delete Data](../../reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/delete-data/) | Deletes a document from the local database. |
+
+Only *Sync Data* uses the network. The first synchronization needs it. After that, the application starts and works offline.
+
+### Preparing the FullSync database
+
+1. Add a [FullSync connector](../../reference-manual/convertigo-objects/fullsync/fullsync-connector/) to the project.
+2. Under the connector, create a [Design document](../../reference-manual/convertigo-objects/fullsync/design-document/), then a **View** in it. The view chooses the documents of a list and their order. It is synchronized with the data, and runs in the application.
+3. Create a Sequence that authenticates the user, with the [SetAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user/) step. By default, the connector refuses to synchronize an anonymous session (**Anonymous Replication** property).
+
+### Building the page
+
+1. Add a [PageEvent](../../reference-manual/convertigo-objects/mobile-application/ngx-components/control-components/pageevent/) to the page, with the event type `onDidEnter`.
+2. Under it, add a [CallSequence](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/callsequence/) action that calls the authentication Sequence.
+3. **Under** the *CallSequence*, add a *Sync Data* action.
+4. **Under** the *Sync Data*, add a *Query View* action.
+5. Add a list to the page, with a *ForEach* directive on the rows of the view.
+6. To change data, add a *Post Data* action to the event of a button.
+
+Put each action under the previous one: actions at the same level start at the same time.
+
+### Example: a list of orders
+
+This example displays orders, and adds one with a button.
+
+**In the project `OrdersAPI`:**
+
+* A Sequence `Login`, with the variables `user` and `password`, which checks them and calls *SetAuthenticatedUser*.
+* A FullSync connector `ordersdb`, with a design document `orders` and a view `byCustomer`:
+
+```javascript
+function (doc) {
+  if (doc.type == "order") {
+    emit(doc.customer, { amount: doc.amount });
+  }
+}
+```
+
+**In the page:**
+
+| Component | Settings |
+| --- | --- |
+| *PageEvent* | Event type `onDidEnter` |
+| ↳ *CallSequence* | Sequence `OrdersAPI.Login`, with its variables `user` and `password` |
+| &nbsp;&nbsp;↳ *Sync Data* | Database `OrdersAPI.ordersdb`, Sync direction *bi-directional*, Sync Mode *continuous* |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ *Query View* | View `OrdersAPI.ordersdb.orders.byCustomer`, Live `ID1` |
+| *Button* "Add an order", with an *Event* `onClick` | |
+| ↳ *Post Data* | Database `OrdersAPI.ordersdb`, with the variables `type` = `'order'`, `customer` = `'Lee'` and `amount` = `42`, in TS mode |
+| *List*, with a *ForEach* directive | Directive source in TS mode: `listen(['fs://ordersdb.view'])?.rows`, item name: `item` |
+| ↳ *ListItem* with a *Text* | In TS mode: `item?.key + ' : ' + item?.value?.amount` |
+
+**To test it:**
+
+1. Open the page and click the button: `Lee : 42` appears in the list.
+2. Cut the network and click again: the list still changes.
+3. Restore the network, then open the application in another browser with the same user: it displays both orders.
+
+The list changes without another *Query View* thanks to the **Live** property: the view runs again each time the local database changes, whether the change comes from the page or from the server.
+
+By default, a document created by an authenticated user is synchronized only with the devices of this user.
+
+### Common errors with FullSync
+
+* **`Unable to run the view query`, and an empty list.** The view is not in the local database: it was queried before the end of the first synchronization, or the design document is not on the server. Place *Query View* under *Sync Data*, and check that the design document of the deployed project contains the view.
+* **The synchronization answers `403`.** The session is not authenticated. Run the authentication Sequence first, or set **Anonymous Replication** to *allow* on the connector if the data is public.
+* **It works in the Studio, and the server cannot synchronize.** The Studio has its own database. A server uses CouchDB: see the FullSync settings of the [administration console](../../operating-guide/using-convertigo-administration-console/).
+
+See also the [architecture of FullSync](../../reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/), and how to [import data](../backend-developers/#importing-data-to-fullsync-databases) and [monitor the changes of the clients](../backend-developers/#monitoring-client-data-changes) on the server.
+
 ## Debugging front end applications
 	
 ## Deploy front end applications on Android device
