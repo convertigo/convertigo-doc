@@ -564,6 +564,43 @@ To explicitly close a session after a Sequence execution add as the last step a 
 
 #### Importing data to FullSync databases
 
+**Goal:** copy data of a back end, for example a SQL table, into a FullSync database, and run the import again without creating duplicates.
+
+1. In the FullSync connector, create a [PostBulkDocuments](../../reference-manual/convertigo-objects/fullsync/document-transactions/postbulkdocuments/) transaction with these properties, and with a variable `_use_json_base`:
+   * **Policy**: *merge*, to update the documents that already exist.
+   * **Update if changed**: *true*, to write only the documents that changed.
+   * **Acl Policy**: *Anonymous*, to synchronize the documents with every user. With *From authenticated user*, they belong to the user who runs the import.
+2. Create a Sequence that reads the data and gives each document a stable `_id`, made from the key of the back end.
+3. Call the transaction once, with all the documents in `_use_json_base`.
+4. Run the Sequence from the [scheduler](../../operating-guide/using-convertigo-administration-console/#scheduler) to import regularly.
+
+Example, with a transaction named `SaveOrders`. The Sequence `ImportOrders` has two steps:
+
+* A *Sequence JS* step. Replace `rows` with the result of your connector:
+
+```javascript
+var rows = [
+  { number: "1001", customer: "Smith", amount: 120 },
+  { number: "1002", customer: "Garcia", amount: 80 }
+];
+var docs = [];
+for (var i = 0; i < rows.length; i++) {
+  docs.push({
+    _id: "order-" + rows[i].number,
+    type: "order",
+    customer: rows[i].customer,
+    amount: rows[i].amount
+  });
+}
+var _use_json_base = JSON.stringify(docs);
+```
+
+* A *Call Transaction* step on `SaveOrders`, with the variable `_use_json_base`. The variable has no source, so it takes the JavaScript variable of the same name.
+
+The first run creates both documents. A second run with the same data writes nothing, so the devices have nothing to synchronize.
+
+**Most common error:** each import creates the documents again. They have no `_id`, so the database gives them a new one each time.
+
 #### Creating Views on data
 
 A FullSync view contains a map function and, optionally, a reduce function that
@@ -595,6 +632,38 @@ not overwrite custom logic. For a simple row count, the built-in `_count` reduce
 is another option supported by CouchDB and PouchDB.
 
 #### Monitoring client data changes
+
+**Goal:** run a Sequence on the server when a device synchronizes the documents it created or changed, for example to update a back end.
+
+1. Create a Sequence with a **multi-valued** variable named `doc`. It receives the list of the documents.
+2. In this Sequence, add an [Input variables](../../reference-manual/convertigo-objects/sequencer/steps/others/input-variables/) step, then an [Iterator](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/iterator/) step with the source `./doc/item` of the *Input variables* step.
+3. Under the *Iterator*, add the steps that process one document, for example a *Call Transaction*. Their variables take their source in the *Iterator*: `./customer`, `./amount`.
+4. In the FullSync connector, add a **Listener** and select this Sequence:
+
+| Listener | Runs the Sequence for |
+| --- | --- |
+| [FullSync Update Listener Filter](../../reference-manual/convertigo-objects/fullsync/fullsync-update-listener-filter/) | The documents created or changed. All of them with the default filter `_doc_ids`. |
+| [FullSync Update Listener View](../../reference-manual/convertigo-objects/fullsync/fullsync-update-listener-view/) | The documents created or changed that a view selects. |
+| [FullSync Delete Listener View](../../reference-manual/convertigo-objects/fullsync/fullsync-delete-listener-view/) | The deleted documents that a view selects. |
+
+The Sequence runs in the background, with the user of the device, and receives at most **Chunk size** documents at a time (10 by default). Its input looks like this:
+
+```xml
+<doc>
+  <item type="object">
+    <type type="string">order</type>
+    <customer type="string">Lee</customer>
+    <amount type="integer">42</amount>
+    <_id type="string">1c024317-397d-4b55-954b-911da4e5450c</_id>
+  </item>
+</doc>
+```
+
+The device does not receive the result or the errors of the Sequence: look for them in the logs of the server.
+
+**Most common error:** the Sequence never runs with a *View* listener. The view must emit the identifier of the document as its key: `emit(doc._id, null)`.
+
+The changes written by a transaction of the server do not run the listeners.
 
 ### Miscellaneous backend steps
 
