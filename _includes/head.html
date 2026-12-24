@@ -21,6 +21,11 @@
 <title>{{ page.title }}{% if family != '' and family != page.title %} - {{ family }}{% endif %} | {{ site.site_title }}</title>
 <link rel="stylesheet" href="{{base}}/css/syntax.css">
 <link rel="canonical" href="{{site.url}}{{ page.url }}" />
+{%- assign url_end = page.url | slice: -1, 1 %}
+{%- if url_end == '/' and page.search != 'exclude' %}
+<link rel="alternate" type="text/markdown" href="{{ base | strip }}{{ page.url }}index.md">
+{%- endif %}
+<link rel="describedby" type="text/plain" href="{{ base | strip }}/llms.txt">
 
 <link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
 <!-- <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/solid.css" integrity="sha384-r/k8YTFqmlOaqRkZuSiE9trsrDXkh07mRaoGBMoDcmA58OHILZPsk29i2BsFng1B" crossorigin="anonymous"> -->
