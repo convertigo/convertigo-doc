@@ -1,10 +1,24 @@
 {%- include base.html -%}
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1"> {%- if page.summary or page.metadesc -%}
-<meta name="description" content="{{ page.summary | strip_html | strip_newlines | truncate: 160 }}{{ page.metadesc | strip_html | strip_newlines | truncate: 160 }}"> {%- endif -%}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{%- assign description = page.summary | append: ' ' | append: page.metadesc | strip_html | strip_newlines | strip -%}
+{%- if description == '' -%}
+{%- capture description -%}{{ page.title }} in the Convertigo documentation: {{ page.content | markdownify | strip_html | normalize_whitespace }}{%- endcapture -%}
+{%- endif %}
+<meta name="description" content="{{ description | normalize_whitespace | truncate: 160 | escape_once }}">
 <meta name="keywords" content="{{page.tags}}{% if page.tags %}, {% endif %} {{page.keywords}}">
-<title>{{ page.title }} | {{ site.site_title }}</title>
+{%- comment -%} Several objects share the same name: the family tells them apart in search results. {%- endcomment -%}
+{%- assign family = '' -%}
+{%- if page.url contains '/ngx-components/' -%}{%- assign family = 'NGX Components' -%}
+{%- elsif page.url contains '/mobile-components/' -%}{%- assign family = 'Mobile Components' -%}
+{%- elsif page.url contains '/convertigo-objects/legacy/' -%}{%- assign family = 'Legacy' -%}
+{%- elsif page.url contains '/databases/couchdb/' -%}{%- assign family = 'CouchDB' -%}
+{%- elsif page.url contains '/convertigo-objects/fullsync/' -%}{%- assign family = 'FullSync' -%}
+{%- elsif page.url contains '/convertigo-objects/sequencer/' -%}{%- assign family = 'Sequencer' -%}
+{%- elsif page.url contains '/convertigo-objects/siteclipper/' -%}{%- assign family = 'SiteClipper' -%}
+{%- endif %}
+<title>{{ page.title }}{% if family != '' and family != page.title %} - {{ family }}{% endif %} | {{ site.site_title }}</title>
 <link rel="stylesheet" href="{{base}}/css/syntax.css">
 <link rel="canonical" href="{{site.url}}{{ page.url }}" />
 
@@ -44,7 +58,7 @@
 
 <script src="{{base}}/js/docv.js"></script>
 
-<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ " /feed.xml " | prepend: site.url }}">
+<link rel="alternate" type="application/rss+xml" title="{{ site.site_title }}" href="{{ "/feed.xml" | prepend: site.url }}">
 
 <!-- Clipboard.js-->
 <script src="{{base}}/js/clipboard.min.js"></script>
