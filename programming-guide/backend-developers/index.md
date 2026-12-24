@@ -616,7 +616,7 @@ The API is described in the project by a **UrlMapper** object:
 
 The API is then available on the server at `/convertigo/api`, followed by the prefix and the path: `https://<server>/convertigo/api/orders-api/v1/orders/1001`.
 
-#### Steps
+#### Creating the API
 
 1. Create the Sequences. Leave their **Accessibility** to *Private*: they can be called through the API, and not directly by their name. See [Private requestables](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#private-requestables-847).
 2. Right-click the project, choose **New > URL mapper**, and set its **Path prefix**. The paths are shared by all the projects of a server, so choose a prefix that no other project uses, with a version number.
@@ -626,7 +626,7 @@ The API is then available on the server at `/convertigo/api`, followed by the pr
 6. Add an **OperationResponse** for each status code other than `200`, and set its **XPath condition**. The first response whose XPath matches is used.
 7. Deploy the project, then test the API with `curl` or with the Swagger console.
 
-#### Complete example
+#### Example: an orders API
 
 This project, `OrdersAPI`, reads and creates orders. The data is in the code, so that you can run it as is.
 
@@ -718,7 +718,7 @@ By default, the session ends after each call (**Terminate session** property of 
 | `/convertigo/openapi?YAML&__project=OrdersAPI` | The OpenAPI definition, for an API gateway or a client generator. Use `JSON` instead of `YAML` for a JSON file. |
 | `/convertigo/swagger/dist/index.html?url=<encoded address of the definition>` | The Swagger console, to read and try the API in a browser. |
 
-#### Most common errors
+#### Common errors of a REST API
 
 * **An error of the Sequence answers `200`.** When a step fails, for example on a body that is not valid JSON, the result holds an `error` element but the status stays `200`. Add a response with the XPath `/document/error` and the status `500` to every operation.
 * **`404` with an HTML page.** No operation matches the method and the path. Check that the URL contains `/api`, then the **Path prefix**, then the path, and that the project is deployed.
@@ -726,6 +726,93 @@ By default, the session ends after each call (**Terminate session** property of 
 * **The answer is JSON although the caller asks for XML.** The **Output content** property of the operation is *Json* by default. Choose *Use header specific* to follow the `Accept` header.
 
 ### Deploying & testing projects on Servers
+
+**Goal:** put a project on a Convertigo server, then check that it answers there.
+
+A project is deployed as an archive, a `.car` file, which holds the project and its built front end. The Studio, the administration console, Gradle and `curl` all send the same archive.
+
+| Deploy with | When |
+| --- | --- |
+| The Studio | You try your work on a development or test server. |
+| The administration console | You received an archive, or you do not have the Studio. |
+| Gradle | A CI builds and deploys the project from its Git repository. |
+| The administration API | A script deploys an archive that is already built. |
+
+#### Deploying from the Studio
+
+1. Save the project, and change its version if needed: the version is displayed in the list of projects of the server.
+2. Right-click the project and choose **Deploy**.
+3. Enter the address of the server, for example `https://<server>/convertigo`, and the account of an administrator.
+4. For a project with a front end, keep **Build in production mode (recommended)**.
+5. Start the deployment and wait for its end.
+
+To only create the archive, right-click the project and choose **Export**. It can then be deployed from the **Projects** page of the administration console: see [Deploying projects](../../operating-guide/using-convertigo-administration-console/#deploying-projects).
+
+#### Deploying from a CI
+
+With the Gradle files of the project (see [Setting up gradle tasks](../devops/#setting-up-gradle-tasks)), one command builds the front end, creates the archive and deploys it:
+
+```bash
+./gradlew deploy \
+  -Pconvertigo.mobileBuilder.mode=production \
+  -Pconvertigo.deploy.server=https://<server>/convertigo \
+  -Pconvertigo.deploy.user=admin \
+  -Pconvertigo.deploy.password="$C8O_PASSWORD"
+```
+
+Keep the password in the secrets of the CI, here in the variable `C8O_PASSWORD`. Without a server address, the task is skipped with a warning and nothing is deployed.
+
+#### Example: deploy an archive and test it
+
+This script deploys `OrdersAPI.car`, the project of the [REST API example](#example-an-orders-api), then checks an answer of the API. It stops with an error if one of the steps fails.
+
+```bash
+#!/usr/bin/env bash
+# Usage: C8O_PASSWORD=... ./deploy-and-test.sh OrdersAPI.car
+set -euo pipefail
+CAR=$1
+C8O_URL=${C8O_URL:-http://localhost:28080/convertigo}
+JAR=$(mktemp)
+trap 'rm -f "$JAR"' EXIT
+
+admin() {
+  local service=$1; shift
+  curl -sS --fail-with-body -b "$JAR" -c "$JAR" "$@" "$C8O_URL/admin/services/$service"
+}
+
+# 1. log in: a refused login also answers 200, so check the text
+printf %s "$C8O_PASSWORD" | admin engine.Authenticate \
+  -d authType=login -d "authUserName=${C8O_USER:-admin}" \
+  --data-urlencode authPassword@- | grep -q '<authenticated>true</authenticated>' \
+  || { echo "Login refused" >&2; exit 1; }
+
+# 2. deploy
+admin projects.Deploy -F "file=@$CAR" | grep 'successfully deployed'
+
+# 3. test
+curl -sS --fail "$C8O_URL/api/orders-api/v1/orders/1001" | grep '"customer": "Smith"'
+echo "Deployed and tested"
+```
+
+[Administration API](../../operating-guide/administration-api/) describes these services, the accounts limited to deployment, and how to follow a long deployment.
+
+#### Testing on the server
+
+1. In the administration console, open the **Projects** page and check the version of the project.
+2. Open the front end at `https://<server>/convertigo/projects/<project>/DisplayObjects/mobile/index.html`.
+3. Run the Sequences from the [test platform](../../operating-guide/using-convertigo-test-platform/), or call a public Sequence with `curl`:
+
+   ```bash
+   curl "https://<server>/convertigo/projects/<project>/.json?__sequence=<sequence>&<variable>=<value>"
+   ```
+
+4. If the answer is not the expected one, read the [logs](../../operating-guide/using-convertigo-administration-console/#logs-page) of the server.
+
+#### Common errors of a deployment
+
+* **It works in the Studio and not on the server.** The project uses a [global symbol](../../operating-guide/using-convertigo-administration-console/#global-symbols), a connection or a referenced project that exists only in the Studio. Declare the symbols and deploy the referenced projects on the server.
+* **A private Sequence answers in the Studio and is refused on the server.** The Studio runs *Private* Sequences for the developer, the server does not. Set the **Accessibility** to *Public* or *Hidden* if a client calls it directly.
+* **The page of the application is not found, or is an old one.** The archive holds no build of the front end. Deploy again with a production build.
 
 ### Debugging & Monitoring
 
