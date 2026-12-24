@@ -1,7 +1,7 @@
 ---
 title: Backend Developers
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 17/12/2026
+last_updated: 24/12/2026
 summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
 sidebar: c8o_sidebar
 permalink: /programming-guide/backend-developers/
@@ -223,7 +223,26 @@ Since 8.4.8, the SQL connector's **Design** tab can generate transactions, seque
 
 ### Connect to NoSQL Databases
 
+| Database | Connector |
+| --- | --- |
+| FullSync, the database synchronized with mobile applications | [FullSync connector](../../reference-manual/convertigo-objects/fullsync/fullsync-connector/) |
+| Another CouchDB database | [CouchDB connector](../../reference-manual/convertigo-objects/databases/couchdb/couchdb-connector/) |
+| Any other NoSQL database with an HTTP API | [HTTP connector](#connect-to-rest-web-services) |
+
+With the first two, the transactions read and write JSON documents: [GetDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/getdocument/), [PostDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/postdocument/), [PostBulkDocuments](../../reference-manual/convertigo-objects/fullsync/document-transactions/postbulkdocuments/) and [GetView](../../reference-manual/convertigo-objects/fullsync/other-transactions/getview/). A transaction sends each of its variables as a field of the document. For a complete example, see [Importing data to FullSync databases](#importing-data-to-fullsync-databases).
+
 ### Connect to SAP NetWeaver Systems
+
+The [SAP connector](../../reference-manual/convertigo-objects/sap/sap-connector/) calls the BAPIs of an SAP system through the SAP Java Connector (JCo). Convertigo does not ship this library.
+
+1. Download SAP JCo 3 from SAP, for the system of your server.
+2. Install `sapjco3.jar`, without renaming it, and its native library (`libsapjco3.so` on Linux):
+   * with the Docker image, in the `/workspace/lib/` folder, then restart the container;
+   * otherwise, in the `WEB-INF/lib/` folder of the web application, instead of the file of the same name, then restart the server.
+3. In the project, create an SAP connector and set **Application server host**, **System Number**, **Client**, **User name** and **User password**. Use [global symbols](../../operating-guide/using-convertigo-administration-console/#global-symbols) for the values that change from one server to another.
+4. Add an [SAP transaction](../../reference-manual/convertigo-objects/sap/sap-transaction/) for each BAPI, then call it from a Sequence.
+
+**Most common error:** the connector works in the Studio and not on the server. The library must be installed on both, each with the native library of its own system.
 
 ### Understanding Data schemas
 
