@@ -503,7 +503,7 @@ for the HTTP 503 responses.
 
 property key | description | default value
 --- | --- | --- 
-net.gzip| Enable GZip response for most text responses (need the header Accept-Encoding: gzip)| true
+net.gzip| Enable negotiated HTTP compression for most text responses: gzip, and since 8.5 br and zstd, depending on Accept-Encoding<br>[More information on this parameter](../using-convertigo-administration-console/#http-compression-85)| true
 net.max-age| Browser and shared cache lifetime in seconds for non-fingerprinted static resources; application HTML and fingerprinted assets use automatic policies (8.4.7+; previously 10 seconds). [Static HTTP cache policies](../using-convertigo-administration-console/#static-http-cache-847)| 60
 net.reverse_dns| Use DNS reverse search for finding host names| false
 net.upload.max_request_size| Maximum allowed size of a complete multipart request (in bytes). Value -1 indicates no limit.| -1

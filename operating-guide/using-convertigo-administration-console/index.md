@@ -424,7 +424,12 @@ HTTP client is used in Convertigo in: HTTP connector, Site Clipper connector, HT
 
 Edit the network parameters in Network tab. This tab can be opened by following the procedure [To access a configuration category in the Configuration page](#to-access-a-configuration-category-in-the-configuration-page).
 
-- **Enable GZip response for most text responses (need the header Accept-Encoding: gzip)** : Enables gzip compression for eligible text responses when the client supports it.
+- **Enable negotiated HTTP compression for most text responses** (`net.gzip`) : <a id="http-compression-85"></a>Compresses the text responses (JSON, XML, HTML, JavaScript, CSS...) when the client accepts it. Activated by default. Since Convertigo 8.5, the engine supports Zstandard (`zstd`) and Brotli (`br`) in addition to `gzip`:
+  - The `Accept-Encoding` header of the request decides. The encoding with the highest `q` value is used; if they are equal, the order is `zstd`, `br`, then `gzip`. Without a supported encoding, the response is not compressed.
+  - A response already compressed, a file sent as an attachment or a partial request (`Range`) is sent as it is.
+  - The responses have a `Vary: Accept-Encoding` header, for the caches between the client and the server.
+
+    Deactivate this option to send every response uncompressed, for example when a reverse proxy compresses them. No option keeps `gzip` alone: for this, make the reverse proxy send `Accept-Encoding: gzip` to Convertigo.
 
 - **Browser and shared cache lifetime in seconds for non-fingerprinted static resources; application HTML and fingerprinted assets use automatic policies** (`net.max-age`) : Sets the default static-file cache lifetime in seconds. Since 8.4.7, the default is **60** instead of **10**. HTML entry points, recognized fingerprinted files and the bundled Administration Console use the automatic policies described below.
 
