@@ -311,6 +311,23 @@ The file is self documented and must be edited.
  
 Instead of put your secrets like password in the file, you should configure them on your CircleCI interface.
  
+### Private Git references in a CI (8.5+)
+ 
+A project can reference other projects by their SSH address, such as `git@github.com:my-company/lib_Common.git`. A CI often has no SSH key, but a temporary token for HTTPS.
+ 
+Since Convertigo 8.5, the engine applies the `url.<base>.insteadOf` rules of the Git configuration when it clones a referenced project. Add the rule before the Gradle command, without changing the project:
+ 
+```bash
+git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "git@github.com:"
+```
+ 
+* This needs version 8.5 of the Convertigo Gradle plugin.
+* The rule is read from the `.gitconfig` file of the account that runs the engine. In the Docker image of the server, it is `/home/convertigo/.gitconfig`.
+* The cloned repository keeps the address written in the project: the token is not written in it.
+* A repository already cloned with either address is used again.
+ 
+Without any rule, the engine uses the address of the reference, as before.
+ 
 ### Other Continuous CI/CD Pipelines
  
 This mechanism can apply to any other CI/CD platform such as Jenkins, AzurePipelines etc... They all work by using a configuration file you can add to you project. Read documentation about the CI/CD platform you wan to use to create this file and use the Convertigo Gradle commands to perform the tasks you need.

@@ -233,6 +233,8 @@ When one of these limits is reached, every new request to Convertigo is rejected
 
     By default the project will be cloned in the __workspace/git__ directory, but you can override this by modifying the property.
 
+    Since Convertigo 8.5, the address of the repository can be rewritten by the Git configuration of the server: see [Private Git references in a CI](../../programming-guide/devops/#private-git-references-in-a-ci-85).
+
 - **Enable XSRF protection for Administration Console** : <a id="Enable-XSRF-Admin"></a>XSRF (Cross Site Request Forgery ) is a common attack used on web applications. You can protect your administration console by enabling this setting. The protection will be done by issuing a session life-time token that that the console will use each time it invokes and admin service. Scripts and tools that call the administration services send this token too: see [Administration API](../administration-api/).
 
 
