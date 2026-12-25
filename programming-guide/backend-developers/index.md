@@ -648,6 +648,30 @@ Also you will be responsible for checking if the Sequence is allowed to to run i
 
 To explicitly close a session after a Sequence execution add as the last step a **RemoveSession** Step.
 
+##### Calling a sequence without session (8.5+)
+
+A webhook, a script or another server often keeps no cookie: each of its calls opens a new session,
+which counts in the license until it expires. To avoid it, the caller adds `__removeSession` to the
+request:
+
+```bash
+curl "https://my.server/convertigo/projects/MyProject/.json?__sequence=MySequence&__removeSession"
+```
+
+Since Convertigo 8.5, such a request creates no session: the response has no `JSESSIONID` cookie, and
+the request counts in the license only while it runs. Calls sent together do not wait for each other.
+
+- What the sequence stores in the session, including the authenticated user, is lost at the end of the
+  request. The sequences and transactions it calls still share it. The caller must therefore
+  authenticate each request, for example with a token in a header.
+- If the caller sends the cookie of a valid session, the request uses this session, then ends it,
+  unless it still holds a context or is logged in to the administration.
+- To keep the session after the request, do not send this parameter, or send `__removeSession=false`.
+
+By default, the operations of a REST API also create no session: see their **Terminate session**
+property. Unlike `__removeSession`, they never use the session of the caller, even if it sends its
+cookie.
+
 ### Setting up FullSync on back-ends
 
 #### Importing data to FullSync databases

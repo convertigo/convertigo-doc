@@ -102,6 +102,14 @@
         </td>
     </tr>
     <tr>
+        <td>__removeSession</td>
+        <td>If this parameter is present and its value is not <code>false</code>, the request does not keep an HTTP session.<br>
+        Since Convertigo 8.5, a request that comes without a valid session is served without creating one: no <code>JSESSIONID</code> cookie is sent, and the request counts in the sessions of the license only while it runs.<br>
+        If the request comes with a valid session, this session ends after one second without request, or after the number of seconds given as value (<code>__removeSession=60</code>), unless it still holds a context or is logged in to the administration. Before 8.5, it was the only behavior: a request without session created one.<br>
+        See <a href="../../../programming-guide/backend-developers/#calling-a-sequence-without-session-85">Calling a sequence without session</a>.
+        </td>
+    </tr>
+    <tr>
         <td>__content_type</td>
         <td>Overrides the Content-Type HTTP header of the Convertigo response (including the .xml, .pxml, .json and .bin requesters).
             Since Convertigo 8.4.7, only <code>text/plain</code>, <code>application/json</code> and <code>application/octet-stream</code> are accepted.
