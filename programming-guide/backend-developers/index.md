@@ -501,6 +501,8 @@ To write Java invocation code in a Sequence use the **Sequence JS** step. You wi
 
 To use external Java libraries, copy the classes or JAR files in a folder called '**libs**' in your project. Then, write your Java invocation code in a **Sequence JS** step. There will be no completion though. You will just have to write the full package name prefixed with the word '**Packages**'.
 
+Since Convertigo 8.5, a replaced library is used without restart, and a project can also contain Java sources or declare the jars to download: see [Add your own Java code or library](../../reference-manual/convertigo-mbaas-server/javascript-objects-apis/#add-your-own-java-code-or-library).
+
 ![Step Call Transaction Source Picker](../../images/pguide_img/backend/js/sequence_js_load_jar_libs.png)
 
 Often, to display and use properly variables data, you will have to convert them to Strings. To do so, just add an empty string to it (empty double quotes).
@@ -1006,6 +1008,28 @@ echo "Deployed and tested"
    ```
 
 4. If the answer is not the expected one, read the [logs](../../operating-guide/using-convertigo-administration-console/#logs-page) of the server.
+
+#### Application deployed without its build (8.5+)
+
+The front end of an NGX project must be built before the deployment: a production build in the Studio
+or in a CI. Without this build, users got a page asking to run it in a Studio.
+
+Since Convertigo 8.5, the server can build it. Set its **What this server builds** property
+(`server_build`) to `all`:
+
+- When a project without build is loaded, at the deployment or at startup, the server builds its
+  application in the background, one project at a time. The first build downloads the packages and takes
+  a few minutes.
+- Meanwhile, the address of the application answers with the HTTP status 503 and a page that tells the
+  state of the build. This page reloads when the application is ready.
+- Several servers that share a workspace build the application once.
+- If the build fails, the engine log contains its last lines. The server tries again when the project is
+  loaded again.
+
+An application already built is never built again. By default, the property is `none`: the server
+builds nothing, and the page tells that the application is not built. See
+[What a server builds](../../reference-manual/convertigo-mbaas-server/javascript-objects-apis/#what-a-server-builds-85)
+for the other values.
 
 #### Common errors of a deployment
 

@@ -371,6 +371,7 @@ convertigo.max_context | Maximum number of contexts <br>[More information on thi
 convertigo.git.container |  Git repository for projects’s reference objects<br>[More information on this parameter](../using-convertigo-administration-console/#Git-container)| 
 convertigo.xsrf.admin | Enable XSRF protection for Administration Console <br>[More information on this parameter](../using-convertigo-administration-console/#Enable-XSRF-Admin) | true
 convertigo.xsrf.projects | Enable XSRF protection for projects <br>[More information on this parameter](../using-convertigo-administration-console/#Enable-XSRF-Projects)| false
+server_build | What this server builds: `none`, `sources` (Java sources and declared jars of the projects) or `all` (also the applications deployed without their build). The Studio always builds. 8.5+<br>[More information on this parameter](../../reference-manual/convertigo-mbaas-server/javascript-objects-apis/#what-a-server-builds-85) | none
 stack.limit.protection | Maximum recursion depth of protected engine operations (data conversions, document copies, project YAML reads), counting the root as level 1; zero or a negative value disables the limit. 8.4.8+ | 1000
 
 ### Main advance properties

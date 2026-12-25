@@ -312,3 +312,98 @@ The jars and classes can be also used for projects that depend on this project.
 {{site.data.alerts.important}}
 When JavaScript search for a Java class or method, it start searching in the current project `libs` folder, then in its project dependencies, then the `&lt;workspace&gt;/libs` and finally to the Convertigo lib folder.
 {{site.data.alerts.end}}
+
+#### Replacing a library without restart (8.5+)
+
+Since Convertigo 8.5, a change in the `libs` folder of a project applies without restarting the
+server or the Studio: a jar added, replaced or removed, or a class changed in `libs/classes` and its
+sub-folders.
+
+- On a server, the new libraries are prepared in the background, a few seconds after a request of the
+  project. Meanwhile, the requests use the previous ones. A running request ends with the libraries
+  it started with.
+- In the Studio, the new libraries are used within 5 seconds.
+- When you deploy the project again, its next request uses the new libraries. The projects that
+  reference it follow a few seconds later.
+- Each project uses its own version of a JDBC driver, even when two projects bring different versions.
+  When a driver is replaced, the connection pools of the previous one are closed once they are no
+  longer used, 10 minutes later at most.
+- A project cannot replace the classes of Convertigo (`com.twinsoft`), Rhino (`org.mozilla.javascript`)
+  and the servlet API (`jakarta.servlet`): those of the engine are always used.
+
+The static variables of a class start again from their initial value when a library changes. They are
+kept when the project is loaded again with the same libraries.
+
+The libraries of `<convertigo workspace>/libs` are still loaded once: restart the engine after changing them.
+
+#### Java sources in the project (8.5+)
+
+Instead of a jar, a project can contain its Java sources, in `<project dir>/libs/src`:
+
+```java
+// libs/src/com/example/Greeter.java
+package com.example;
+
+public class Greeter {
+	public static String hello(String name) {
+		return "Hello " + name;
+	}
+}
+```
+
+```javascript
+var message = Packages.com.example.Greeter.hello("you");
+```
+
+The sources can use the libraries of the project, those of the projects it references and those of
+the engine. The Studio compiles them, and compiles them again when they change. If they do not
+compile, the engine log gives the file and the line of each error, and the project keeps its previous
+classes. After a restart or at the first load, there are no previous classes: the project runs without
+them, and its `.car` archive does not contain them. Fix the errors before you export.
+
+The `.car` archive of the project contains the compiled classes: a server runs them without compiling
+anything. To compile on the server, see [What a server builds](#what-a-server-builds-85).
+
+#### Declaring the jars instead of committing them (8.5+)
+
+A project can declare its jars in `<project dir>/libs/jars.yaml`. The Studio downloads them, so you do
+not commit them to Git:
+
+```yaml
+repositories:            # optional, Maven Central by default
+  - https://nexus.example.com/repository/maven-releases
+jars:
+  - maven: com.github.lalyos:jfiglet:0.0.9
+    sha256: 543ad252f79199445ace26270e33cc1044a9dfe1ad2002de95137ed8fcf7e16f
+  - url: https://download.example.com/driver-1.2.jar
+    sha256: "<sha256 of the file>"
+```
+
+- `maven` is `group:artifact:version`, with an optional `:classifier`. The dependencies of the jar are
+  not downloaded: declare each jar you need.
+- `sha256` is required. If one is missing or wrong, none of the declared jars is updated: the project
+  keeps its previous libraries, or runs without these jars if it has none. For a missing value, the
+  engine log gives the one of the downloaded file: check it, then copy it.
+- For a repository with a login, use [global symbols](../../../operating-guide/using-convertigo-administration-console/#global-symbols)
+  in its address: `https://${nexus.user}:${nexus.password.secret}@nexus.example.com/...`. Encode the
+  special characters of the login and the password as in a URL, for example `%40` for `@`.
+
+The `.car` archive of the project contains the declared jars: the server does not download them.
+
+#### What a server builds (8.5+)
+
+The Studio always compiles and downloads. A server does it only if its **What this server builds**
+property (`server_build`, **Main Parameters**) allows it:
+
+| Value | What the server builds |
+| --- | --- |
+| `none` (default) | Nothing: it uses the classes and the jars of the deployed archive |
+| `sources` | The Java sources and the declared jars of the projects |
+| `all` | Also the [applications deployed without their build](../../../programming-guide/backend-developers/#application-deployed-without-its-build-85) |
+
+A change applies without restart. Declared jars that were missing before the change can take up to 10
+minutes to be downloaded: to do it at once, save `jars.yaml` again. When the property is set at startup
+(`-Dconvertigo.engine.server_build=sources`), the console cannot change it.
+
+With `none`, a project whose sources are not compiled in its archive runs without their classes, and
+the engine log contains a warning.

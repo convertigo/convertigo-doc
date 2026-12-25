@@ -246,6 +246,8 @@ Also Only applications developed on Convertigo Angular/Vue/JS SK Version 3.0.9 a
 
 
 
+- **What this server builds** (`server_build`, 8.5+) : Tells whether the server compiles the Java sources of the projects, downloads the jars they declare, and builds the applications deployed without their build. `none` by default. See [What a server builds](../../reference-manual/convertigo-mbaas-server/javascript-objects-apis/#what-a-server-builds-85).
+
 #### Advanced properties
 
 - **Allow loading projects stored in the legacy XML format** : <a id="Allow-XML-project-loading"></a>Disabled by default since Convertigo 8.4.4. When disabled, only projects stored in the YAML format (`c8oProject.yaml`) are loaded; loading or deploying a legacy XML project (`<Project>/<Project>.xml`) fails and the engine log reports that the legacy XML format is disabled and that the `allow_xml_project_loading` property must be set to `true` to allow it. Enabling this property re-enables the legacy format and is persisted in `engine.properties`.
