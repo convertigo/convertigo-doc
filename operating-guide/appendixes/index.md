@@ -396,6 +396,7 @@ crypto.passphrase | Cryptographic services passphrase | A8dkLmsdfkKze0e34FGh
 project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | false
 cors.policy | CORS Policy\n• empty: disallow all\n• '=Origin': use client 'Origin' header\n• 'url1#url2#url3': allow if 'Origin' one of 'url' | =Origin
 delegate.url | Delegate URL for extra functionality | 
+local_work.directory | Local working directory: a fast storage, not shared between instances, for the data the engine can rebuild. Empty: this data stays in the workspace. Engine restart required. 8.5+<br>[More information on this parameter](../installing-convertigo-server/#local-working-directory-85) | 
 
 ### Accounts
 

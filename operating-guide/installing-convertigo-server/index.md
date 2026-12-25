@@ -159,6 +159,51 @@ To trust private root or intermediate certificate authorities for outbound TLS c
 $ docker run --name C8O -e USE_SYSTEM_CA_CERTS=1 -v $(pwd)/custom-ca:/certificates:ro -d -p 28080:28080 convertigo
 ```
 
+#### Local working directory (8.5+)
+
+By default, a server writes the data it can rebuild in its workspace: the packages (`node_modules`)
+and the build cache of the NGX applications it builds, the Node.js distributions, the copies of the
+project libraries. When the workspace is on a shared network storage, these thousands of small
+files are slow.
+
+Since Convertigo 8.5, a server can keep them on a fast local disk. Set the
+`local_work.directory` property when the engine starts:
+
+```shell
+$ docker run -d --name C8O -p 28080:28080 -v $(pwd):/workspace \
+    --tmpfs /tmp/convertigo-work:rw,exec,mode=1777,size=4g \
+    -e JAVA_OPTS="-Dconvertigo.engine.local_work.directory=/tmp/convertigo-work" \
+    convertigo
+```
+
+- With `--tmpfs`, keep `exec`, as the packages contain programs, and `mode=1777`, so that the engine
+  can write there. The files use the memory of the host, count in the memory limit of the
+  container, and are lost when the container stops.
+- With a Docker volume, the content is kept when the container restarts. The account of the engine
+  (`convertigo`, uid 1000) must be able to write in it: a new volume often belongs to `root`.
+- On Kubernetes, the Helm chart for Convertigo 8.5 sets this directory by default, on the local disk
+  of the node (`localWork` in its values).
+
+The engine log tells the directory used. If the engine cannot write there, it logs a warning and
+works as without the property:
+
+```text
+Local working directory: /tmp/convertigo-work
+Local working directory: unable to use /convertigo-work, rebuildable folders stay in the projects
+```
+
+Good to know:
+
+- Each instance needs its own directory. Do not put it in the workspace.
+- In the project, `_private/ionic` becomes a link to the local directory. The built application stays
+  in the project, in the shared workspace.
+- The content is reused after a restart. The engine removes the application folders of another
+  Convertigo version, of an interrupted installation or of a deleted project, and builds them again
+  when needed.
+
+By default, the property is empty. To return to the former behavior, remove it and restart the
+engine: the folders are built again in the projects.
+
 ### Pre configurated Docker compose stack
 
 You can use this stack to run a complete Convertigo server with FullSync repository and MySQL analytics in a few command lines:

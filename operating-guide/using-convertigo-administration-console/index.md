@@ -270,6 +270,8 @@ The pool manager is the entity that watches and starts contexts for connectors c
 Beware that if you check this option, you will need to restart Convertigo engine for it to be taken into account.
 {{site.data.alerts.end}}
 
+- **Local working directory** (`local_work.directory`, 8.5+) : A fast local storage for the data the engine can rebuild, such as the packages of the applications it builds. Empty by default: this data stays in the workspace. Restart the engine after changing it. This property is not displayed in Convertigo Cloud. See [Local working directory](../installing-convertigo-server/#local-working-directory-85).
+
 - **Use same JSESSIONID for sequences and steps** : This option, activated by default, makes the sequence automatically re-use the client session cookie (JSESSIONID) of its context as its own JSESSIONID, used in contexts created by Call Transaction and Call Sequence steps. This is useful mainly when a context has to be maintained between several transaction calls. 
 
 {{site.data.alerts.note}}
