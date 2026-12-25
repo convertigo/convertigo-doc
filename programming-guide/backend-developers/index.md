@@ -362,6 +362,26 @@ One of the most commons tasks performed by a **Sequence** is to call a Connector
 
 A Sequence can call a transaction from its own project or form any Other project installed in your workspace. When executed the [Call Transaction Step](../../reference-manual/convertigo-objects/sequencer/steps/convertigo-request-steps/call-transaction/) Step will provide the data returned by the Connector as a **Source** to any other following step in the Sequence.
 
+#### Default connector and default transaction (8.5+)
+
+Since Convertigo 8.5, a project does not need a default connector, and a connector does not need a
+default transaction. A project that only contains sequences needs no connector at all: if you added
+an empty connector only to avoid the error *There is no default connector defined for project*, you
+can delete it, if all the servers that run the project use Convertigo 8.5.
+
+A default is only used when a request names no sequence, and leaves out the connector or the
+transaction. It is also used when the source of a Call Transaction step names no connector or no
+transaction. Convertigo then runs:
+
+1. the default connector, or the only connector of the project;
+2. in this connector, the default transaction, or the only transaction.
+
+When there are several and none is the default, nothing runs and the request gets an error. Name the
+transaction in the request with `__connector` and `__transaction`, or choose a default in the Studio:
+right-click the connector or the transaction, then **Default connector** or **Default transaction**.
+
+A project that already has its defaults works as before.
+
 ### Understanding the "Source" concept
 
 **Sources** are a key concept in Convertigo. The basic idea is that each **Step** can provide data to the following steps in the execution flow. So, a given step can 'Source' some data from an other step previously executed.

@@ -8,17 +8,17 @@
     <tr>
         <td>__connector</td>
         <td>Name of the requested connector.<br>
-            If this parameter is not present, the default connector of the requested project is used.
+            If this parameter is not present, the default connector of the requested project is used. Since Convertigo 8.5, a project without default connector uses its only connector.
         </td>
     </tr>
     <tr>
         <td>__transaction</td>
-        <td>Name of the transaction to run.<br> If this parameter is not present or its value is an empty string, the default transaction of specified connector is executed.
+        <td>Name of the transaction to run.<br> If this parameter is not present or its value is an empty string, the default transaction of specified connector is executed. Since Convertigo 8.5, a connector without default transaction executes its only transaction.
         </td>
     </tr>
     <tr>
         <td>__sequence</td>
-        <td>Name of the sequence to run. <br>As no default sequence exists for a project, if this parameter is not present or its value is an empty string, the default transaction from default connector is executed.
+        <td>Name of the sequence to run. <br>As no default sequence exists for a project, if this parameter is not present or its value is an empty string, the default transaction from default connector is executed. See <a href="../../../programming-guide/backend-developers/#default-connector-and-default-transaction-85">Default connector and default transaction</a>.
         </td>
     </tr>
     <tr>
