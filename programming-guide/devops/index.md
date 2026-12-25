@@ -59,7 +59,7 @@ This wizard __Clone and Import__ at once:
 ↑convertigo: 8.0.0.m006
 ↓projectName [core.Project]: 
 ```
-The project name is at the 2nd line, in this case 'projectName'
+The project name is at the 2nd line, in this case 'projectName'. In a project saved in [standard YAML](#project-file-format-85), the first line is `convertigo: 8.5.0.m006`.
  
 * __Git or http URL__ can be a `git://` or a `http(s)://` URL of the repository.
 * The __Project Path__ is needed if the Convertigo project isn't at the repository root, to specify its sub folder.
@@ -135,6 +135,61 @@ Click the __Commit and Push__ button. The next wizard read the clipboard to init
  
 Click __Preview >__ button and follow the wizard to the end. If successful, you can Fetch/Push your project with that remote repository.
  
+### Project file format (8.5+)
+
+Before Convertigo 8.5, the project files look like YAML, but a YAML tool can write them in a way
+the Studio does not read. Convertigo 8.5 adds a format in standard YAML, which editors,
+formatters and scripts can read and write.
+
+| Project | Format of its files |
+| --- | --- |
+| New project created with 8.5 | Standard YAML |
+| Older project opened with 8.5 | Its former format, also when you save or export it |
+| Older project that uses an object or a property that requires 8.5 | Standard YAML from the next save |
+
+In a project saved by the Studio, the first line of `c8oProject.yaml` tells the format:
+
+```yaml
+convertigo: 8.5.0.m006
+↓MyProject [core.Project]:
+  version: 1.0.0
+  ↓Hello [sequences.GenericSequence]: sequences/Hello.yaml
+```
+
+It starts with `convertigo:` in standard YAML, and with `↑convertigo:` in the former format.
+
+#### Converting a project
+
+Convertigo 8.4 and older versions cannot open a project in standard YAML. Convert a project
+when all its developers and servers use 8.5:
+
+1. Commit the project to Git.
+2. In the **Projects** view, right-click the project and choose **Convert to standard YAML...**.
+3. Confirm. The Studio saves the project in the new format.
+4. Commit the changed files together, without any other change.
+
+The menu is disabled for a project already in standard YAML. No command converts a project
+back: to return to the former format, restore the commit of step 1.
+
+On a server, the `projects.ConvertYaml` service of the
+[Administration API](../../operating-guide/administration-api/) converts a deployed project. Send
+it a POST request with the `projectName` parameter.
+
+#### Editing the files with other tools
+
+In standard YAML, you can add comments, quotes or a `---` line. The next save from the Studio
+writes the files again, without your comments. The project is refused, with an error that gives the
+line, when a file:
+
+- contains the same key twice in an object;
+- uses YAML anchors and aliases, or custom tags;
+- contains several documents, or is cut in the middle of a value.
+
+A file cut between two entries can still be read, without the missing objects: check the changes in Git.
+
+For the message of an 8.4 server that receives such a project, see
+[Project saved by Convertigo 8.5](../../operating-guide/using-convertigo-administration-console/#project-saved-by-convertigo-85).
+
 ### Versioning and releases
 
 For library compatibility branches, project versions, immutable dependency tags and tag-triggered CI releases, see [Versioning and release best practices](./versioning-and-releases/).

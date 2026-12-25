@@ -1203,7 +1203,8 @@ If a project with the same name already exists, deployment updates the project o
 
 ##### Project saved by Convertigo 8.5
 
-Convertigo 8.5 can save a project in standard YAML, a format that 8.4 does not read.
+Convertigo 8.5 can save a project in [standard YAML](../../programming-guide/devops/#project-file-format-85),
+a format that 8.4 does not read.
 Since 8.4.10, an 8.4 server refuses to deploy such a project, and the version already
 deployed keeps running. The message gives the required version:
 
