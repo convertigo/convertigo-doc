@@ -54,7 +54,7 @@ Once logged in, the Administration Console Home page opens:
 
 The Administration Console Home page displays two main parts:
 
-- the Left menu contains links to the Convertigo Server administration pages, plus shortcuts to Dashboard, Swagger, Test Platform, and documentation resources:
+- the Left menu contains links to the Convertigo Server administration pages, plus shortcuts to Dashboard, Swagger, and documentation resources:
 {% include image.html file="guide_img/admin-console-03-administration-console-left-menu.png" caption="Figure 4 - 5: Administration Console left menu" %} 
  
 {{site.data.alerts.note}}

@@ -110,7 +110,7 @@ You can share the same workspace by all Convertigo containers. In this case, whe
 
 #### Security
 
-The default administration account of a Convertigo server is admin / admin and the test platform is anonymous.
+The default administration account of a Convertigo server is admin / admin and the Dashboard is anonymous.
 
 These accounts can be configured through the administration console and saved in the workspace or with CONVERTIGO_ADMIN_USER and CONVERTIGO_ADMIN_PASSWORD variables.
 
@@ -119,7 +119,7 @@ You can change the default administration account :
 ```shell
 $ docker run -d --name C8O -e CONVERTIGO_ADMIN_USER=administrator -e CONVERTIGO_ADMIN_PASSWORD=s3cret -p 28080:28080 convertigo
 ```
-You can lock the test platform by setting the account :
+You can lock the Dashboard by setting the account :
 
 ```shell
 $ docker run -d --name C8O -e CONVERTIGO_TESTPLATFORM_USER=tp_user -e CONVERTIGO_TESTPLATFORM_PASSWORD=s3cret -p 28080:28080 convertigo

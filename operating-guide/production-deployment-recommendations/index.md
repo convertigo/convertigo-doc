@@ -30,7 +30,7 @@ The administration console and its services are protected by authentication and 
 * `/convertigo/admin/services/`
 * `/convertigo/login/` and `/convertigo/logout/`
 
-Remember to change the default administration account, and to set an account for the Test Platform if it must not be anonymous: see [Installing Convertigo Server](../installing-convertigo-server/).
+Remember to change the default administration account, and to set an account for the Dashboard if it must not be anonymous: see [Installing Convertigo Server](../installing-convertigo-server/).
 
 ## Publish an application on its own domain
 

@@ -14,6 +14,23 @@ You can access the Dashboard directly at:
 
 `http://<server>:<port>/convertigo/dashboard/`
 
+### Addresses of the former pages (8.5+)
+
+Convertigo 8.5 removes the former Test Platform and the former administration console. Their
+addresses lead to the current pages, so your bookmarks still work:
+
+| Former address, after `/convertigo/` | Page opened |
+| --- | --- |
+| `testplatform.html` | The Dashboard |
+| `project.html` | The Dashboard |
+| `project.html#MyProject` | The Backend view of the project |
+| `project.html#MyProject?launch=webapp` | The Frontend view of the project |
+| `admin_/` and its pages | The [Administration Console](../using-convertigo-administration-console/) |
+
+No setting brings the former pages back. If a page of your project loads a script or a style from
+`admin_/`, copy this file from a Convertigo 8.4 server
+into your project, and change its address in the page.
+
 ## Dashboard
 
 The Dashboard home page lists deployed projects and provides quick access to project tools.

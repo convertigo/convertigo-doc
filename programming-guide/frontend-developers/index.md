@@ -767,7 +767,7 @@ Don't forget to set the "**Convertigo server endpoint**" (**Application** object
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" url="images/pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" alt="Convertigo Server Endpoint" max-width="500" %}
 
-Then, in the **Test Platform**, in **Android** header, click the "**Build mobile platform**" to remotely build  on our Phonegap server the APK and generate the QR you will scan from your Android Device to install the application:
+Then, in the [Packages](../../operating-guide/using-convertigo-dashboard/#packages) view of the **Dashboard**, for **Android**, click "**Build Platform**" to remotely build  on our Phonegap server the APK and generate the QR you will scan from your Android Device to install the application:
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_tp_build_mobile.png" url="images/pguide_img/frontend/pg_guide_front_end_tp_build_mobile.png" alt="Build Mobile Platform" max-width="500" %}
 

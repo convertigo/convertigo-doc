@@ -136,7 +136,7 @@ Click on Deploy a project, and then browse file on your system.
 
 ## Create a new  Convertigo No Code Studio account 
 Go to [convertigo administration](../../operating-guide/using-convertigo-administration-console/#accessing-the-administration-console) and login,
-then navigate to test platform, and click on _lib_UserManager_, execute sequence **AddUser** with user email and password.
+then navigate to the Dashboard, and click on _lib_UserManager_, execute sequence **AddUser** with user email and password.
 
 {% include image.html file="guide_img/projectsPageCreateAccountForms.png" caption="Figure: CreateAccount Form Builder" %}
 

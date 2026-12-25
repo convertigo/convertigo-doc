@@ -322,8 +322,8 @@ You can easily switch between both perspectives thanks to the two buttons availa
 - localhost is the host name of local machine (as Convertigo Studio is installed locally)
 - 18080 is the default HTTP port number of a Convertigo Studio
 
-The Test Platform home page of the Server embedded in Convertigo Studio opens:
-{% include image.html file="guide_img/c8ostudio_29.PNG" caption="Figure 2 - 37: Convertigo Studio Test Platform Home page"%}
+The Dashboard of the Server embedded in Convertigo Studio opens:
+{% include image.html file="guide_img/c8ostudio_29.PNG" caption="Figure 2 - 37: Convertigo Studio home page in an older version"%}
 
 The page must be filled with data in the Convertigo Versions panel. The Projects list located below should be empty as no projects are present in the Studio just after installation.
 
@@ -339,7 +339,7 @@ After you installed Convertigo Studio, you may want to use or change the default
 - [Convertigo Studio default workspace](#convertigo-studio-default-workspace)
 - [Convertigo Studio default ports](#convertigo-studio-default-ports)
 - [Convertigo Studio Administration Console URLs](#convertigo-studio-administration-console-urls)
-- [Convertigo Studio Test Platform URLs](#convertigo-studio-test-platform-urls)
+- [Convertigo Studio Dashboard URLs](#convertigo-studio-dashboard-urls)
 - [Convertigo Studio default accounts](#convertigo-studio-default-accounts)
 
 ##### Convertigo Studio default workspace
@@ -379,9 +379,9 @@ The Administration Console authentication page of the Server embedded in Convert
 For more information about the Administration Console, <a href="../using-convertigo-administration-console/">see Using Convertigo Administration Console</a>.
 {{site.data.alerts.end}}
 
-##### Convertigo Studio Test Platform URLs
+##### Convertigo Studio Dashboard URLs
 
-Convertigo Studio Test Platform is accessible at the following URL:
+Convertigo Studio Dashboard is accessible at the following URL:
 
 - in HTTP:
     - localhost is the host name of local machine (as Convertigo Studio is installed locally),
@@ -395,10 +395,10 @@ Convertigo Studio Test Platform is accessible at the following URL:
   
 {% include image.html file="guide_img/c8ostudio_default5.jpg" %}
 
-The Test Platform home page of the Convertigo Studio opens:
-{% include image.html file="guide_img/c8ostudio_default6.png" caption="Figure 2 - 52: Convertigo Studio Test Platform" %}
+The Dashboard of the Convertigo Studio opens:
+{% include image.html file="guide_img/c8ostudio_default6.png" caption="Figure 2 - 52: Convertigo Studio home page in an older version" %}
 
-Here, the Test Platform home page contains projects in the list of projects, these projects are those deployed in the Studio. 
+Here, the Dashboard contains projects in the list of projects, these projects are those deployed in the Studio. 
 {{site.data.alerts.note}}
 For more information about the Dashboard, see [Using Convertigo Dashboard](../using-convertigo-dashboard/).
 {{site.data.alerts.end}}
@@ -407,8 +407,8 @@ For more information about the Dashboard, see [Using Convertigo Dashboard](../us
 
 Convertigo Studio declares by default the following accounts:
 
-- **administrator** account, which user ID/password is *admin/admin*, used to access the Administration Console and the Test Platform,
-- no **tester** account is defined by default, you access the Test Platform as **anonymous** user. 
+- **administrator** account, which user ID/password is *admin/admin*, used to access the Administration Console and the Dashboard,
+- no **tester** account is defined by default, you access the Dashboard as **anonymous** user. 
 {{site.data.alerts.note}}
 For more information about Dashboard accounts and access, see [Using Convertigo Dashboard](../using-convertigo-dashboard/).
 {{site.data.alerts.end}}
@@ -485,7 +485,7 @@ A pop-in appears to confirm that the new parameters have been taken into account
 
 **6**. Then, for the configuration to be applied on the Convertigo engine, you need to quit and restart the Studio. Both HTTP and HTTPS ports are updated.
 
-**7**. After the Studio restart, you can access the Test Platform or Administration Console with the new defined ports. For example, use the following URLs:
+**7**. After the Studio restart, you can access the Dashboard or Administration Console with the new defined ports. For example, use the following URLs:
 
 - in HTTP:
 {% include image.html file="guide_img/c8ostudio_default14.jpg" %}
@@ -542,7 +542,7 @@ A pop-in appears to confirm that the new parameters have been taken into account
 
 **5**. Click on the **Ok** button to close the pop-in.
 
-The Test Platform can be accessed authenticating with the **tester** account. The **anonymous** user cannot see any information anymore in the Test Platform. 
+The Dashboard can be accessed authenticating with the **tester** account. The **anonymous** user cannot see any information anymore in the Dashboard. 
 
 {{site.data.alerts.note}}
 For more information about Dashboard accounts and access, see [Using Convertigo Dashboard](../using-convertigo-dashboard/).
