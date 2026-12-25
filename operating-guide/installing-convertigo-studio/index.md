@@ -20,14 +20,15 @@ OS | Supported versions | Convertigo package name
 --- | --- | ---
 Windows | • Windows 10<br>• Windows 11  | convertigo-studio-X.Y.Z-tag-win64-install.exe
 Linux  | • Ubuntu, versions 20.04 (LTS) and 22.04 (LTS)<br>• Debian version 11.0 | convertigo-studio-X.Y.Z-tag-linux64.tar.gz
-Mac OS | • Mac OS X 10.5 (Leopard) or greater | convertigo-studio-X.Y.Z-tag-macosx.tar.gz
+macOS | • macOS 13.5 (Ventura) or later | Apple silicon: convertigo-studio-X.Y.Z-tag-macosx-arm.dmg<br>Intel: convertigo-studio-X.Y.Z-tag-macosx-x86_64.dmg
 
 In standard, Convertigo Studio installation is packaged as:
 
 - an .exe file for Windows
-- an .tar.gz archive file for Linux and Mac
+- a .tar.gz archive file for Linux
+- a .dmg disk image for macOS, one for Apple silicon and one for Intel
 
-The installer or archive file contains the Eclipse-based Convertigo Studio and the embedded Convertigo Server including an Apache Tomcat application server.
+The installer, archive or disk image contains the Eclipse-based Convertigo Studio and the embedded Convertigo Server including an Apache Tomcat application server.
 
 ## Convertigo Studio installation
 
@@ -97,13 +98,15 @@ Table 2 - 4: Machine prerequisites
 
 MAC OS | 
 --- | ---
-Version | Mac OS X 10.5 (Leopard) or greater
-CPU | Dual Core, Intel processor
+Version | macOS 13.5 (Ventura) or later
+CPU | Apple silicon or Intel
 RAM | 2 Gb
 Disk space | 1 Gb
 
 ##### Installation requirements
-- The Convertigo Studio compressed file: convertigo-studio-X.Y.Z-tag-macosx.tar.gz
+- The Convertigo Studio disk image for the processor of your Mac:
+  - Apple silicon: convertigo-studio-X.Y.Z-tag-macosx-arm.dmg
+  - Intel: convertigo-studio-X.Y.Z-tag-macosx-x86_64.dmg
 
 #### Installation procedure
 
@@ -111,12 +114,29 @@ The following procedures explain step by step how to install and to configure Co
 
 **To install Convertigo Studio on Mac OS**
 
-1. Expand the archive file convertigo-studio-X.Y.Z-tag-macosx.tar.gz in a destination directory where you have the rights to.
-2. Then, follow procedure [To start and configure Convertigo Studio on Windows/Linux/Mac OS](#to-start-and-configure-convertigo-studio-on-windowslinuxmac-os).
+1. Open the disk image.
+2. Drag the application to **Applications**, or to any folder where you can write. There is no installer.
+3. Eject the disk image, and open the application from the folder where you put it.
+4. Then, follow procedure [To start and configure Convertigo Studio on Windows/Linux/Mac OS](#to-start-and-configure-convertigo-studio-on-windowslinuxmac-os).
+
+#### Several versions on the same Mac (8.5+)
+
+Since Convertigo 8.5, the Studio for macOS is a disk image instead of a `.pkg` installer. The
+application has the name of its version, such as `Convertigo Studio 8.5`, or
+`Convertigo Studio 8.5 beta` for a beta. It can stay next to a Studio 8.4 or a beta.
+
+- The Studio 8.4 is still delivered as a `.pkg`. Installing the 8.5 does not replace it: to remove
+  it, move its application to the Trash once you no longer need it.
+- Another Studio 8.5 has the same name: replace the application, or put the new one in another folder.
+- To run two Studios at the same time, give them different ports: see
+  [Changing Convertigo Studio default ports](#changing-convertigo-studio-default-ports).
+
+The disk image and the application are signed and notarized: macOS opens them without changing
+its security settings.
 
 ### Finish installing and configuring Convertigo Studio at first start
 
-After you installed Convertigo Studio on Windows or decompress the archive file on Linux or Mac OS, the Studio can start but is not completely set up. You have to finish the installation by configuring it at startup. This section presents the procedures to finish installing and configuring Convertigo Studio on all platforms.
+After you installed Convertigo Studio on Windows, decompressed the archive file on Linux or copied the application on macOS, the Studio can start but is not completely set up. You have to finish the installation by configuring it at startup. This section presents the procedures to finish installing and configuring Convertigo Studio on all platforms.
 
 - [Configure Convertigo Studio at first startup](#configure-convertigo-studio-at-first-startup)
 
@@ -533,4 +553,5 @@ For more information about Dashboard accounts and access, see [Using Convertigo 
 To uninstall the Convertigo Studio, simply delete the Convertigo folder.
 On Windows, nothing was added to registry or in the system folder.
 Default installation folder is C:\Users\<your_user_name>\Convertigo
-On Linux or MacOS, remove the Convertigo Studio folder.
+On Linux, remove the Convertigo Studio folder.
+On macOS, move the Convertigo Studio application to the Trash.

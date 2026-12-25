@@ -57,7 +57,7 @@ Choose the one of the Convertigo Studio versions for your environment :
 
 Windows|MacOS | Linux
 ---|---|---|
-convertigo-studio-x.y.z-win64.exe | convertigo-studio-x.y.z-macosx.tar.gz | convertigo-studio-x.y.z-linux64.tar.gz
+convertigo-studio-x.y.z-win64.exe | convertigo-studio-x.y.z-macosx-arm.dmg (Apple silicon)<br>convertigo-studio-x.y.z-macosx-x86_64.dmg (Intel) | convertigo-studio-x.y.z-linux64.tar.gz
 
 Please refer to the [Studio installation documentation](../../operating-guide/installing-convertigo-studio) for detailed install procedures
 
