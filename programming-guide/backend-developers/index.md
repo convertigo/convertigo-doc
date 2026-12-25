@@ -1077,9 +1077,16 @@ match both are found. The text to search can stay empty.
 
 #### Web log viewer in the Studio
 
-The **Engine Log** view of the Studio shows the logs of its engine. Since 8.4.4, the log
-viewer of the administration console is also available in the Studio, as a preview: open the
-**Convertigo** menu, then **Open web log viewer preview**.
+The **Engine Log** view of the Studio shows the logs of its engine. Since 8.5, it is the log
+viewer of the [administration console](../../operating-guide/using-convertigo-administration-console/),
+with the same filters. If the view is closed, open the **Convertigo** menu, then **Open engine log
+viewer**. A workspace of a previous Studio gets the new viewer without any change.
+
+The former view is still available: open **Window > Show View > Other...**, then **Convertigo >
+Engine Log (SWT legacy)**.
+
+In the Studio 8.4.4 and later 8.4 versions, the former view is the default one, and the web viewer is a
+preview: open the **Convertigo** menu, then **Open web log viewer preview**.
 
 #### Debug mode
 
