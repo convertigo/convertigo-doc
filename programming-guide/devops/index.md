@@ -135,6 +135,45 @@ Click the __Commit and Push__ button. The next wizard read the clipboard to init
  
 Click __Preview >__ button and follow the wizard to the end. If successful, you can Fetch/Push your project with that remote repository.
  
+### Organizing projects and objects with tags (8.5+)
+
+Tags group the projects of a workspace, or the objects of a project, without moving or renaming
+them. A project or an object can have several tags. In a project, you can tag the sequences, the
+transactions, and the pages, shared components and shared actions of an NGX application.
+
+In the **Projects** view of the Studio:
+
+1. Select one or several objects, and right-click them.
+2. Choose **Tags > Object tags...**, or **Tags > Project tags...** for projects.
+3. Check the tags, or type a new name and click **Create tag**.
+
+The **Tags** menu also contains:
+
+| Menu | Use |
+| --- | --- |
+| **Group by tags** | Shows the tree by tags. An object with two tags appears twice, but it is the same object. The objects without tag are under **Untagged**. |
+| **Display tags** | Shows or hides the tags next to the names. Shown by default. |
+| **Edit tag...** (on a tag of the grouped tree) | Changes the name, the color, the description and the members of the tag, or deletes it. The objects are kept. |
+| **Create tag from references...** (on a project) | Creates a tag for a project and the projects it references. |
+
+The tree is not grouped by default: uncheck **Group by tags** to return to it.
+
+#### Where the tags are saved
+
+| Tags | File | Shared with your team |
+| --- | --- | --- |
+| Object tags | `_c8oProject/tags.json` in the project, when you save the project | Yes, with Git and the `.car` archive |
+| Project tags | `studio/tags.json` in the Convertigo workspace, at once | No, unless you share them |
+
+To share a project tag, edit it, open **Sharing** and check **Share with other workspaces**. Then save
+each project of the tag: the tag is written in their files.
+
+Tags do not change how a project runs, and do not require Convertigo 8.5 on the server.
+
+{{site.data.alerts.important}}
+A Studio older than 8.4.6 deletes the <code>tags.json</code> file of a project when it saves the project. Before you commit, restore it with <code>git restore _c8oProject/tags.json</code>. Since 8.4.6, a Studio 8.4 keeps this file, but does not show the tags.
+{{site.data.alerts.end}}
+
 ### Project file format (8.5+)
 
 Before Convertigo 8.5, the project files look like YAML, but a YAML tool can write them in a way
