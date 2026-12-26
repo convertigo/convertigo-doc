@@ -1,7 +1,7 @@
 ---
 title: DevOps
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 02/04/2020
+last_updated: 26/12/2026
 summary: "Share Convertigo projects in Git, build archives with Gradle, and deploy back ends and NGX applications from CI."
 sidebar: c8o_sidebar
 permalink: /programming-guide/devops/

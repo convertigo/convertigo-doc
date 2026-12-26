@@ -1,7 +1,7 @@
 ---
 title: Production deployment recommendations
 keywords: production, deployment, reverse proxy, ingress, https, configuration, logs, fluent bit, elk, graylog
-last_updated: 09/22/2026
+last_updated: 26/12/2026
 summary: "This chapter gathers the settings usually expected when a Convertigo Server is opened to end users: HTTPS termination, access to the administration console, public origins, error responses, API discovery and centralized logging."
 sidebar: c8o_sidebar
 permalink: /operating-guide/production-deployment-recommendations/

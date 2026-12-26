@@ -1,7 +1,7 @@
 ---
 title: Convertigo Low Code Programming Guide
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 02/04/2020
+last_updated: 26/12/2026
 summary: "Learn Convertigo in order, from installing Studio and building your first API to front-end development, FullSync and deployment."
 sidebar: c8o_sidebar
 permalink: /programming-guide/

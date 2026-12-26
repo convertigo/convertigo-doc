@@ -1,7 +1,7 @@
 ---
 title: Backend Developers
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 24/12/2026
+last_updated: 26/12/2026
 summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
 sidebar: c8o_sidebar
 permalink: /programming-guide/backend-developers/

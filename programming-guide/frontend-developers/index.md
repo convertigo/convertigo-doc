@@ -1,7 +1,7 @@
 ---
 title: Front-end Developers
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 24/12/2026
+last_updated: 26/12/2026
 summary: "Build an NGX front end in Convertigo Studio with pages, data binding, actions, custom TypeScript and offline FullSync."
 sidebar: c8o_sidebar
 permalink: /programming-guide/frontend-developers/
@@ -763,7 +763,7 @@ Generate the files in the Studio by clicking the "**Build Locally**" button and 
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_build_locally.png" url="images/pguide_img/frontend/pg_guide_front_end_build_locally.png" alt="Build Locally" max-width="500" %}
 
-Don't forget to set the "**Convertigo server endpoint**" (**Application** object in project's treeview) to the Studio or the server URL:
+In the **Application** properties, set **Convertigo server endpoint** to an address the Android device can reach. For Studio on your local network, use the computer's network address, the Studio port and the `/convertigo` path:
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" url="images/pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" alt="Convertigo Server Endpoint" max-width="500" %}
 
@@ -777,7 +777,7 @@ Generate the files in the Studio by clicking the "**Build Locally**" button and 
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_build_locally.png" url="images/pguide_img/frontend/pg_guide_front_end_build_locally.png" alt="Build Locally" max-width="500" %}
 
-Don't forget to set the "**Convertigo server endpoint**" (**Application** object in project's treeview) to the Studio or the server URL:
+In the **Application** properties, set **Convertigo server endpoint** to an address the Android device can reach. For Studio on your local network, use the computer's network address, the Studio port and the `/convertigo` path:
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" url="images/pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" alt="Convertigo Server Endpoint" max-width="500" %}
  

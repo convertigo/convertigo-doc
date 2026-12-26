@@ -1,7 +1,7 @@
 ---
 title: Convertigo Full Sync
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 05/10/2022
+last_updated: 26/12/2026
 summary: "Understand FullSync replication, use PouchDB in Studio or CouchDB in production, and choose how applications read and write offline data."
 sidebar: c8o_sidebar
 permalink: /reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/

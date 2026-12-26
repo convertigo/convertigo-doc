@@ -1,7 +1,7 @@
 ---
 title: Installing Convertigo Studio
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 21/03/2019
+last_updated: 26/12/2026
 summary: "Install Convertigo Studio on Windows, Linux or macOS, complete the setup wizard, and find the local Dashboard and Administration Console."
 sidebar: c8o_sidebar
 permalink: /operating-guide/installing-convertigo-studio/

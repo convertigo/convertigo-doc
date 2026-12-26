@@ -1,5 +1,6 @@
 ---
 title: Build your first REST API
+last_updated: 26/12/2026
 summary: "Create a back-end project in Convertigo Studio, map a GET route to a Sequence, and check its JSON response with curl."
 sidebar: c8o_sidebar
 permalink: /programming-guide/first-rest-api/

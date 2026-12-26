@@ -1,7 +1,7 @@
 ---
 title: Using Convertigo Administration Console
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 17/12/2026
+last_updated: 26/12/2026
 summary: "Configure and monitor Convertigo Server, deploy projects, manage roles, read logs and maintain FullSync databases."
 sidebar: c8o_sidebar
 permalink: /operating-guide/using-convertigo-administration-console/
