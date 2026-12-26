@@ -80,6 +80,9 @@ entries:
     - title: Understanding Convertigo Objects
       url: /programming-guide/understanding-convertigo-objects/
       output: web, pdf
+    - title: Build your first REST API
+      url: /programming-guide/first-rest-api/
+      output: web, pdf
     - title: BackEnd Developers
       url: /programming-guide/backend-developers/
       output: web, pdf

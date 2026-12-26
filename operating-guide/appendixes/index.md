@@ -2,7 +2,7 @@
 title: Operating Guide Appendixes
 keywords: pages, authoring, exclusion, frontmatter
 last_updated: 17/12/2026
-summary: "This chapter contains all appendixes related to the Operating Guide"
+summary: "Look up Convertigo workspace paths, engine property keys, defaults, JDBC drivers and runtime settings."
 sidebar: c8o_sidebar
 permalink: /operating-guide/appendixes/
 ---
@@ -363,11 +363,10 @@ remain plain-text inputs, as before; they are not expected to be pre-encrypted.
 
 property key | description | default value
 --- | --- | --- | ---
-application_server.convertigo.url | Convertigo Server local URL<br>[More information on this parameter](../using-convertigo-administration-console/#Convertigo-Server-local-URL) | http://localhost:18080/convertigo
+application_server.convertigo.url | Convertigo Server local URL<br>[More information on this parameter](../using-convertigo-administration-console/#Convertigo-Server-local-URL) | `http://localhost:18080/convertigo` (Studio), `http://localhost:28080/convertigo` (Server)
 application_server.convertigo.endpoint | Convertigo Server endpoint URL<br>[More information on this parameter](../using-convertigo-administration-console/#Convertigo-Server-endpoint-URL) | 
-application_server.mashup.url | Mashup composer server base URL | http://localhost:18080/convertigo
-document.threading.max_worker_threads | Maximum number of worker threads <br>[More information on this parameter](../using-convertigo-administration-console/#Maximum-number-of-worker-threads) | 100
-convertigo.max_context | Maximum number of contexts <br>[More information on this parameter](../using-convertigo-administration-console/#Maximum-number-of-contexts)| 750
+document.threading.max_worker_threads | Maximum number of worker threads <br>[More information on this parameter](../using-convertigo-administration-console/#Maximum-number-of-worker-threads) | 1000
+convertigo.max_context | Maximum number of contexts <br>[More information on this parameter](../using-convertigo-administration-console/#Maximum-number-of-contexts)| 1500
 convertigo.git.container |  Git repository for projects’s reference objects<br>[More information on this parameter](../using-convertigo-administration-console/#Git-container)| 
 convertigo.xsrf.admin | Enable XSRF protection for Administration Console <br>[More information on this parameter](../using-convertigo-administration-console/#Enable-XSRF-Admin) | true
 convertigo.xsrf.projects | Enable XSRF protection for projects <br>[More information on this parameter](../using-convertigo-administration-console/#Enable-XSRF-Projects)| false
@@ -403,8 +402,7 @@ property key | description | default value
 --- | --- | --- 
 admin.username | Admin username | admin
 admin.password | Admin password encoded | "admin" encoded with PropertyType.PasswordHash
-testplatform.username | Test Platform username (leave it blank for anonymous access) | 
-testplatform.password | Test Platform password | "" encoded with PropertyType.PasswordHash
+anonymous.dashboard | Allow anonymous access to `/dashboard` | `true` in Studio, `false` on a Server
 security.filter | Activate Security Filter with file security_filter.json| false
 user.password.regexp | RegularExpression used to validate password change for Admin accounts | ``^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])[\\w~@#$%^&*+=`|{}:;!.?\\\"()\\[\\]-]{8,20}$``
 user.password.instruction | Instruction in case of RegularExpression failure for password change | must respect at least 1 lowercase, 1 uppercase, 1 digit and between 8-20 characters
@@ -606,6 +604,7 @@ mobile.builder.platform_url|Mobile builder platform URL|  https://build.converti
 
 property key | description | default value
 --- | --- | ---
+fullsync.pouchdb | Use PouchDB for FullSync | `true` in desktop Studio, `false` on a Server
 fullsync.couch.url| Couch DB URL for FullSync| http://127.0.0.1:5984
 fullsync.couch.username| Couch DB username for FullSync| 
 fullsync.couch.password| Couch DB password for FullSync|

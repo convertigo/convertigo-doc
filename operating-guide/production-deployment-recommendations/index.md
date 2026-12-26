@@ -118,9 +118,10 @@ When `hiding_error_information` is `true`, the XML responses also omit the produ
 
 ## Choose what API discovery exposes
 
-`/convertigo/api` publishes the OpenAPI / Swagger definition of the projects deployed on the server, so that client developers can discover them.
+`/convertigo/api/` serves mapped REST operations. OpenAPI definitions are
+available under `/convertigo/openapi` and the Swagger UI uses those definitions.
 
-* If this discovery is not wanted on a public server, restrict `/convertigo/api` at the reverse proxy or ingress level, the same way as the administration console.
+* To restrict discovery while keeping REST operations available, restrict `/convertigo/openapi` and any exposed Swagger UI at the reverse proxy or ingress.
 * Set `hide_product_version_in_api_specs` to `true` (**Main Parameters**) to remove the Convertigo product version from the generated definitions. The version of each project API is kept.
 
 ## Choose which project files are served

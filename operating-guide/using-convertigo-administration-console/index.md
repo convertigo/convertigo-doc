@@ -2,7 +2,7 @@
 title: Using Convertigo Administration Console
 keywords: pages, authoring, exclusion, frontmatter
 last_updated: 17/12/2026
-summary: "This chapter describes several of the actions and configurations possible with the Convertigo engine Administration Console"
+summary: "Configure and monitor Convertigo Server, deploy projects, manage roles, read logs and maintain FullSync databases."
 sidebar: c8o_sidebar
 permalink: /operating-guide/using-convertigo-administration-console/
 ---
@@ -736,9 +736,9 @@ The iOS certificate is linked to the PhoneGap build account. Be aware to configu
 
 ### Full sync
 
-Edit the Full sync parameters in Full sync tab. This tab can be opened by following the procedure [To access a configuration category in the Configuration page](#to-access-a-configuration-category-in-the-configuration-page).
+Open **Config > FullSync**, or follow the procedure [To access a configuration category in the Configuration page](#to-access-a-configuration-category-in-the-configuration-page).
 
-- **Use PouchDB for FullSync (prefer CouchDB for production)** : Enables PouchDB mode for FullSync. For production environments, CouchDB is recommended.
+- **Use PouchDB for FullSync (prefer CouchDB for production)** enables local PouchDB. It is on by default in desktop Studio and off by default on a Server. Use CouchDB for production FullSync.
 - **Couch DB URL for FullSync**: This property defines the URL of the Couch DB server used by Convertigo as the main repository for data replication.
 - **Couch DB username for FullSync**: This property defines the default username used by Convertigo for synchronization operations
 - **Couch DB password for FullSync**: This property defines the default password used by Convertigo for synchronization operations
@@ -1884,7 +1884,7 @@ At the top of the page, available actions are:
 - **View** grants read access,
 - **Config** grants update/configuration rights.
 
-**4**. Optionally configure **Test Platform** mode (**No**, **View**, **Hidden**, **Private**).
+**4**. Choose the Dashboard access level if the user will test requestables. **No**, **View**, **Hidden** and **Private** are the choices next to the Test Platform role. Grant the lowest level that covers their work.
 
 **5**. Click **Add**.
 

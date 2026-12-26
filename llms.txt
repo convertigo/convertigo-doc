@@ -13,6 +13,8 @@ A project contains connectors with transactions (access to data), sequences made
 ## Get started
 
 - [Installing Convertigo Studio]({{ u }}/operating-guide/installing-convertigo-studio/index.md): install, start and update the Studio on Windows, Linux and macOS
+- [First REST API]({{ u }}/programming-guide/first-rest-api/index.md): create a back-end project and Sequence in Studio, map a GET route, and verify JSON with curl
+- [Client SDK and HTTP examples]({{ u }}/reference-manual/convertigo-mbaas-server/convertigo-client-sdk/index.md): call a mapped REST route using JavaScript, or a Sequence using the Angular SDK
 - [General architecture]({{ u }}/programming-guide/general-architecture/index.md): Server, Studio, clients, and how FullSync fits in
 - [Understanding Convertigo objects]({{ u }}/programming-guide/understanding-convertigo-objects/index.md): the back-end and front-end objects of a project
 - [Back-end developers guide]({{ u }}/programming-guide/backend-developers/index.md): connect to REST, SOAP and SQL; build sequences, sources, variables, sessions; test, debug and deploy
@@ -37,7 +39,6 @@ A project contains connectors with transactions (access to data), sequences made
 - [FullSync architecture]({{ u }}/reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/index.md): synchronization, filtered replication, views and queries, access from the device and from the server, users and groups
 - [FullSync objects]({{ u }}/reference-manual/convertigo-objects/fullsync/index.md): connector, design documents, listeners and transactions
 - [FullSync actions]({{ u }}/reference-manual/convertigo-objects/mobile-application/ngx-components/fullsync-action-components/index.md): sync, read, write and query a local database from a page
-- [Client SDK]({{ u }}/reference-manual/convertigo-mbaas-server/convertigo-client-sdk/index.md): call Convertigo and FullSync from another application
 
 ## Deploy
 

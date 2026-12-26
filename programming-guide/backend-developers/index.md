@@ -755,6 +755,8 @@ The changes written by a transaction of the server do not run the listeners.
 
 ### Optionally expose Services as RESTful services
 
+Start with [Build your first REST API](../first-rest-api/) for a small example you can run in Studio.
+
 **Goal:** give another application a REST API, with its own paths, HTTP methods, status codes and an OpenAPI definition, on top of your Sequences.
 
 You do not need this for a Convertigo front end, which calls Sequences directly. Use it when the caller is another application, a partner or an API gateway.
@@ -773,7 +775,7 @@ The API is then available on the server at `/convertigo/api`, followed by the pr
 
 #### Creating the API
 
-1. Create the Sequences. Leave their **Accessibility** to *Private*: they can be called through the API, and not directly by their name. See [Private requestables](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#private-requestables-847).
+1. Create the Sequences. Leave their **Accessibility** to *Private*: they can be called through the API, and not directly by their name. See [Private requestables](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#calling-private-requestables-847).
 2. Right-click the project, choose **New > URL mapper**, and set its **Path prefix**. The paths are shared by all the projects of a server, so choose a prefix that no other project uses, with a version number.
 3. Add a **PathMapping** for each path, and set its **Mapping path**. A path variable such as `{id}` goes to the variable of the same name in the Sequence.
 4. Add an operation to each path (**GetOperation**, **PostOperation**, **PutOperation**, **DeleteOperation**…) and select the Sequence in its **Target requestable** property.
@@ -857,11 +859,11 @@ To ask for a user name and a password:
 
 ```bash
 curl -i "$API/my-orders"                  # 401
-curl -i -u demo:secret "$API/my-orders"   # 200
+curl -i --user demo "$API/my-orders"   # 200
 ```
 
 {{site.data.alerts.important}}
-The third step is the one that protects the Sequence. Without it, the operation runs for everybody, even with a wrong password.
+Set **Authenticated context required** on each Sequence that needs authentication. The authentication object handles the credentials for those Sequences.
 {{site.data.alerts.end}}
 
 By default, the session ends after each call (**Terminate session** property of the operation), so the caller sends its credentials each time.
@@ -924,6 +926,7 @@ This script deploys `OrdersAPI.car`, the project of the [REST API example](#exam
 ```bash
 #!/usr/bin/env bash
 # Usage: C8O_PASSWORD=... ./deploy-and-test.sh OrdersAPI.car
+# Requires Bash, curl and Python 3.
 set -euo pipefail
 CAR=$1
 C8O_URL=${C8O_URL:-http://localhost:28080/convertigo}
@@ -945,7 +948,12 @@ printf %s "$C8O_PASSWORD" | admin engine.Authenticate \
 admin projects.Deploy -F "file=@$CAR" | grep 'successfully deployed'
 
 # 3. test
-curl -sS --fail "$C8O_URL/api/orders-api/v1/orders/1001" | grep '"customer": "Smith"'
+curl -sS --fail "$C8O_URL/api/orders-api/v1/orders/1001" | python3 -c '
+import json, sys
+order = json.load(sys.stdin).get("order", {})
+if order.get("customer") != "Smith":
+    sys.exit("Unexpected order response")
+'
 echo "Deployed and tested"
 ```
 
