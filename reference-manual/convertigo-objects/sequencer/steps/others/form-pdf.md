@@ -13,7 +13,7 @@ topnav: topnavobj
 ---
 ##### *Generate a PDF with dynamic data in it.*
 
-The ***PDF form step*** allows you to generate a PDF. You can use a tool such as PDFescape to make your PDF dynamic. You can use a complex containing elements to add dynamic values in your PDF. The elements names must be the name of your fields, then add its values.
+The ***PDF form step*** allows you to generate a PDF. You can use a tool such as [PDFescape](https://www.pdfescape.com/open/?expired) to make your PDF dynamic. You can use a complex containing elements to add dynamic values in your PDF. The elements names must be the name of your fields, then add its values.
 
 The template file path can be either relative or absolute :
 

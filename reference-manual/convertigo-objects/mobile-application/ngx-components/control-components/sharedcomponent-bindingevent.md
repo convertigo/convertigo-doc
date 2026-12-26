@@ -17,7 +17,7 @@ This component stands for Angular's event binding.
 
 It helps defining an event a shared component may emit.
 
-For more information: Event binding
+For more information: [Event binding](https://angular.io/guide/event-binding)
 
 
 Property | Type | Category | Description
