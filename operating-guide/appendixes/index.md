@@ -1,7 +1,7 @@
 ---
 title: Operating Guide Appendixes
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 17/12/2026
+last_updated: 26/12/2026
 summary: "Look up Convertigo workspace paths, engine property keys, defaults, JDBC drivers and runtime settings."
 sidebar: c8o_sidebar
 permalink: /operating-guide/appendixes/
@@ -88,115 +88,23 @@ _cems.user_workspace_path= < absolute_path_to_the_convertigo_workspace_directory
 
 If you are installing Convertigo Studio with installation package (on Windows), the Eclipse workspace path is configurable after installation at the Studio’s first start.
 
-If you are installing Convertigo Server with installation packages (on Windows or on Linux/Tomcat), the Convertigo workspace path is configurable through the installation wizard.
-
-If you are installing convertigo with war file, the Convertigo workspace can be specified, but it depends on the Operating System and the Application Server. Refer to the appropriate installation documentation depending on the Operating System and the Application Server.
+For a Server installed from a WAR or Docker image, see [Setting the Server workspace](#updating-convertigo-workspace).
 
 ### Updating Convertigo workspace
 
-It is possible to update the Convertigo workspace directory after installation, depending on the Operating System and the Application Server. See the appropriate installation documentation depending on the Operating System and the Application Server, or find below other cases.
-
-#### Linux + Websphere configuration
-
-If you are using WebSphere application server, and if you want to change the workspace directory after Convertigo installation, the Convertigo workspace can be specified in WebSphere console.
-
-In left menu, expand **Java and Process management > Process definition** and select **Java Virtual Machine**. Then, edit **Generic JVM arguments** to add:
-
-*-Dconvertigo.cems.user_workspace_path= < absolute_path_to_the_workspace_directory>*
-
-You have to restart WebSphere server for Convertigo to use the new workspace location.
+For a standalone Tomcat, set `-Dconvertigo.cems.user_workspace_path` before
+starting the service. In Docker, mount the workspace volume at `/workspace`.
+See [Installing Convertigo Server](../installing-convertigo-server/#convertigo-workspace)
+for the backup and migration steps.
 
 ## Connector monitoring windows
 
-Two windows are connector monitors: the Legacy connector monitor and the HTML connector monitor.
-
-This section presents both windows as well as the requirements needed for displaying these windows on several server environments:
-
-### Presentation of the connector monitoring windows
-
-Convertigo Server includes two connector monitoring windows:
-
-#### Legacy connector monitor
-
-The Legacy connector monitor is a window that is used for monitoring the screens that are reached by the legacy connectors. It displays a graphical rendering of the legacy connectors currently in use in the active contexts of the Convertigo Server.
-
-It is not instantiated by default after a Convertigo Server installation and has to be activated.
-
-#### HTML connector monitor
-
-The HTML connector monitor is a window that is used for monitoring the pages that are reached by the HTML connectors. It displays a graphical rendering of the HTML connectors currently in use in the active contexts of the Convertigo Server.
-
-It is a necessary tool for the HTML connector to work in Convertigo Server. It is not always visible but it always exists after a Convertigo Server installation (using the Windows installer of the Linux installation file).
- 
-{{site.data.alerts.note}}
-Find more information about the activation and display of both connector monitoring windows in <a href="#activate-the-connector-monitors-on-a-windows-based-system">Activate the connector monitors on a Windows-based system</a> and <a href="#activate-the-connector-monitors-on-a-linux-based-system">Activate the connector monitors on a Linux-based system</a>
-{{site.data.alerts.end}}
-
-### Activate the connector monitors on a Windows-based system
-
-This section presents the common configuration to perform on Windows installed Convertigo Server before activating each of the monitors:
-
-- Interaction with desktop
-- HTML connector monitor display
-- Legacy connector monitor display
-
-#### Interaction with desktop
-
-After installing a Convertigo Server on a Windows operating system, the Convertigo Server is installed as a service. To be able to display the connector monitors, the service has to be authorized to interact with the desktop.
-
-**_Activate service’s interaction with desktop on Windows_**
-
-1 Open the properties window of the Convertigo Server service:
-{% include image.html file="guide_img/apendixes_winbased1.jpg" caption="Figure A - 1: Convertigo Server service properties" %}
-
-2 You can also find a shortcut icon in Windows taskbar, named Convertigo Server. 
-Right-click on this icon and select Configure... option:
-{% include image.html file="guide_img/apendixes_winbased2.jpg" caption="Figure A - 2: Convertigo Server Tomcat Configurator" %}
-
-3 Switch to the Log On tab:
-{% include image.html file="guide_img/apendixes_winbased3.jpg" caption="Figure A - 3: Log On tab of Convertigo service properties" %}
-
-4 Check the Allow service to interact with desktop option:
-{% include image.html file="guide_img/apendixes_winbased4.jpg" caption="Figure A - 4: Activation of the desktop interaction on the Log On tab of Convertigo service properties" %}
-
-5 Click on the OK button to validate the option and close the window. 
-
-You may have to restart the service for the property to be completely taken into account.
-
-#### HTML connector monitor display
-
-Now that the service is authorized to interact with the desktop, any transaction execution using an HTML connector displays the HTML connector monitor.
-
-Depending on Windows version, the monitor can appear directly on the desktop or popup indicates that the program wants to display a message. While accessing this message, the HTML connectors monitor appears:
-{% include image.html file="guide_img/apendixes_winbased5.jpg" caption="Figure A - 5: HTML connector monitor" %}
-
-Every context that will use an HTML connector will the be displayed in the same monitor, added in a new a tab:
-{% include image.html file="guide_img/apendixes_winbased6.jpg" caption="Figure A - 6: Several contexts in HTML connector monitor" %} 
-
-This window must never be closed as it would cause Convertigo Server to be killed.
-
-#### Legacy connector monitor display
-
-To display this monitor, an option has to be configured in the Administration Console Configuration page, see [Real-time activity monitoring](../using-convertigo-administration-console/#real-time-activity-monitoring).
-
-After restarting the server, the Legacy connector monitor will appear next to the HTML connector monitor:
-{% include image.html file="guide_img/apendixes_winbased7.jpg" caption="Figure A - 7: Legacy connector monitor" %}
-
-Every context that will use a legacy connector will the be displayed in the same monitor, next to others:
-{% include image.html file="guide_img/apendixes_winbased8.jpg" caption="Figure A - 8: Several contexts in Legacy connector monitor" %} 
-
-{{site.data.alerts.important}}This window must never be closed as it would cause Convertigo Server to be killed.{{site.data.alerts.end}}
-
-### Activate the connector monitors on a Linux-based system
-
-After installing a Convertigo Server on a Linux operating system, the HTML connector monitor is automatically instantiated in an XVNC.
-
-To display the HTML connector monitor, you can directly launch a VNC player on port 5903.
-
-To display the Legacy connector monitor, an option has to be configured in the Administration Console Configuration page, see "Real-time activity monitoring".
-
-After restarting the server, the Legacy connector monitor will appear next to the HTML connector monitor:
-{{site.data.alerts.important}}These windows must never be closed as it would cause Convertigo Server to be killed.{{site.data.alerts.end}}
+**Config > Real-time Activity Monitoring** contains the settings for legacy
+connector monitoring. The graphical monitor needs an available graphical display
+on the server. `connectors.monitoring` is read at engine startup, so restart the
+engine after changing it. For a server without a desktop session, use
+`document.log.screen_dumps` with the context logger at `INFO` while investigating
+an issue. This adds the connector's screen text to the logs.
 
 ## Differences between Convertigo Server and Convertigo Cloud in Administration Console
 
@@ -379,17 +287,13 @@ property key | description | default value
 convertigo.product_version_check | Product version check | true
 allow_xml_project_loading | Allow loading projects stored in the legacy XML format; when disabled only the YAML project format (c8oProject.yaml) is accepted<br>[More information on this parameter](../using-convertigo-administration-console/#Allow-XML-project-loading) | false
 document.threading.use_stop_method | Use the Java Thread.stop() method in order to finish threads (not to be used) | false
-linux.xvnc.launch | (Linux only) Launch Xvnc server using DISPLAY environment variable at startup | true
-linux.xvnc.depth | (Linux only) Depth parameter for the Xvnc, default is 16 | 16
-linux.xvnc.geometry | (Linux only) Geometry parameter for Xvnc | 320x240
-migration.3.0.0 | Migration 3.0.0 ? | false
 pool.manager.timeout | Time allowed for pool management task in seconds (-1 for disable) | -1
 projects_data.compatibility_mode | Enable the compatibility mode for projects data (required for JSP usage); engine restart required | false
 sequence.steps.use_same_jsession | Use same JSESSIONID for sequences and steps | true
 soap.request.add_xml_encoding_charset | Add XML encoding charset for SOAP requests | false
 throw_http_500 | Throw HTTP 500 in case of unrecoverable servlet error | false
 hiding_error_information | Hide detailed information in case of unrecoverable servlet error | false
-throw_http_500.soap_fault | Throw HTTP 500 in case of SOAP fault | false
+throw_http_500.soap_fault | Return HTTP 500 for a SOAP fault | true
 update.steps | update.steps | false
 crypto.passphrase | Cryptographic services passphrase | A8dkLmsdfkKze0e34FGh
 project.zip_backup_old | Automatically performs a dated zip backup of replaced projects | false

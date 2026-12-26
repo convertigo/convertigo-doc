@@ -1,7 +1,7 @@
 ---
 title: Installing Convertigo Server
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 10/12/2026
+last_updated: 26/12/2026
 summary: "Install Convertigo Server from a WAR or Docker image, keep its workspace, configure FullSync, and prepare a production deployment."
 sidebar: c8o_sidebar
 permalink: /operating-guide/installing-convertigo-server/
@@ -33,10 +33,16 @@ runtime generation matching the Convertigo release:
   Use the matching 8.4 WAR rather than deploying it unchanged on Tomcat 11.
 {% endif %}
 
-The official Docker image includes its matching runtime. These requirements
-apply when deploying the WAR to a separately managed Tomcat.
+The 8.4 WAR is compiled for Java 17. The official images already include
+Temurin Java 25 with Tomcat 9 for 8.4 and Tomcat 11 for 8.5.
 
-The war file, convertigo-X.Y.Z.war, is available on [https://github.com/convertigo/convertigo/releases](https://github.com/convertigo/convertigo/releases)
+1. Download the matching WAR from the [Convertigo releases](https://github.com/convertigo/convertigo/releases).
+2. Set `-Dconvertigo.cems.user_workspace_path` to an absolute, persistent
+   directory writable by the Tomcat service account.
+3. Deploy the file as `convertigo.war` under the Tomcat `webapps` directory to
+   use the `/convertigo` context. Start Tomcat and open `/convertigo/admin/`
+   on its HTTP port. Check the [health probe](../administration-api/#health-probe)
+   before deploying a project.
 
 You can use java options to parameter Convertigo at run time.
 
@@ -90,6 +96,11 @@ In **Config > FullSync**, set the CouchDB username and password. If you also
 want to edit the URL there, supply it in the console instead of `JAVA_OPTS`.
 For local tests, you can activate **Use PouchDB for FullSync (prefer CouchDB for
 production)** or set `-Dconvertigo.engine.fullsync.pouchdb=true` at startup.
+{% if doc_major == 8 and doc_minor < 5 %}
+Allow Internet access when enabling PouchDB for the first time in the 8.4 image.
+{% else %}
+The 8.5 image includes the PouchDB server bundle for offline setup.
+{% endif %}
 [FullSync architecture](../../reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/#full-sync-underlying-technology)
 explains the two choices.
 
@@ -108,14 +119,19 @@ Projects are deployed in the Convertigo workspace, a simple file system director
 ```shell
 $ docker run --name C8O -v "$PWD:/workspace" -d -p 28080:28080 convertigo
 ```
-You can share the same workspace by all Convertigo containers. In this case, when you deploy a project on a Convertigo container, it will be seen by others. This is the best way to build multi-instance load balanced Convertigo server farms.
-
+For a multi-instance deployment with a shared workspace, mount the same
+workspace in each replica. See [Instances sharing a workspace](../using-convertigo-administration-console/#instances-sharing-a-workspace)
+for the synchronization setting, shared storage requirements and changes that
+are propagated.
 
 #### Migrate from an earlier version of Convertigo
 
-* Stop the container to perform a backup. And just back the workspace directory. This will backup all the projects definitions and some project data.
-* Start a new Convertigo docker container mapping the workspace
-* All the workspace (projects) will be automatically migrated to the new Convertigo  version
+1. Stop writes to the old workspace and back it up with any external databases
+   used by your projects.
+2. Start the new version with a copy of the workspace. Convertigo checks and
+   migrates projects at startup where needed.
+3. Check project loading, test the applications against the new version and
+   keep the original workspace backup for rollback.
 
 #### Security
 
@@ -185,8 +201,7 @@ volumes:
 ```
 
 Run `docker compose up -d` from the directory containing the file. Open
-<http://localhost:28080/convertigo/admin/> when the engine is ready. `docker compose
-stop` stops this local server and keeps its workspace volume.
+<http://localhost:28080/convertigo/admin/> when the engine is ready. `docker compose stop` stops this local server and keeps its workspace volume.
 
 ### Use Convertigo with kubernetes
 
@@ -225,98 +240,14 @@ from 8.4.9, each upgrade builds `JAVA_OPTS` from the values (`additionalJavaOpts
 
 #### Custom Kubernetes manifests
 
-Kubernetes objects are represented in the Kubernetes API, and can be used with file in ***.yaml*** format.
-For a Kubernetes deployment, we need to create a ***deployment.yaml*** file which include all information about the application.
+Use the [Convertigo chart's workload template](https://github.com/convertigo/convertigo-helm/blob/master/stable/convertigo/templates/C8Odeployment.yaml)
+as the reference for a custom deployment. It uses `apps/v1`, matches the workload
+selector to the Pod labels, mounts the persistent workspace at `/workspace` and
+serves HTTP on port `28080`.
 
-Here is an example of Convertigo deployment file on AKS (Azure Kubernetes Service):
-
-```yaml
-apiVersion: apps/v1beta1
-kind: StatefulSet
-metadata:
- name: convertigo-site
-spec:
- serviceName: c8o-front-site
- replicas: 1
- updateStrategy:
-   type: RollingUpdate
- template:
-   metadata:
-     labels:
-       app: convertigo-site
-     annotations:
-       version: '1.0'
-       hash: '123654988765'
-   spec:
-     containers:
-     - name: convertigo-container-site
-       image: convertigo/convertigo:latest-aks
-       imagePullPolicy: Always
-       volumeMounts:
-       - mountPath: "/workspace"
-         name: c8o-workspace-volume-site
-       ports:
-       - containerPort: 28080
-       env:
-       - name: MY_POD_NAME
-         valueFrom:
-           fieldRef:
-             fieldPath: metadata.name
-       - name: JAVA_OPTS
-         value: "
- -XX:+UseG1GC
- -Dconvertigo.engine.billing.enabled=true
- -Dconvertigo.engine.billing.persistence.jdbc.password=n188jF28H8OfTSj1rXwexbz7AuWK8F9pi1WGbx4ofjI=
- -Dconvertigo.engine.billing.persistence.jdbc.username=analytics
- -Dconvertigo.engine.billing.persistence.jdbc.url=jdbc:mysql://my-sql-mysql.default.svc.cluster.local:3306/c8oAnalytics
- -Dconvertigo.engine.billing.google.analytics.id=ga
- -Dconvertigo.engine.billing.google.enabled=true
- -Dconvertigo.engine.log4j.appender.CemsAppender.File=/workspace/logs/MY_POD_NAME/engine.log
- -Dconvertigo.engine.fullsync.couch.username=site
- -Dconvertigo.engine.fullsync.couch.password=site_couch_password
- -Dconvertigo.engine.fullsync.couch.url=http://cdb-fullsync-svc-couchdb:5984
- -Dconvertigo.engine.fullsync.couch.prefix=site_couch_prefix
- -Dconvertigo.engine.project.zip_backup_old=false
- -Dconvertigo.engine.delegate.url=https://c8ocloud.convertigo.net/convertigo/projects/C8oCloudKubernetes/.json?__sequence=Delegate\\&url=https://site.convertigo.net/convertigo/delegate
- -Dconvertigo.engine.admin.username=admin
- -Dconvertigo.engine.admin.password=adminpassword
- -Dconvertigo.cloud.customer_name=site
- -Djava.rmi.server.hostname=localhost
- -Dcom.sun.management.jmxremote.port=9010
- -Dcom.sun.management.jmxremote.rmi.port=9010
- -Dcom.sun.management.jmxremote.authenticate=false
- -Dcom.sun.management.jmxremote.ssl=false"
-     volumes:
-     - name: c8o-workspace-volume-site
-       persistentVolumeClaim:
-         claimName: c8o-volume-claim-site
----
-apiVersion: v1
-kind: Service
-metadata:
- name: c8o-front-site
-spec:
- externalTrafficPolicy: Local
- type: NodePort
- ports:
- - port: 80
-   targetPort: 28080
- selector:
-   app: convertigo-site
----
-
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
- name: c8o-volume-claim-site
-spec:
- accessModes:
-   - ReadWriteMany
- storageClassName: c8o-volume-storage-class
- resources:
-   requests:
-     storage: 1Gi
-```
-{{site.data.alerts.note}}
-You can add in value JAVA_OPT all convertigo options defined <a href="../appendixes/#list-of-convertigo-java-system-properties">on this link.</a>
-{{site.data.alerts.end}}
+Configure the startup probe to check that the engine is started and its projects
+are loaded. The [health probe](../administration-api/#health-probe) returns the
+status of each component in the response body. Match readiness to the session
+store and project startup requirements of your deployment. Keep administration
+access and public origins consistent with the
+[production deployment recommendations](../production-deployment-recommendations/).

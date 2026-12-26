@@ -1,5 +1,6 @@
 ---
 title: Convertigo Client SDK and HTTP examples
+last_updated: 26/12/2026
 summary: "Call a Convertigo REST route with JavaScript fetch, call a Sequence with the Angular Client SDK, and find the FullSync API."
 sidebar: c8o_sidebar
 permalink: /reference-manual/convertigo-mbaas-server/convertigo-client-sdk/
@@ -52,6 +53,12 @@ different origin, configure [the Convertigo server's allowed origins](../../../o
 The published `c8osdkjs` 2.2.3 archive is a legacy package. Its declared
 CommonJS entry point is missing from the archive. Use the REST example for
 plain JavaScript, or the Angular SDK below for an Angular application.
+
+<a id="installation-guide"></a>
+<a id="angular"></a>
+<a id="programming-guide"></a>
+<a id="initializing-and-creating-a-c8o-instance-for-an-endpoint"></a>
+<a id="calling-a-convertigo-requestable"></a>
 
 ## Angular: call a Sequence with the Client SDK
 
@@ -121,6 +128,8 @@ Start the Angular project with `npm start`, open the address it prints and click
 **Call Hello**. The page displays `Hello from Convertigo`. If your server uses an
 explicit list of allowed origins, add the Angular dev server's origin to it.
 
+<a id="calls-parameters"></a>
+
 ### Calls with parameters
 
 Use `.MySequence` to call a Sequence in the SDK endpoint's project.
@@ -136,12 +145,36 @@ The [orders example](../../../programming-guide/backend-developers/#example-an-o
 shows how to build `GetOrder`. Direct SDK calls require the Sequence to allow
 execution by name with the caller's access rights.
 
+### Using the local cache
+
+The SDK can store a Sequence response on the device. This example asks for a
+cached response first and sets its time to live to five minutes:
+
+```typescript
+import { C8oLocalCache, Priority } from "c8osdkangular";
+
+const cache = new C8oLocalCache(Priority.LOCAL, 5 * 60 * 1000);
+const order = await sdk.callJsonObject(".GetOrder", {
+  id: "1001",
+  [C8oLocalCache.PARAM]: cache,
+}).async();
+```
+
+When the device can reach the server, `Priority.SERVER` requests a new response
+first. The variable values are part of the cache key.
+
+<a id="using-the-full-sync"></a>
+
 ## Using FullSync
 
 The Angular SDK uses `fs://` requestables for local database operations. Start
 with [the FullSync front-end guide](../../../programming-guide/frontend-developers/#using-fullsync-in-convertigo-front-end)
 to set up the server database and its permissions. A locally stored document can
 be read offline after it has been replicated to the device.
+
+<a id="replicating-full-sync-databases"></a>
+
+### Pull data and read it locally
 
 For a project with an `orders` FullSync connector, use the same initialized
 `C8o` instance, after signing in if the connector requires authentication:
@@ -154,6 +187,13 @@ console.log(orders);
 
 Use `fs://orders.get` to read one document, `fs://orders.post` to write locally,
 `fs://orders.view` to query a named view, and `fs://orders.replicate_push` to send
-local changes back. See [FullSync architecture](../convertigo-full-sync-architecture/)
-and the [Angular SDK API and examples](https://github.com/convertigo/c8osdk-angular)
-for local caching, replication progress, live queries and change listeners.
+local changes back. Listen for replication progress with the SDK's `progress()`
+callback. To keep a list up to date, pass `C8o.FS_LIVE` and a string query ID to
+its local request and use the SDK response callback. Stop updates with
+`cancelLive(id)` when the view closes.
+
+## API reference
+
+See [FullSync architecture](../convertigo-full-sync-architecture/) and the
+[Angular SDK API and examples](https://github.com/convertigo/c8osdk-angular) for
+additional settings, replication progress and FullSync change listeners.
