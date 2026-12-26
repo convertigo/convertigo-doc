@@ -3,7 +3,7 @@ layout: page
 title: FullSync connector
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/fullsync/fullsync-connector/
-metadesc: Establishes connections to the NoSQL CouchDB database for FullSync.    FullSync Connector enables reading and writing from the CouchDB database server
+metadesc: Establishes connections to the NoSQL CouchDB database for FullSync.    A FullSync connector uses the FullSync database service configured in the engin
 ObjGroup: FullSync
 ObjCatName: 
 ObjName: FullSync connector
@@ -13,7 +13,7 @@ topnav: topnavobj
 ---
 ##### Establishes connections to the NoSQL CouchDB database for FullSync.
 
-FullSync Connector enables reading and writing from the CouchDB database server configured for this Server. The CouchDB server access has to be configured in the engine settings. The FullSync connector supports several types of FullSync transactions to interact with the database. A standard process for using FullSync would be :
+A FullSync connector uses the FullSync database service configured in the engine settings. The connector name is also the database name. The database parameter of an inherited CouchDB transaction cannot select a different database on this connector. One way to use FullSync is:
 
 - Having a Sequence to call some back end data source and read data
 - Use the FullSync Connector to write data to the CouchDB server by using a PostBulkDocuments or a PostDocument transaction
@@ -26,11 +26,11 @@ FullSync Connector enables reading and writing from the CouchDB database server 
 
 Property | Type | Category | Description
 --- | --- | --- | ---
-Anonymous Replication | FullSyncAnonymousReplication | standard | Allow or deny pull synchronization for a non authenticated session.<br/>This property can be `allow` and anonymous user (no authenticated user) can pull replicate the FullSync database. The property can be `deny` and an authenticated user session is mandatory for pull synchronization.
+Anonymous Replication | FullSyncAnonymousReplication | standard | Controls whether an unauthenticated client can pull documents.<br/>`deny` (the default for new connectors) requires authentication. `allow` permits anonymous pull for documents visible to that client. **Replication Access** and document access rules still apply.
 Comment | String | standard | Describes the object comment to include in the documentation report.<br/>This property generally contains an explanation about the object.
-JSON use type attributes  | boolean | standard | Defines if the XML to JSON converter handle **type** attribute to build JSON type.<br/>With this property true, the **type** attribute of the complex element is used to build jSON content to match that type. Types can be:<br/><br/>- object<br/>- array<br/>- string<br/>- boolean<br/>- null<br/>- integer<br/>- long<br/>- double<br/>- float<br/><br/>Without this 'type' attribute, the element is converted in the same way as the **false** value. You may use this setting to be sure that Complex jSON structures a preserved when you post them to the FullSync Connector.
+JSON use type attributes  | boolean | standard | Preserves type information when converting between CouchDB JSON and transaction XML.<br/>With `true` (default), Convertigo adds `type` attributes when converting a JSON response to XML. It also reads these attributes when converting XML variables to JSON, for example to distinguish an array, a string, a number, a boolean or `null`.<br/><br/>The types are `object`, `array`, `string`, `boolean`, `null`, `integer`, `long`, `double` and `float`. Keep this option to preserve complex JSON structures when you post them to the connector.
 Replication Access | FullSyncReplicationAccess | standard | Allow bidirectional replication, pull only, or deny client access through the FullSync replication endpoint.<br/>With `allow` (default), the clients (PouchDB, Couchbase Lite) can pull and push documents through the `/fullsync/` endpoint, according to the documents ACL.<br/><br/>With `pullOnly`, clients can pull documents and attachments according to the documents ACL, but cannot push document creations, updates or deletions. Replication checkpoints (`_local` documents) remain writable so that synchronization can resume.<br/><br/>With `deny`, the database is only used by the server: it stays available to the transactions of this connector, but it is not reachable through the `/fullsync/` endpoint (the administration FullSync tools keep their access).<br/><br/>This property does not restrict server-side connector transactions or the administration FullSync tools. The **Anonymous Replication** property still controls whether an unauthenticated session can pull documents.<br/><br/>When several connectors use the same database, the most restrictive setting applies: `deny` overrides `pullOnly`, which overrides `allow`. Restrictions on anonymous replication are combined independently.
-Secure Database | boolean | standard | Defines if the Database need authentication for direct CouchDB access.<br/>If true, Convertigo will automatically configure the CouchDB Database with a _security document to deny anonymous direct access to CouchDB.
-Billing Java class | String | expert | Defines the Java class name executed for billing pruposes.<br/>Convertigo supports a plugin architecture offering billing functionalities. Set the name of the billing class to be called by Convertigo for billing purposes.
+Secure Database | boolean | standard | Adds the `admin` role to the CouchDB database security settings.<br/>During project synchronization, this option adds the `admin` role to both `admins.roles` and `members.roles` in the named CouchDB database's `_security` document. CouchDB then denies anonymous direct access to this database. Other configured members remain in place. The default is `false`. Configure client replication separately on the FullSync connector.
+Billing Java class | String | expert | Sets the Java class used for billing.<br/>Enter the fully qualified name of an `AbstractBiller` implementation with a public no-argument constructor, available to the engine.
 Carioca authentication | boolean | expert | Defines whether the connector requires a Carioca authentication.<br/>Set to `true` if you require that only Carioca-authenticated users be able to use this connector.
-End transaction | String | expert | Defines the transaction to execute before removing the context.<br/>When a Convertigo context is removed, the specified "End transaction" is executed. Place in this transaction any clean up code, for example a Logout transaction.
+End transaction | String | expert | Selects a cleanup transaction to run when the server removes a context.<br/>When a context ends in server mode, Convertigo runs this transaction for each connector the context opened and that has an end transaction configured. Use it for cleanup such as closing a remote application session.

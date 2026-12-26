@@ -25,7 +25,7 @@ Animation (enter) | Animation to use when the toast is presented. ((baseEl: any,
 Animation (leave) | Animation to use when the toast is dismissed. ((baseEl: any, opts?: any) => Animation).
 Close button text | Text to display in the close button.
 Color | Specifies ionic color.
-Css classes | Additional classes for custom styles. Type: string | string[]
+Css classes | Additional classes for custom styles. Type: string &#124; string[]
 Duration | Defines the toast's duration in milliseconds.
 Header | Defines the toast's header.
 Html Attributes | Additional attributes to pass to the toast. Type: { [key: string]: any }

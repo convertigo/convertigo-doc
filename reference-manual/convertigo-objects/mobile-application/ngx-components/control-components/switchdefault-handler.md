@@ -3,7 +3,7 @@ layout: page
 title: SwitchDefault Handler
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/mobile-application/ngx-components/control-components/switchdefault-handler/
-metadesc: Defines a  SwitchDefault Handler .    A  SwitchDefault Handler  may be added inside a  SwitchAction .  It helps defining actions to be executed for th
+metadesc: Defines a  SwitchDefault Handler .    A  SwitchDefault Handler  may be added inside a  SwitchAction .  Runs when no case matches. It can also run when
 ObjGroup: Controls
 ObjCatName: control-components
 ObjName: UIActionCaseDefaultEvent
@@ -13,7 +13,7 @@ topnav: topnavobj
 ---
 ##### Defines a <i>SwitchDefault Handler</i>. <br/>
 
- <p>A <i>SwitchDefault Handler</i> may be added inside a <i>SwitchAction</i>.</p><p>It helps defining actions to be executed for the default case.</p>
+ <p>A <i>SwitchDefault Handler</i> may be added inside a <i>SwitchAction</i>.</p><p>Runs when no case matches. It can also run when a matching case passes through to this handler.</p>
 
 Name | Description 
 --- | ---

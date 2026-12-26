@@ -20,5 +20,5 @@ Name | Description
 Case value | Defines the case's value.
 Comment | Describes the object comment to include in the documentation report.  <p>This property generally contains an explanation about the object.</p>
 Is active | Defines whether the component is active.
-Passthrough | Specifies whether case should continue with next sibling ones until passthrough is false.
+Passthrough | Runs the next enabled case in order after this case matches, even if the next case's value differs.  <p>The chain continues until a case has this setting off. If the last case still passes through, it also runs the default handler when one is present.</p>
 

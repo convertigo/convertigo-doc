@@ -29,7 +29,6 @@ Link filename | This property instructs browsers to download a URL instead of na
 Link relationship | Specifies the relationship of the target object to the <i>URL</i>. The value is a space-separated list of HTML <a href='https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types'>link types</a>.
 Link target | Specifies where to display the <i>URL</i>.
 Mode | Specifies ionic mode.
-Selected | If set to 'true' this tab button will be selected.
 Comment | Describes the object comment to include in the documentation report.  <p>This property generally contains an explanation about the object.</p>
 Identifier | Defines the component identifier.
 Is active | Defines whether the component is active.

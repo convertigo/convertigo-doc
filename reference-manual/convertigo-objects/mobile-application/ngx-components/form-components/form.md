@@ -3,7 +3,7 @@ layout: page
 title: Form
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/mobile-application/ngx-components/form-components/form/
-metadesc: form    Defines a  Form  component.  As the standard HTML  &lt;form&gt;  this component is used to collect user inputs, but it acts as a reactive form
+metadesc: Collects input in an Angular template-driven form.    A  Form  generates an HTML  &lt;form&gt; . Configure the  Control name  on its supported inputs,
 ObjGroup: Forms
 ObjCatName: form-components
 ObjName: UIForm
@@ -11,9 +11,9 @@ ObjClass: com.twinsoft.convertigo.beans.ngx.components.res.UIForm
 ObjIcon: /images/beans/ngx/components/dynamic/images/uiform_32x32.png
 topnav: topnavobj
 ---
-form <br/>
+Collects input in an Angular template-driven form. <br/>
 
- <p>##### Defines a <i>Form</i> component.</p><p>As the standard HTML <code>&lt;form&gt;</code> this component is used to collect user inputs, but it acts as a reactive form based on the Angular 2’s form library.</p><p><strong><u>Note:</u></strong> Every form's inputs such as <i>Text Input</i>, <i>Select Option</i>, <i>Toggle Button</i>,... should be added under a <i>Generic Item</i> to work properly in form.</p><p>For more information: <a href='https://angular.io/guide/reactive-forms' target='_blank'>Reactive Forms</a>.</p>
+ <p>A <i>Form</i> generates an HTML <code>&lt;form&gt;</code>. Configure the <i>Control name</i> on its supported inputs, such as a <i>Text Input</i> or <i>Toggle</i>, so each value has a name in the form.</p><p>Set the form's <i>Identifier</i> to access the Angular <code>ngForm</code> reference. For example, with the identifier <code>orderForm</code>, use <code>orderForm.value</code> for the form data and <code>orderForm.valid</code> for its validation state.</p><p>For more information: <a href='https://angular.dev/guide/forms/template-driven-forms' target='_blank'>Template-driven forms</a></p>
 
 Name | Description 
 --- | ---

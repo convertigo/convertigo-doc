@@ -20,6 +20,6 @@ Name | Description
 Attr name | Defines the attribute name.
 Attr value | Defines the attribute value.
 Comment | Describes the object comment to include in the documentation report.  <p>This property generally contains an explanation about the object.</p>
-Event throttle time | Defines the throttle time in ms to be applied. If set it will overrides NgxApp event's throttle time.
+Event throttle time | Overrides the app's throttle delay for this attribute in milliseconds.  <p>The attribute must match an entry in the app's <i>Throttled events</i>. Leave the value empty to use that entry's delay.</p>
 Is active | Defines whether the component is active.
 

@@ -3,7 +3,7 @@ layout: page
 title: Attribute
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/sequencer/steps/xml-steps/attribute/
-metadesc: Creates an XML attribute node.    The  Attribute  step adds an attribute node to parent generated XML element in the sequence XML output.  The XML att
+metadesc: Creates an XML attribute from the result of an earlier step.    Place this  Attribute  step under a step that creates an XML element, such as  Element
 ObjGroup: Sequencer
 ObjCatName: xml-steps
 ObjName: Attribute
@@ -11,24 +11,19 @@ ObjClass: com.twinsoft.convertigo.beans.steps.XMLAttributeStep
 ObjIcon: /images/beans/steps/images/attrib_32x32.png
 topnav: topnavobj
 ---
-##### Creates an XML attribute node.
+##### Creates an XML attribute from the result of an earlier step.
 
-The *Attribute* step adds an attribute node to parent generated XML element in the sequence XML output.
+Place this *Attribute* step under a step that creates an XML element, such as *Element*, *jElement* or *Complex*. It cannot have child steps.
 
-The XML attribute resulting from this step can be output in the response XML of the sequence if the **Output** property is set to `true`, or used as a source by any other following step.
+**Node name** names the attribute and **Source** gives its value. Select a single node: with several nodes, the attributes take the names of these nodes. **Default value** is used if the source is empty or selects nothing.
 
-The attribute is named after the value of the **Node name** property, its value is set thanks to a source defined in **Source** property. If no source is defined or if its results is empty, the XML attribute contains the value of the **Default value** property, if a value is defined in this property.
-
-**Note:**
-
-- An *Attribute* step can only be added under *Element* steps, *jElement* steps and *Complex* steps.
-- No step can be added under an *Attribute* step.
+The attribute is created only when **Output** is enabled (default). Following steps can then use it as a source.
 
 
 Property | Type | Category | Description
 --- | --- | --- | ---
-Attribute namespace | String | standard | Defines the namespace to use for this attribute.<br/>Leave it blank for no namespace.
-Attribute namespace URI | String | standard | Defines the URI associated with the namespace.<br/>Leave it blank for no namespace.
+Attribute namespace | String | standard | Sets the namespace prefix of the attribute.<br/>Leave the prefix empty for an unqualified attribute. If you enter a prefix such as `example`, also set **Attribute namespace URI**.
+Attribute namespace URI | String | standard | Sets the namespace URI used with the attribute prefix.<br/>This property is required when the namespace prefix is set.
 Comment | String | standard | Describes the object comment to include in the documentation report.<br/>This property generally contains an explanation about the object.
 Default value | String | standard | Defines the default text value of the attribute.<br/>This property allows defining a default value to use when no source is defined or when the source result is empty.
 Is active | boolean | standard | Defines whether the step is active.

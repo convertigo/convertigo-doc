@@ -28,7 +28,7 @@ Animation (leave) | Animation to use when the toast is dismissed. ((baseEl: any,
 Buttons | An array of buttons for the toast.Type: (string ｜ ToastButton)[]
 Color | Specifies ionic color.
 Control id | The toast id.
-Css classes | Additional classes for custom styles. Type: string | string[]
+Css classes | Additional classes for custom styles. Type: string &#124; string[]
 Duration | Defines the toast's duration in milliseconds.
 Header | Defines the toast's header.
 Icon | The name of the icon to display, or the path to a valid SVG file. See ion-icon: https://ionic.io/ionicons

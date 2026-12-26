@@ -19,10 +19,10 @@ QueryParameter extracts the variable value from the query string , ex: /accounts
 Property | Type | Category | Description
 --- | --- | --- | ---
 Comment | String | standard | Describes the object comment to include in the documentation report.<br/>This property generally contains an explanation about the object.
-Default value | Object | standard | Defines the parameter's default value(s).
-Input type | String | standard | Defines the data input type.<br/>For Body Parameters only. Defines if the payload is described by a model name. If yes you must give the model name in the "Model reference" property. All models are defined in the "Models" property of the UrlMapper object as JSON schema syntax.
-Mapped variable name | String | standard | Defines the requestable variable's name to map with.<br/>By default parameters are automatically mapped to the same variable name of the target requestable. You can define an other specific mapping by using this property.
-isArray | Boolean | standard | Defines whether the parameter is an array.
-isExposed | Boolean | standard | Defines whether the parameter is exposed to the api.
-isMultivalued | Boolean | standard | Defines whether the parameter is multivalued.<br/>If true the parameter is an Array. It will displayed as a set of fields in the swagger Console.
-isRequired | Boolean | standard | Defines whether the parameter is required.<br/>The service will fail if the parameter is not supplied when invoked. Also the SWAGGER console will prevent invocation if the field is empty.
+Default value | Object | standard | Sets the fallback value used when the operation finds no supplied value.
+Input type | String | standard | Sets the parameter type for the generated API definition.<br/>For a body parameter the type is **Model**. Use **Model reference** to describe the body schema. For a multipart form upload, use **File**. The other types describe scalar values in the API definition.
+Mapped variable name | String | standard | Sets the name of the variable that receives the value.<br/>Leave it empty to use the parameter name. Set it when the public parameter and the target variable have different names.
+isArray | Boolean | standard | Describes the parameter as an array in the generated API definition.<br/>This setting does not split a comma-separated value into separate values in the target requestable.
+isExposed | Boolean | standard | Controls whether query, header and form parameters appear in the generated API definition.<br/>The default is `true`. Turning this off does not prevent the operation from reading a supplied value. Path parameters always appear in the definition.
+isMultivalued | Boolean | standard | Declares that the parameter can have several values.<br/>You can then set several default values. The generated API describes this parameter as an array. In Swagger 2, this setting describes repeated values, while **isArray** alone describes comma-separated values.
+isRequired | Boolean | standard | Makes an exposed parameter mandatory when matching an operation.<br/>The default is `false`. A missing required query parameter, form field or header prevents that operation from matching, even if a default value is configured. Path parameters are always required. A file parameter marked required selects a multipart request, so check that the required file was supplied in the target requestable.

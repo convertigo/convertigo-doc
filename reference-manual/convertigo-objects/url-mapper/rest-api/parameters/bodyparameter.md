@@ -3,7 +3,7 @@ layout: page
 title: BodyParameter
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/url-mapper/rest-api/parameters/bodyparameter/
-metadesc: Defines a body parameter associated with the operation.    Extracts the variable value from the HTTP POST or  PUT body's payload.  Bodies can be encod
+metadesc: Reads the full request body of a POST or PUT operation.    A request can have one body parameter. It can coexist with path and header parameters. Choo
 ObjGroup: URL Mapper
 ObjCatName: parameters
 ObjName: BodyParameter
@@ -11,23 +11,21 @@ ObjClass: com.twinsoft.convertigo.beans.rest.BodyParameter
 ObjIcon: /images/beans/rest/images/bodyparameter_color_32x32.png
 topnav: topnavobj
 ---
-##### Defines a body parameter associated with the operation.
+##### Reads the full request body of a POST or PUT operation.
 
-Extracts the variable value from the HTTP POST or  PUT body's payload.
+A request can have one body parameter. It can coexist with path and header parameters. Choose **Input content** to control decoding: **Json** (default), **Xml**, **Use header specific** or **Do not convert** for the raw text. Decoded nodes can be used as a source in a sequence.
 
-Bodies can be encoded in several input type such as JSON, XML, Binary or "Do not Convert". Convertigo will try to decode the body according to this setting to provide a "Sourceable" InpuVars object in your Sequence. If you choose "Do not convert" the payload will passed to your sequence just as a raw String.
-
-Payloads can be described by a model name. You must give the model name in the "Model reference" property. All models are defined in the "Models" property of the UrlMapper object as JSON schema syntax.
+Set **Model reference** to describe the body in the API definition.
 
 
 Property | Type | Category | Description
 --- | --- | --- | ---
 Comment | String | standard | Describes the object comment to include in the documentation report.<br/>This property generally contains an explanation about the object.
-Default value | Object | standard | Defines the parameter's default value(s).
-Input content | DataContent | standard | Defines the data input content type.<br/>For Body Parameters only. Bodies can be encoded in several input type such as JSON, XML, Binary or "Do not Convert". Convertigo will try to decode the body according to this setting to provide a "Sourceable" InpuVars object in your Sequence. If you choose "Do not convert" the payload will passed to your sequence just as a raw String.
-Input type | String | standard | Defines the data input type.<br/>For Body Parameters only. Defines if the payload is described by a model name. If yes you must give the model name in the "Model reference" property. All models are defined in the "Models" property of the UrlMapper object as JSON schema syntax.
-Mapped variable name | String | standard | Defines the requestable variable's name to map with.<br/>By default parameters are automatically mapped to the same variable name of the target requestable. You can define an other specific mapping by using this property.
-Model reference | String | standard | Defines a model's reference to use as body input.<br/>Give here the name of a JSON model defined in the the "Models" property of the UrlMapper object as JSON schema syntax.
-isArray | Boolean | standard | Defines whether the parameter is an array.
-isExposed | Boolean | standard | Defines whether the parameter is exposed to the api.
-isRequired | Boolean | standard | Defines whether the parameter is required.<br/>The service will fail if the parameter is not supplied when invoked. Also the SWAGGER console will prevent invocation if the field is empty.
+Default value | Object | standard | Sets the fallback value used when the operation finds no supplied value.
+Input content | DataContent | standard | Selects how to decode a body parameter.<br/>**Json** converts a JSON object to XML nodes, that the steps of a target sequence can use as a source. **Xml** parses the XML document, for the same use. **Use header specific** selects the decoder from `Content-Type` and attempts XML if that header is missing. **Do not convert** passes the body as UTF-8 text. Use a multipart form file parameter for binary uploads.
+Input type | String | standard | Sets the parameter type for the generated API definition.<br/>For a body parameter the type is **Model**. Use **Model reference** to describe the body schema. For a multipart form upload, use **File**. The other types describe scalar values in the API definition.
+Mapped variable name | String | standard | Sets the name of the variable that receives the value.<br/>Leave it empty to use the parameter name. Set it when the public parameter and the target variable have different names.
+Model reference | String | standard | References a schema for the request body in the API definition.<br/>Use a schema from the URL Mapper **Models** property or a generated schema reference. This setting documents the body and does not change how it is decoded.
+isArray | Boolean | standard | Describes the parameter as an array in the generated API definition.<br/>This setting does not split a comma-separated value into separate values in the target requestable.
+isExposed | Boolean | standard | Controls whether query, header and form parameters appear in the generated API definition.<br/>The default is `true`. Turning this off does not prevent the operation from reading a supplied value. Path parameters always appear in the definition.
+isRequired | Boolean | standard | Makes an exposed parameter mandatory when matching an operation.<br/>The default is `false`. A missing required query parameter, form field or header prevents that operation from matching, even if a default value is configured. Path parameters are always required. A file parameter marked required selects a multipart request, so check that the required file was supplied in the target requestable.

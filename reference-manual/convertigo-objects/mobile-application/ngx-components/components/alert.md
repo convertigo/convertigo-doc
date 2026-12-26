@@ -27,7 +27,7 @@ Animation (enter) | (TS mode) Animation to use when the alert is presented. ((ba
 Animation (leave) | (TS mode) Animation to use when the alert is dismissed. ((baseEl: any, opts?: any) => Animation).
 Backdrop dismiss | If true, the alert will be dismissed when the backdrop is clicked.
 Control id | The alert id.
-Css Classes | Additional classes for custom styles. Type: string | string[]
+Css Classes | Additional classes for custom styles. Type: string &#124; string[]
 Header | The main title in the heading of the alert.
 Is open | If true, the alert will open. If false, the alert will close.<br/>Use this if you need finer grained control over presentation, otherwise just use the alertController or the trigger property.<br/>Note: isOpen will not automatically be set back to false when the alert dismisses. You will need to do that in your code.
 Keyboard close | If true, the keyboard will be automatically dismissed when the overlay is presented.

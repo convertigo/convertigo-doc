@@ -19,6 +19,6 @@ Name | Description
 --- | ---
 Comment | Describes the object comment to include in the documentation report.  <p>This property generally contains an explanation about the object.</p>
 Is active | Defines whether the component is active.
-Auto emit value | Defines whether value should be automatically emitted on change.
-Variable value | Defines the default variable value.
+Auto emit value | Emits the <code>&lt;variableName&gt;Change</code> event when a different, defined value is assigned.  <p>The default is off. With auto emit enabled, assigning the same value again or changing an object in place does not emit a change. Use a new value when the parent must receive an update.</p>
+Variable value | Sets the initial value as a TypeScript expression. An empty value initializes the input to <code>undefined</code>.
 

@@ -26,11 +26,11 @@ From a Convertigo point of view, a *CICS connector* represents a gateway server.
 Property | Type | Category | Description
 --- | --- | --- | ---
 Comment | String | standard | Describes the object comment to include in the documentation report.<br/>This property generally contains an explanation about the object.
-Mainframe | String | standard | Defines the mainframe name (or its IP address).
-Port | int | standard | Defines the server port number.
-Server | String | standard | Defines the server name (or its IP address).
+Mainframe | String | standard | Sets the hostname or IP address of the CICS Transaction Gateway. An empty value uses `localhost`.
+Port | int | standard | Sets the CICS Transaction Gateway port. The default is `2006`.
+Server | String | standard | Sets the CICS server name passed to the gateway in the ECI request.
 User id | String | standard | Defines the user identification for connecting to the CICS server.
 User password | String | standard | Defines the user password for connecting to the CICS server.
-Billing Java class | String | expert | Defines the Java class name executed for billing pruposes.<br/>Convertigo supports a plugin architecture offering billing functionalities. Set the name of the billing class to be called by Convertigo for billing purposes.
+Billing Java class | String | expert | Sets the Java class used for billing.<br/>Enter the fully qualified name of an `AbstractBiller` implementation with a public no-argument constructor, available to the engine.
 Carioca authentication | boolean | expert | Defines whether the connector requires a Carioca authentication.<br/>Set to `true` if you require that only Carioca-authenticated users be able to use this connector.
-End transaction | String | expert | Defines the transaction to execute before removing the context.<br/>When a Convertigo context is removed, the specified "End transaction" is executed. Place in this transaction any clean up code, for example a Logout transaction.
+End transaction | String | expert | Selects a cleanup transaction to run when the server removes a context.<br/>When a context ends in server mode, Convertigo runs this transaction for each connector the context opened and that has an end transaction configured. Use it for cleanup such as closing a remote application session.

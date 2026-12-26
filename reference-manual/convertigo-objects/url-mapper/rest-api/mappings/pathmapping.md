@@ -3,7 +3,7 @@ layout: page
 title: PathMapping
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/url-mapper/rest-api/mappings/pathmapping/
-metadesc: Defines an Path mapping associated with the mapper.    A Mapping defines the the base URL structure an API user will have to use to acess this API Ser
+metadesc: Groups the HTTP operations for one path pattern.    Add at most one operation for each HTTP method. The mapper prepends its prefix before matching the
 ObjGroup: URL Mapper
 ObjCatName: mappings
 ObjName: PathMapping
@@ -11,16 +11,12 @@ ObjClass: com.twinsoft.convertigo.beans.rest.PathMapping
 ObjIcon: /images/beans/rest/images/pathmapping_color_32x32.png
 topnav: topnavobj
 ---
-##### Defines an Path mapping associated with the mapper.
+##### Groups the HTTP operations for one path pattern.
 
-A Mapping defines the the base URL structure an API user will have to use to acess this API Service. For example **/accounts/{accountid}**.
-
-Convertigo will route all requests with this pattern invoked with a given operations (PUT, GET etc ..) to the defined Sequence or Transaction.
-
-Note that if a **Path Prefix** (such as /v1) as been defined in the **UrlMapper** object, the target url will be **/v1/accounts/{accountid}**
+Add at most one operation for each HTTP method. The mapper prepends its prefix before matching the request: with prefix `/v1`, the path `/accounts/{accountid}` is called at `/v1/accounts/{accountid}`.
 
 
 Property | Type | Category | Description
 --- | --- | --- | ---
 Comment | String | standard | Describes the object comment to include in the documentation report.<br/>This property generally contains an explanation about the object.
-Mapping path | String | standard | Defines the path of the mapping.<br/>Use URL syntax such as /accounts/{accounid}
+Mapping path | String | standard | Sets the path pattern under the mapper prefix.<br/>The default is `/`. Use braces for a named segment, for example `/accounts/{accountid}`. A named segment matches one nonempty part of the path and its value is passed to the target requestable.

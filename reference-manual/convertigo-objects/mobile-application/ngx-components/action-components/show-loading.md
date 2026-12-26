@@ -26,7 +26,6 @@ Animation (leave) | Animation to use when the loading is dismissed. ((baseEl: an
 Css classes | Additional classes for custom styles. Type: string ｜ string[]
 Duration | Number of milliseconds to wait before dismissing the loading indicator.
 Enable backdrop dismiss | If true, the loading indicator will be dismissed when the backdrop is clicked.
-Html Attributes | Additional attributes to pass to the toast. Type: { [key: string]: any }
 Keyboard close | If true, the keyboard will be automatically dismissed when the overlay is presented
 Message | Optional text content to display in the loading indicator.
 Mode | Specifies ionic mode.

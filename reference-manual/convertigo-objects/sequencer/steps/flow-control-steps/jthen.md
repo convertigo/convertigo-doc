@@ -12,4 +12,3 @@ ObjIcon: /images/beans/steps/images/if_32x32.png
 topnav: topnavobj
 ---
 ##### Not yet documented.
-For more information, do not hesitate to contact us in the forum in our Developer Network website: http://www.convertigo.com/itcenter.html

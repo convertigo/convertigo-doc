@@ -27,7 +27,7 @@ Animated | If true, the popover will animate
 Animation (enter) | Animation to use when the popover is presented. ((baseEl: any, opts?: any) => Animation).
 Animation (leave) | Animation to use when the popover is dismissed. ((baseEl: any, opts?: any) => Animation).
 Arrow | If true, the popover will display an arrow that points at the reference when running in ios mode. Does not apply in md mode.
-Css Classes | Additional classes for custom styles. Type: string | string[]
+Css Classes | Additional classes for custom styles. Type: string &#124; string[]
 Dismiss on select | f true, the popover will be automatically dismissed when the content has been clicked.
 Enable Backdrop Dismiss | If true, tapping on the back drop will dismiss the page.
 Html Attributes | Additional attributes to pass to the modal. Type: { [key: string]: any }

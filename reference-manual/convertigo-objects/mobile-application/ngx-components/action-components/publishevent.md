@@ -19,6 +19,7 @@ The event may be handled by an existing <i>Subscribe Handler</i> component in an
 
 Name | Description 
 --- | ---
+Asynchronous | If set to true, the event will be published asynchronously.
 Event data | The event data Object (be sure to use a json object) in (TS) mode.
 Event topic | The event topic
 Comment | Describes the object comment to include in the documentation report.  <p>This property generally contains an explanation about the object.</p>

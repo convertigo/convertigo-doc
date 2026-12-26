@@ -3,7 +3,7 @@ layout: page
 title: NgxApp
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/mobile-application/ngx-components/application-components/ngxapp/
-metadesc: Defines the mobile  NgxApp  component.    An application represents the whole application with all the components needed to build it (pages, menus, ro
+metadesc: Defines the  NgxApp  for an Angular and Ionic application.    The application holds its pages, menus, shared components, shared actions, styles and th
 ObjGroup: Mobile Application
 ObjCatName: application-components
 ObjName: NgxApp
@@ -11,26 +11,26 @@ ObjClass: com.twinsoft.convertigo.beans.ngx.components.ApplicationComponent
 ObjIcon: /images/beans/ngx/components/images/applicationcomponent_color_32x32.png
 topnav: topnavobj
 ---
-##### Defines the mobile *NgxApp* component.
+##### Defines the *NgxApp* for an Angular and Ionic application.
 
-An application represents the whole application with all the components needed to build it (pages, menus, routes, styles and theme).
+The application holds its pages, menus, shared components, shared actions, styles and theme.
 
-The *NgxApp* component is also used to control how the application viewer is launched (Right click) :  • Execute : runs the application in the App viewer. Will use the current build mode (Fast, Debug, Debug plus, production)  • Update packages and Execute : Will update NPM dependencies for your project and run the app. Use this if you want to be sure your NPM dependencies is up to date  • Re-install packages and Execute : Will remove all NPM dependencies and re-install from scratch, then runs the app. Use this to clean your project node_modules directory is case of corrupted NPM installs
+Right-click *NgxApp* to launch the app viewer:
 
-You can also write some Custom Ionic application component code by using the "Edit Application class" menu. This will enable you to run some type script between the marker `/* Begin_c8o xxxxxxxxxxx */ ` and the marker
+- **Execute** runs the application in the current build mode (Fast, Debug, Debug plus or Production).
+- **Update packages and Execute** updates the NPM dependencies first. Use it after a change of packages or template.
+- **Re-install packages and Execute** removes the NPM dependencies and installs them again. Use it if the `node_modules` folder is damaged.
 
-`/* End_c8o xxxxxxxxxxx */ `The *NgxApp* component also defines the *Template project* property. This represents the Ionic Template your project is based on. A template defines a basic project Convertigo Mobile Builder will use to generate your app. Templates are standard Convertigo projects (.CAR files) installed in your workspace. You can have more than one template installed and you can choose the one you want to use for your project.By default Convertigo Studio will use the "mobilebuilder_tpl_7_6_0" template for your project.
+**Template project** selects the template: a standard Convertigo project whose `ionicTpl` folder gives the versions of Angular and Ionic and the files used to generate and build the app. Several templates can be installed in the workspace: select another one to move the app to newer versions. To write your own template, copy the one your app uses and edit the files of its `ionicTpl` folder, such as `package.json`.
 
-A template also defines all the required basic Framework components and versions your app will require. (Angular, Ionic, components etc ...) so, switching templates will enable you to base your app on newer versions of the frameworks just by selecting the required template. Be sure to use the "Update packages and Execute" option to run your app after a template change.
-
-You can Write your own templates based on the "mobilebuilder_tpl_x_x_x" your application use. Just edit the files in the "ionicTpl" folder (packages.json, or any other source file). This way you will have full control on the app and add any required custom code at the place you want.
+Use **Edit application class** to add TypeScript. Keep your code between the generated `/*Begin_c8o_...*/` and `/*End_c8o_...*/` markers so it is preserved when the class is regenerated.
 
 
 Property | Type | Category | Description
 --- | --- | --- | ---
 Comment | String | standard | Describes the object comment to include in the documentation report.<br/>This property generally contains an explanation about the object.
-Progressive Web App | boolean | standard | Defines whether the application is or not a progressive web application. You have to build your application in "production" mode after update to activate PWA.<br/>A PWAs runs in Mobile browser or on a Desktop browser and can be installed locally on the device so it can run offline. PWAs are supported by most browsers on Android and Windows (Chrome for example). PWAs can only be installed on the device if the app's url is secured (https://). PWAs can access most of the devices hardware features such as Camera, GPS or Sensors.
-Split pane layout | String | standard | Defines a split pane layout.<br/>Shows a split-pane when the min-width is xs:0px, sm:576px, md:768px (default), lg:992px, xl: 1200px or a custom expression.<br/><br/>See SplitPane for more information.
-Template project | String | standard | Name of the project that contains the ionicTpl folder to build application.<br/>Templates projects car standard Convertigo projects with an ionicTpl folder containing all the basic needed files to build a standard Ionic project.
-Throttled events | XMLVector | expert | Defines the control events that operate with a throttle.
-Use click for tap | boolean | expert | Defines whether tap events should be replaced by click events.
+Progressive Web App | boolean | standard | Builds the application as a progressive web app (PWA).<br/>A PWA runs in a mobile or desktop browser, and most browsers can install it on the device. It must be served over `https://` to be installed. The option adds the service worker that keeps the application files available offline. Application data that must work offline needs its own offline data handling.<br/><br/>This option is off by default. After enabling it, rebuild in **production** mode.
+Split pane layout | String | standard | Controls when the navigation menu and the page are shown side by side.<br/>The initial value `not set` omits the split pane. An empty value creates an Ionic split pane with Ionic's own breakpoint. Enter a quoted breakpoint such as `'md'` or an Angular expression as the `when` binding.<br/><br/>The breakpoints are `xs` (0px), `sm` (576px), `md` (768px), `lg` (992px) and `xl` (1200px). See [Split pane](https://ionicframework.com/docs/api/split-pane).
+Template project | String | standard | Selects the Convertigo project that supplies the `ionicTpl` folder.<br/>A new *NgxApp* object defaults to `mobilebuilder_tpl_8_3_0_ngx`. A project created from an existing template can already select a different template project.<br/><br/>An empty value uses the current project's `ionicTpl` folder. The folder contains the Angular and Ionic app files, including `package.json`.
+Throttled events | XMLVector | expert | Limits repeated events in templates with a throttle directive.<br/>Add an event binding such as `(click)` and a delay in milliseconds. Use `-1` on an *Event* to keep it locked until the action chain finishes. A positive delay also unlocks the event when that interval expires, even if the chain is still running.<br/><br/>The directive prevents the default event behavior and stops propagation to other listeners on the same element. Use it where the action chain handles the event.
+Use click for tap | boolean | expert | Uses the browser `click` event for `onTap` handlers. The default is off.

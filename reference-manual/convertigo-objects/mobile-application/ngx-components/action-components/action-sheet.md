@@ -21,7 +21,7 @@ Name | Description
 Animated | If true, the sheet will animate
 Animation (enter) | Animation to use when the sheet is presented. ((baseEl: any, opts?: any) => Animation).
 Animation (leave) | Animation to use when the sheet is dismissed. ((baseEl: any, opts?: any) => Animation).
-Css Classes | Additional classes for custom styles. Type: string | string[]
+Css Classes | Additional classes for custom styles. Type: string &#124; string[]
 Css class 1 | A css class for button 1.
 Css class 2 | A css class for button 2.
 Css class 3 | A css class for button 3.

@@ -3,7 +3,7 @@ layout: page
 title: Design document
 sidebar: c8o_sidebar
 permalink: reference-manual/convertigo-objects/fullsync/design-document/
-metadesc: Defines a CouchDB design document.    A  Design document  is a special CouchDB document which helps querying a CouchDB database.  You will be able to 
+metadesc: Defines a CouchDB design document.    A  Design document  is a special CouchDB document which helps querying a CouchDB database.  Store views, filters
 ObjGroup: FullSync
 ObjCatName: 
 ObjName: Design document
@@ -15,7 +15,7 @@ topnav: topnavobj
 
 A **Design document** is a special CouchDB document which helps querying a CouchDB database.
 
-You will be able to define views, updates and filters in the design document. As design documents are replicated on the mobile devices as any other document, defining a view on the server side will enable to query the same view on the mobile device.
+Store views, filters, update functions and a document validation function here. Project synchronization publishes the design document to the connector database. For FullSync, supported clients can query a local view after its design document has been pulled.
 
 Views can also be queried on the server side by using  the **GetView** transaction.
 

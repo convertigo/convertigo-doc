@@ -37,6 +37,6 @@ Menu icon | String | standard | Defines the page icon to be displayed in menu.
 Menu icon position | String | standard | Defines the menu icon position beside title text.
 Menu title | String | standard | Defines the page title to be displayed in menu.
 Page menu | String | standard | Defines the specific menu to use for this page instead of default root one.
-Changes detection strategy | ChangeDetection | expert | Defines the page's changes detection strategy.<br/>For more information: ChangeDetectionStrategy.
+Changes detection strategy | ChangeDetection | expert | Defines the page's changes detection strategy.<br/>For more information: [ChangeDetectionStrategy](https://angular.io/api/core/ChangeDetectionStrategy).
 Preloading | String | expert | Defines the page's preloading priority at app bootstrap.<br/>The following values are possible for priority: `high`, `low`, and `off`.<br/><br/>All pages with their priority set to `high` will be loaded first. Upon completion, all pages with a priority of `low` will be loaded.<br/><br/>If the priority is set to `off` the page will not be preloaded.
 Segment | String | expert | Defines the page segment for direct route. Syntax: some-part or some-part/another-part or some-part/:param-name
