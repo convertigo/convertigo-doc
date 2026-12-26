@@ -1146,10 +1146,11 @@ when you want to move between Convertigo steps.
 
 ##### Set a breakpoint and inspect a request
 
-1. Open **Window > Show View > Other… > Convertigo > Backend Debug**, then choose
-   **Start debugger** in the view's toolbar.
-2. Open the JavaScript in its editor. Add an Eclipse breakpoint in the left
-   ruler on an executable line. In a test Sequence JS step, for example:
+1. In the **Convertigo** perspective, select the **Backend Debug** tab. If it is
+   closed, open **Window > Show View > Other… > Convertigo > Backend Debug**. Then
+   choose **Start debugger** in the view's toolbar.
+2. In **Projects**, double-click the **Sequence JS** step to open its JavaScript.
+   In a test step, for example, write:
 
    ```javascript
    var items = 3;
@@ -1157,9 +1158,10 @@ when you want to move between Convertigo steps.
    var message = "Total: " + total;
    ```
 
-   Save the script and put a breakpoint on the line that assigns `total`.
+   Save the script. Double-click in the left margin of the editor, beside the
+   line that assigns `total`, to add a breakpoint.
 3. Run the Sequence, Transaction or test case from its Studio editor. The
-   JavaScript editor highlights the paused line. In **Call stack**, select a
+   JavaScript editor highlights the paused line. In **Call Stack**, select a
    frame to see its variables in **Scope**. In the example, `items` is `3`.
 4. Choose **Step over** to execute the assignment. `total` is now `6`. Use
    **Add watch** in **Watch** to follow `total` during later pauses. In the
@@ -1172,7 +1174,7 @@ when you want to move between Convertigo steps.
 6. Choose **Stop debugger** when finished. It detaches the debugger and lets
    a paused request resume.
 
-##### Limits and server setting
+##### Limits
 
 - Start the request in its Eclipse editor. This attaches the debugger to that
   execution and runs it even when a cached response would otherwise be available.
@@ -1182,10 +1184,9 @@ when you want to move between Convertigo steps.
   change it.
 - Verify the breakpoint is enabled and on an executable line if the script has
   changed. Breakpoints in a project `.js` file use its path within the project.
-- On a separate Convertigo Server, **Allow administrator JavaScript debug
-  sessions on this server** (`javascript.debugger`) defaults to `false`.
-  It is in **Config > Main Parameters** and only allows administrator debug
-  sessions when enabled. The Eclipse view uses the engine embedded in Studio.
+- The view debugs requests run by the engine embedded in Studio. It does not
+  connect to a separate Convertigo Server. Keep `javascript.debugger` at its
+  default, `false`, on your servers: Studio does not need it.
 
 ## Building a project bundle with Gradle
 

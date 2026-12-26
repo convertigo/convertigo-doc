@@ -280,8 +280,8 @@ convertigo.xsrf.admin | Enable XSRF protection for Administration Console <br>[M
 convertigo.xsrf.projects | Enable XSRF protection for projects <br>[More information on this parameter](../using-convertigo-administration-console/#Enable-XSRF-Projects)| false
 server_build | What this server builds: `none`, `sources` (Java sources and declared jars of the projects) or `all` (also the applications deployed without their build). The Studio always builds. 8.5+<br>[More information on this parameter](../../reference-manual/convertigo-mbaas-server/javascript-objects-apis/#what-a-server-builds-85) | none
 stack.limit.protection | Maximum recursion depth of protected engine operations (data conversions, document copies, project YAML reads), counting the root as level 1; zero or a negative value disables the limit. 8.4.8+ | 1000
-javascript.debugger | Allow administrator debug sessions on a standalone Server (8.5+) | false
-javascript.debugger.pause_timeout | Maximum pause in seconds, from 1 to 3600 (8.5+) | 120
+javascript.debugger | Allow administrator JavaScript debug sessions on this server (8.5+). Keep `false`: the Backend Debug view of the Studio does not need it | false
+javascript.debugger.pause_timeout | Maximum JavaScript debugger pause in seconds, from 1 to 3600 (8.5+) | 120
 
 See [Backend Debug](../../programming-guide/backend-developers/#javascript-debugger-85) for the Studio view.
 

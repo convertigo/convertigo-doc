@@ -35,10 +35,14 @@ packages separately for an offline build.
 
 1. Stop writes and back up the 8.4 workspace and the persistent stores that your
    projects use. Include any external FullSync databases you need for rollback.
-2. Start 8.5 on a copy of the workspace. Check the [health probe](../administration-api/#health-probe)
+2. Before you start the copy, separate it from production. It has the same
+   **scheduled jobs**, global symbols, SQL connections and FullSync address as the
+   original, and the jobs start with the engine. Run it on an isolated network, or
+   point these settings to test systems first.
+3. Start 8.5 on the copy of the workspace. Check the [health probe](../administration-api/#health-probe)
    and the Engine Log, then verify projects, symbols, schedules, roles, project
    libraries, SQL connections and FullSync read and replication requests.
-3. Keep the 8.4 runtime and the original backup. To roll back, restore the 8.4
+4. Keep the 8.4 runtime and the original backup. To roll back, restore the 8.4
    configuration and use the tested 8.4 workspace and data backup. Decide how to
    retain any writes made after the backup before switching traffic.
 
@@ -53,7 +57,8 @@ For local FullSync, test the databases, attachments, views and replication on
 the copy. On supported platforms, the bundled PouchDB server can start without
 an npm installation when a compatible Node.js runtime is available. If the WAR
 omits the bundle or has no matching platform files, the engine can fall back to
-installing PouchDB through npm. [FullSync setup](../installing-convertigo-server/#link-convertigo-to-a-couchdb-database-for-fullsync)
+installing PouchDB through npm. The bundled server has no `/_utils` page: use
+the **Full Sync** page of the administration console instead. [FullSync setup](../installing-convertigo-server/#link-convertigo-to-a-couchdb-database-for-fullsync)
 
 ## Keep projects compatible with 8.4
 
@@ -61,17 +66,22 @@ New 8.5 projects use standard YAML. An 8.4 engine cannot read that project
 format. A deployment to 8.4 can report `Inconsistency between the archive and
 project names`. Create new projects in Studio 8.4 if they must still run on 8.4.
 
-8.5 keeps the legacy YAML format when it opens an existing project. Keep an
-8.4 copy before using **Convert project** or adding objects available only in
-8.5. Projects can also be saved as part of a migration. Back up the files and
-check the changes before sharing the workspace across versions.
+8.5 keeps the former format when it opens, saves or exports an existing project,
+so 8.4 can still read it. Two actions change this, and 8.4 can no longer open the
+project afterwards:
+
+- You choose **Convert to standard YAML...** in the project's menu.
+- You add an object or set a property that requires 8.5. The project changes to
+  standard YAML at the next save, without a question.
+
+Keep an 8.4 copy, or a Git commit, before you edit a project with Studio 8.5.
 [Project file formats](../../programming-guide/devops/#project-file-format-85)
 
 ## Check project code and integrations
 
 | Area | What to review |
 | --- | --- |
-| Servlet and WebSocket libraries | Update scripts and JARs that import `javax.servlet` or `javax.websocket` to use `jakarta.servlet` or `jakarta.websocket`. Rebuild affected libraries. A script that uses `context.httpServletRequest` without a type reference can keep that access. For `context.httpSession`, replace `putValue`, `getValue` and `removeValue` with `setAttribute`, `getAttribute` and `removeAttribute`. |
+| Servlet and WebSocket libraries | Update scripts and JARs that import `javax.servlet` or `javax.websocket` to use `jakarta.servlet` or `jakarta.websocket`. Rebuild affected libraries. A script that names an old class, such as `Packages.javax.servlet.http.Cookie`, can still load it without an error, but the server no longer accepts that type: search your projects and their `libs` for `javax.servlet` and `javax.websocket`. A script that uses `context.httpServletRequest` without a type reference can keep that access. For `context.httpSession`, replace `putValue`, `getValue` and `removeValue` with `setAttribute`, `getAttribute` and `removeAttribute`. |
 | Response timeouts | The engine interrupts the request thread at the response timeout. A JavaScript step waiting in `Thread.sleep()` or on an interruptible NIO channel can therefore stop at the timeout. A timed-out request should be treated as failed. Check HTTP and SQL connector timeout behavior for your integrations. |
 | Parallel branches and channels | Check the steps after a long-running step in a **Parallel** branch. The engine can skip them when execution is cancelled. An interrupt can close an interruptible file channel used by the timed-out request. Check `isOpen()` if you reuse a channel, or open it within the request. |
 | Process execute | New steps enable **Stop with sequence** by default. Steps saved with a pre-8.5 project version keep the former default. Review the setting explicitly on steps that start a process and return before it ends. `document.threading.use_stop_method` is obsolete. |
@@ -96,8 +106,9 @@ for the project-specific routes and the frontend launch bookmark.
   Eclipse workspace for each.
 - **macOS**. Use macOS 13.5 or later. Open the signed disk image for your
   processor and drag the application to **Applications**. You can keep the
-  previous installation. Stop the previous Studio before using the same
-  workspace or local FullSync data with the new one.
+  previous installation. Do not run Studio 8.4 and Studio 8.5 at the same time: on
+  macOS, the second one can connect to the local FullSync server of the first one
+  and write in its databases, even with a separate workspace.
 - **Linux x86-64**. Extract the archive into a separate directory and run
   `ConvertigoStudio` from there. It includes Java 25.
 
