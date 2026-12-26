@@ -28,13 +28,12 @@ runtime generation matching the Convertigo release:
 {% if doc_major > 8 or doc_major == 8 and doc_minor >= 5 %}
 - **Convertigo 8.5:** Java **25** and Tomcat **11** (Jakarta Servlet).
   A Tomcat 9 installation cannot host this WAR.
+  The official Docker image already includes both.
 {% else %}
 - **Convertigo 8.4:** Java **17** and Tomcat **9** (`javax.servlet`).
-  Use the matching 8.4 WAR rather than deploying it unchanged on Tomcat 11.
+  Do not deploy this WAR on Tomcat 10 or 11.
+  The official Docker image already includes Tomcat 9, with Java 25.
 {% endif %}
-
-The 8.4 WAR is compiled for Java 17. The official images already include
-Temurin Java 25 with Tomcat 9 for 8.4 and Tomcat 11 for 8.5.
 
 1. Download the matching WAR from the [Convertigo releases](https://github.com/convertigo/convertigo/releases).
 2. Set `-Dconvertigo.cems.user_workspace_path` to an absolute, persistent
@@ -81,9 +80,22 @@ image tag for repeatable deployments.
 #### Link Convertigo to a CouchDB database for FullSync
 
 For production FullSync, use a CouchDB server reachable from Convertigo. When
-both run in Docker, connect them to the same user-defined network. In the
-example below, `fullsync` is the network name of a running CouchDB container
-and `c8o-net` is its network:
+both run in Docker, connect them to the same user-defined network.
+
+Start CouchDB with an administrator account, which it requires, and a volume for
+its data. Choose your own password:
+
+```sh
+docker network create c8o-net
+docker run -d --name fullsync --network c8o-net \
+    -v c8o-couchdb:/opt/couchdb/data \
+    -e COUCHDB_USER=fullsync -e COUCHDB_PASSWORD=choose-a-password \
+    couchdb:3.5
+```
+
+Then start Convertigo on the same network. If the `c8o` container of the previous
+example exists, remove it first with `docker rm -f c8o`: its workspace stays in
+the `c8o-workspace` volume.
 
 ```sh
 docker run -d --name c8o --network c8o-net -p 127.0.0.1:28080:28080 \
@@ -92,8 +104,11 @@ docker run -d --name c8o --network c8o-net -p 127.0.0.1:28080:28080 \
     convertigo
 ```
 
-In **Config > FullSync**, set the CouchDB username and password. If you also
+In **Config > FullSync**, set the CouchDB username and password chosen above. If you also
 want to edit the URL there, supply it in the console instead of `JAVA_OPTS`.
+If the CouchDB host is named `couchdb` on this network, the image uses
+`http://couchdb:5984` without this option.
+
 For local tests, you can activate **Use PouchDB for FullSync (prefer CouchDB for
 production)** or set `-Dconvertigo.engine.fullsync.pouchdb=true` at startup.
 {% if doc_major == 8 and doc_minor < 5 %}

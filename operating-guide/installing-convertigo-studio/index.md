@@ -6,7 +6,7 @@ summary: "Install Convertigo Studio on Windows, Linux or macOS, complete the set
 sidebar: c8o_sidebar
 permalink: /operating-guide/installing-convertigo-studio/
 ---
-Download the package for your operating system from the [Convertigo Studio download page](https://www.convertigo.com/download).
+Download the package for your operating system from the [Convertigo Studio download page](https://www.convertigo.com/developers/download-low-code-studio).
 The package includes the Eclipse-based Studio, a Java runtime and an embedded
 Convertigo Server. You can build and test your first project in Studio.
 
@@ -16,7 +16,7 @@ Convertigo Server. You can build and test your first project in Studio.
 
 | System | Package |
 | --- | --- |
-| Windows (64-bit) | Windows `.exe` installer |
+| Windows 10 or 11 (64-bit) | Windows `.exe` installer |
 | Linux (64-bit) | Linux `.tar.gz` archive |
 {% if studio_minor >= 5 -%}
 | macOS 13.5 or later | `.dmg` for Apple silicon or Intel |
@@ -68,9 +68,12 @@ at once, use different [embedded server ports](#changing-convertigo-studio-defau
    requires one. Use **Check connection** on the proxy page and continue.
 3. On **Register or Login now**, follow the registration or sign-in steps. If
    you already have a Personal Studio Configuration (PSC), use **I want to
-   paste my PSC** in the wizard. Keep that configuration private.
+   paste my PSC** in the wizard. A PSC is a text that contains your registration and
+   the servers you can deploy to. Keep it private.
 4. Review the summary and click **Finish**. When the **Projects** view opens,
    follow [Build your first REST API](../../programming-guide/first-rest-api/).
+
+If Windows asks whether Convertigo Studio can use the network, click **Allow access**.
 
 ### Convertigo studio default configuration
 

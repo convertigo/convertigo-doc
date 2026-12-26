@@ -63,6 +63,10 @@ See [Install and configure CouchDB for FullSync](../../../operating-guide/instal
 3. Set the CouchDB username and password, then save. These fields are empty by
    default. Use a configured CouchDB account for a remote database.
 
+CouchDB keeps the history of the last 1000 revisions of each document by default. For
+documents that change often, lower this limit in CouchDB (`_revs_limit` of the
+database, for example 10): the local databases stay smaller and faster.
+
 ### Mobile client side NoSQL technology
 
 The mobile client side NoSQL repository in Convertigo applications are based on our [C8oSDK Angular API](https://github.com/convertigo/c8osdk-angular#-c8osdk-angular) and [PouchDB](https://pouchdb.com/).

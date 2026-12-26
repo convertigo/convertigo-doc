@@ -769,8 +769,6 @@ In the **Application** properties, set **Convertigo server endpoint** to an addr
 
 Then, in the [Packages](../../operating-guide/using-convertigo-dashboard/#packages) view of the **Dashboard**, for **Android**, click "**Build Platform**" to start a build on the configured build service. When it finishes, scan the QR code on the Android device to download the package:
 
-[Dashboard Packages](../../operating-guide/using-convertigo-dashboard/#packages) shows the current build interface.
-
 ### Local Build (from Studio)
 
 Generate the files in the Studio by clicking the "**Build Locally**" button and choosing '**production**' or '**fast**':

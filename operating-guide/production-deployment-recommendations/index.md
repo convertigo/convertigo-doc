@@ -121,10 +121,13 @@ When `hiding_error_information` is `true`, the XML responses also omit the produ
 
 ## Choose what API discovery exposes
 
-`/convertigo/api/` serves mapped REST operations. OpenAPI definitions are
-available under `/convertigo/openapi` and the Swagger UI uses those definitions.
+`/convertigo/api/` serves the mapped REST operations. The definitions of these APIs
+are available at two addresses: `/convertigo/openapi` (OpenAPI 3) and
+`/convertigo/api` (Swagger 2). Both also answer with a definition when the request
+has a `YAML` or `JSON` parameter.
 
-* To restrict discovery while keeping REST operations available, restrict `/convertigo/openapi` and any exposed Swagger UI at the reverse proxy or ingress.
+* To keep the REST operations and hide the definitions, refuse these requests at the reverse proxy or ingress: `/convertigo/openapi` and the paths under it, `/convertigo/api` without an operation path, and the requests under `/convertigo/api/` that have a `YAML` or `JSON` parameter.
+* If no REST operation is used from outside, refuse `/convertigo/api` and `/convertigo/openapi` completely.
 * Set `hide_product_version_in_api_specs` to `true` (**Main Parameters**) to remove the Convertigo product version from the generated definitions. The version of each project API is kept.
 
 ## Choose which project files are served

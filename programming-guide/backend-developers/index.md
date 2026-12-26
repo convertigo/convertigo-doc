@@ -905,11 +905,11 @@ To ask for a user name and a password:
 
 ```bash
 curl -i "$API/my-orders"                  # 401
-curl -i --user demo "$API/my-orders"   # 200
+curl -i --user demo "$API/my-orders"      # asks for the password, then 200
 ```
 
 {{site.data.alerts.important}}
-Set **Authenticated context required** on each Sequence that needs authentication. The authentication object handles the credentials for those Sequences.
+The third step is the one that protects the Sequence. Without it, the credentials are not checked and the operation runs for every caller.
 {{site.data.alerts.end}}
 
 By default, the session ends after each call (**Terminate session** property of the operation), so the caller sends its credentials each time.
