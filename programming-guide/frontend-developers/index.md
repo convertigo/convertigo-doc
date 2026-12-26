@@ -767,9 +767,7 @@ In the **Application** properties, set **Convertigo server endpoint** to an addr
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" url="images/pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" alt="Convertigo Server Endpoint" max-width="500" %}
 
-Then, in the **Test Platform**, in **Android** header, click the "**Build mobile platform**" to start a build on the configured build service. When it finishes, scan the QR code on the Android device to download the package:
-
-[Dashboard Packages](../../operating-guide/using-convertigo-dashboard/#packages) shows the current build interface.
+Then, in the [Packages](../../operating-guide/using-convertigo-dashboard/#packages) view of the **Dashboard**, for **Android**, click "**Build Platform**" to start a build on the configured build service. When it finishes, scan the QR code on the Android device to download the package:
 
 ### Local Build (from Studio)
 

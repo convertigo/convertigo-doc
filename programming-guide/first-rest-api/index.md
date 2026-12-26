@@ -23,14 +23,16 @@ route returns a fixed message, so it needs no database or application build.
 
 1. Choose **File > New > Project** and select **Convertigo Low Code Back-End project**.
    Click **Next**, enter `HelloApi` as the project name and click **Finish**.
+   The new project already contains a connector named `void` and a Sequence named
+   `NewSequence`. This guide does not use them: leave them as they are.
 2. Right-click `HelloApi` in the **Projects** view. Choose **New > Sequence**,
    select **Generic Sequence** and name it `Hello`. In **Properties**, set
    **Accessibility** to **Private**. The URL Mapper will make the Sequence
    available through the route you choose.
-3. Right-click `Hello` and choose **New > Step**. In **JSON Steps**, choose
+3. Right-click `Hello` and choose **New > Step**. In **JSON steps**, choose
    **Field**. In **Properties**, set **Key** to `message` and **Value** to
-   `Hello from Convertigo`, both in **Text** mode. Leave **Type** set to `string`
-   and **Output** set to `true`.
+   `Hello from Convertigo`, both in **TX** (plain text) mode. Leave **Type** set to
+   `string` and **Output** set to `true`.
 4. Save the project. This saves the project in the embedded server's workspace.
    You can run `Hello` from the Studio to check the output before adding the route.
 
@@ -60,10 +62,11 @@ Expect HTTP `200`, a JSON content type and this body (formatting can vary):
 ```
 
 If you get `404`, check the port, the `/convertigo/api` part of the URL and both
-path properties. In Studio, check that the project is open and saved. If the
-port is correct but the response reports that the feature is unavailable,
-use the embedded Studio server for this exercise. On a standalone server,
-check that its license enables the URL Mapper.
+path properties. In Studio, check that the project is open and saved.
+
+The server embedded in Studio needs no license for this exercise. On a standalone
+server, the license must include the URL Mapper: without it, the call fails and
+the engine log contains `No key for the URL Mapper`.
 
 To call this route from JavaScript or the Sequence from an Angular application,
 see [Client SDK and HTTP examples](../../reference-manual/convertigo-mbaas-server/convertigo-client-sdk/).

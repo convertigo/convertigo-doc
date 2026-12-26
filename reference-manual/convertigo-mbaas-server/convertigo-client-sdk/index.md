@@ -50,8 +50,7 @@ Hello from Convertigo
 application configuration and show errors in the page. For an application on a
 different origin, configure [the Convertigo server's allowed origins](../../../operating-guide/production-deployment-recommendations/#declare-the-public-origins).
 
-The published `c8osdkjs` 2.2.3 archive is a legacy package. Its declared
-CommonJS entry point is missing from the archive. Use the REST example for
+Do not use the older `c8osdkjs` npm package in a new project. Use the REST example for
 plain JavaScript, or the Angular SDK below for an Angular application.
 
 <a id="installation-guide"></a>
@@ -163,6 +162,23 @@ const order = await sdk.callJsonObject(".GetOrder", {
 When the device can reach the server, `Priority.SERVER` requests a new response
 first. The variable values are part of the cache key.
 
+<a id="advanced-instance-settings"></a>
+<a id="handling-failures"></a>
+<a id="writing-the-device-logs-to-the-convertigo-server"></a>
+
+### Settings, errors and logs
+
+- **One instance.** Use a single `C8o` instance in the application: each instance has
+  its own session on the server, and the license can count the sessions.
+- **Settings.** `C8oSettings` also has `setTimeout` (milliseconds, no limit by default),
+  `setDefaultDatabaseName` (to write `fs://.all`) and `setFullSyncLocalSuffix` (several
+  local copies of the same database).
+- **Errors.** With `.async()`, use `try` and `catch`. With `.then()`, end the chain with
+  `.fail()`.
+- **Logs.** `sdk.log.info("message")` writes to the browser console and to the
+  Convertigo server log. `setLogRemote(false)`, used above, keeps the logs on the device.
+  On the server, **Devices output logger** in **Config > Logs** sets the level.
+
 <a id="using-the-full-sync"></a>
 
 ## Using FullSync
@@ -186,11 +202,29 @@ console.log(orders);
 ```
 
 Use `fs://orders.get` to read one document, `fs://orders.post` to write locally,
-`fs://orders.view` to query a named view, and `fs://orders.replicate_push` to send
-local changes back. Listen for replication progress with the SDK's `progress()`
-callback. To keep a list up to date, pass `C8o.FS_LIVE` and a string query ID to
-its local request and use the SDK response callback. Stop updates with
-`cancelLive(id)` when the view closes.
+`fs://orders.delete` to delete one, `fs://orders.view` to query a named view, and
+`fs://orders.replicate_push` to send local changes back. `fs://orders.sync` replicates
+in both directions, and `fs://orders.reset` empties the local database. Add
+`.progress()` to a replication to follow it.
+
+<a id="full-sync-fs_live-request"></a>
+<a id="full-sync-change-listener"></a>
+
+### Keep a list up to date
+
+With `C8o.FS_LIVE` and an identifier, the `then()` callback runs again after each change of
+the local database, local or replicated:
+
+```typescript
+sdk.callJson("fs://orders.all", C8o.FS_LIVE, "orders-list")
+  .then((orders) => { console.log(orders); return null!; })
+  .fail((error: Error) => { console.error(error); return null!; });
+
+// When the view closes:
+sdk.cancelLive("orders-list");
+```
+
+To receive the changes themselves, use `addFullSyncChangeListener`.
 
 ## API reference
 

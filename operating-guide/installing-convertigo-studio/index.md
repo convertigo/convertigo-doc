@@ -6,7 +6,7 @@ summary: "Install Convertigo Studio on Windows, Linux or macOS, complete the set
 sidebar: c8o_sidebar
 permalink: /operating-guide/installing-convertigo-studio/
 ---
-Download the package for your operating system from the [Convertigo Studio download page](https://www.convertigo.com/download).
+Download the package for your operating system from the [Convertigo Studio download page](https://www.convertigo.com/developers/download-low-code-studio).
 The package includes the Eclipse-based Studio, a Java runtime and an embedded
 Convertigo Server. You can build and test your first project in Studio.
 
@@ -16,7 +16,7 @@ Convertigo Server. You can build and test your first project in Studio.
 
 | System | Package |
 | --- | --- |
-| Windows (64-bit) | Windows `.exe` installer |
+| Windows 10 or 11 (64-bit) | Windows `.exe` installer |
 | Linux (64-bit) | Linux `.tar.gz` archive |
 {% if studio_minor >= 5 -%}
 | macOS 13.5 or later | `.dmg` for Apple silicon or Intel |
@@ -68,9 +68,12 @@ at once, use different [embedded server ports](#changing-convertigo-studio-defau
    requires one. Use **Check connection** on the proxy page and continue.
 3. On **Register or Login now**, follow the registration or sign-in steps. If
    you already have a Personal Studio Configuration (PSC), use **I want to
-   paste my PSC** in the wizard. Keep that configuration private.
+   paste my PSC** in the wizard. A PSC is a text that contains your registration and
+   the servers you can deploy to. Keep it private.
 4. Review the summary and click **Finish**. When the **Projects** view opens,
    follow [Build your first REST API](../../programming-guide/first-rest-api/).
+
+If Windows asks whether Convertigo Studio can use the network, click **Allow access**.
 
 ### Convertigo studio default configuration
 
@@ -84,7 +87,7 @@ After you installed Convertigo Studio, you may want to use or change the default
 - [Convertigo Studio default workspace](#convertigo-studio-default-workspace)
 - [Convertigo Studio default ports](#convertigo-studio-default-ports)
 - [Convertigo Studio Administration Console URLs](#convertigo-studio-administration-console-urls)
-- [Convertigo Studio Test Platform URLs](#convertigo-studio-dashboard-urls)
+- [Convertigo Studio Dashboard URLs](#convertigo-studio-dashboard-urls)
 - [Convertigo Studio default accounts](#convertigo-studio-default-accounts)
 
 ##### Convertigo Studio default workspace
@@ -120,8 +123,8 @@ application. See [Using Convertigo Dashboard](../using-convertigo-dashboard/).
 
 Convertigo Studio declares by default the following accounts:
 
-- **administrator** account, which user ID/password is *admin/admin*, used to access the Administration Console and the Test Platform,
-- no **tester** account is defined by default, you access the Test Platform as **anonymous** user. 
+- **administrator** account, which user ID/password is *admin/admin*, used to access the Administration Console and the Dashboard,
+- no **tester** account is defined by default, you access the Dashboard as **anonymous** user. 
 {{site.data.alerts.note}}
 For more information about Dashboard accounts and access, see [Using Convertigo Dashboard](../using-convertigo-dashboard/).
 {{site.data.alerts.end}}
@@ -224,4 +227,5 @@ Dashboard access level needed for testing. See [Roles](../using-convertigo-admin
 To uninstall the Convertigo Studio, simply delete the Convertigo folder.
 On Windows, nothing was added to registry or in the system folder.
 Default installation folder is C:\Users\<your_user_name>\Convertigo
-On Linux or MacOS, remove the Convertigo Studio folder.
+On Linux, remove the Convertigo Studio folder.
+On macOS, move the Convertigo Studio application to the Trash.
