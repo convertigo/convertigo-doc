@@ -2,7 +2,7 @@
 title: Front-end Developers
 keywords: pages, authoring, exclusion, frontmatter
 last_updated: 24/12/2026
-summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
+summary: "Build an NGX front end in Convertigo Studio with pages, data binding, actions, custom TypeScript and offline FullSync."
 sidebar: c8o_sidebar
 permalink: /programming-guide/frontend-developers/
 ---
@@ -749,7 +749,7 @@ Then look for the problem in this order:
 | The page is blank | The **Console** tab of the debugger, for the first error |
 | A Sequence does not answer | The **Network** tab, for the calls to `.json` and their answers. An `error` element in the answer comes from the server. |
 | A Sequence answers an error | The [logs](../../operating-guide/using-convertigo-administration-console/#logs-page) of the server |
-| FullSync does not synchronize | The **Network** tab, for the calls to `fullsync`. `403` means that the session is not authenticated. |
+| FullSync does not synchronize | The **Network** tab, for the calls to `fullsync`. `403` means the request was refused. Check the user session and the FullSync connector's replication policy. |
 
 To write your own messages, add a [Log](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/log/) action, or use `page.c8o.log.warn('...')` in a *CustomAction*.
 
@@ -757,7 +757,7 @@ To write your own messages, add a [Log](../../reference-manual/convertigo-object
 
 There are two methods to test your application on a Android device:
 
-### Remote build (Integrated Phonegap service)
+### Remote build from the Dashboard
 
 Generate the files in the Studio by clicking the "**Build Locally**" button and choosing '**production**' or '**fast**':
 
@@ -767,9 +767,9 @@ Don't forget to set the "**Convertigo server endpoint**" (**Application** object
 
 {% include image.html file="pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" url="images/pguide_img/frontend/pg_guide_front_end_c8o_endpoint.png" alt="Convertigo Server Endpoint" max-width="500" %}
 
-Then, in the [Packages](../../operating-guide/using-convertigo-dashboard/#packages) view of the **Dashboard**, for **Android**, click "**Build Platform**" to remotely build  on our Phonegap server the APK and generate the QR you will scan from your Android Device to install the application:
+Then, in the [Packages](../../operating-guide/using-convertigo-dashboard/#packages) view of the **Dashboard**, for **Android**, click "**Build Platform**" to start a build on the configured build service. When it finishes, scan the QR code on the Android device to download the package:
 
-{% include image.html file="pguide_img/frontend/pg_guide_front_end_tp_build_mobile.png" url="images/pguide_img/frontend/pg_guide_front_end_tp_build_mobile.png" alt="Build Mobile Platform" max-width="500" %}
+[Dashboard Packages](../../operating-guide/using-convertigo-dashboard/#packages) shows the current build interface.
 
 ### Local Build (from Studio)
 

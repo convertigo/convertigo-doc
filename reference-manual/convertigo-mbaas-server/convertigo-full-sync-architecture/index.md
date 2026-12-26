@@ -2,7 +2,7 @@
 title: Convertigo Full Sync
 keywords: pages, authoring, exclusion, frontmatter
 last_updated: 05/10/2022
-summary: "Full Sync enables mobile apps to handle fully disconnected scenarios, still having data handled and controlled by back end business logic"
+summary: "Understand FullSync replication, use PouchDB in Studio or CouchDB in production, and choose how applications read and write offline data."
 sidebar: c8o_sidebar
 permalink: /reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/
 ---
@@ -44,28 +44,24 @@ If you want to push data to a full sync database to be replicated for all specif
 
 ### NoSQL technology
 
-Full sync is based on data synchronization of NoSQL databases. A Master database on Convertigo Server and local databases on each mobile device. NoSQL technology brings the ability to sync very efficiently databases with flexible data models. Also differential syncing is efficient on low bandwidth networks such as 2G/2G
+FullSync synchronizes a server database with local databases on users' devices
+using the CouchDB replication protocol. A device can read data it has already
+replicated while it is offline and send local changes when it reconnects.
 
-As most of technologies used by Convertigo, syncing protocol is not proprietary but relies on the very popular Apache’s CouchDB protocol. CouchDB is an Open Source technology providing a NoSQL server database implementation running on most operating systems. Convertigo interfaces with CouchDB to provide the Full Sync Service.
-
-Server Side repository is handled by an Apache CouchDB server controlled by Convertigo Server. In order to use Full Sync you will have to install a CouchDB server on a server that can be accessed by Convertigo Server.  This can be the same machine Convertigo Server is running on. Also in order to develop Full Sync projects, you will have to install a CouchDB server on the same workstation Convertigo running on.
+Desktop Studio uses PouchDB by default. Use it for development and small test
+projects. For a production server, use a reachable CouchDB instance or cluster.
+See [Install and configure CouchDB for FullSync](../../../operating-guide/installing-convertigo-server/#link-convertigo-to-a-couchdb-database-for-fullsync).
 
 ### Configuring server and studio to access a CouchDB Server
 
-You can link your Studio with your local CouchDB server. To do this  :
-
-- Window->Preferences->Convertigo->Engine->Full sync
-- Setup the url to access CouchDB server, by default this is set to http://127.0.0.1:5984 to access a CouchDB server running on the same workstation than your Studio.
-- Setup username and password to access the CouchDB server. By default these are left blank as the default installation of CouchDB server does not require credentials.
-
-The same, you can link your Server with a CouchDB server. To do this  :
-
-- Launch the admin console on a web browser , url is http://< your server>:28080/convertigo/admin
-- Login (By default admin, admin)
-- Click on ‘Config->Full sync’
-- Setup the url to access CouchDB server, by default this is set to http://127.0.0.1:5984 to access a CouchDB server running on the same server than your Studio.
-- Setup username and password to access the CouchDB server. By default these are left blank as the default installation of CouchDB server does not require credentials. Of course in a production environment, is it highly recommended to configure CouchDB with credentials and to setup them in the Convertigo configuration for Full Sync.
-- Be sure to configure CouchDB (With the Futon interface) to hold a reasonably small amount of revisions (Ideally 10) as the default (1000) may cause huge client databases, performances losses and out of disk space problems
+1. In Studio, open **Preferences > Convertigo > Engine > FullSync**. On a
+   Server, open **Config > FullSync** in the Administration Console.
+2. Clear **Use PouchDB for FullSync (prefer CouchDB for production)** and set
+   **Couch DB URL for FullSync** to the address reachable from the engine.
+   `http://127.0.0.1:5984` is the default and points to the engine's own host,
+   or to its own container in Docker.
+3. Set the CouchDB username and password, then save. These fields are empty by
+   default. Use a configured CouchDB account for a remote database.
 
 ### Mobile client side NoSQL technology
 

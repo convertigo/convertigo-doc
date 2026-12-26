@@ -2,7 +2,7 @@
 title: Installing Convertigo Server
 keywords: pages, authoring, exclusion, frontmatter
 last_updated: 10/12/2026
-summary: "This chapter describes how to install Convertigo Server in several qualified environments and operating systems."
+summary: "Install Convertigo Server from a WAR or Docker image, keep its workspace, configure FullSync, and prepare a production deployment."
 sidebar: c8o_sidebar
 permalink: /operating-guide/installing-convertigo-server/
 ---
@@ -54,50 +54,59 @@ All the configuration parameters in the Convertigo administration console can be
 
 Using docker images from [Convertigo Docker Hub](https://hub.docker.com/_/convertigo) is the easiest way to install the server. By default you will use the official release but at any time you can point on pre-release or previous versions. 
 
-#### minimum Convertigo server
+<a id="minimum-convertigo-server"></a>
 
-On a linux server with docker installed and running you can start a container with the minimum Convertigo server. Convertigo uses ***images/workspace*** directory to store configuration file and deployed projects as an docker volume.
+#### Start a local Convertigo Server
 
-```shell
-$ docker run --name C8O -d -p 28080:28080 convertigo
+Run the official image with a named volume for its `/workspace` directory.
+The example binds the server to this machine so you can test it locally:
+
+```sh
+docker volume create c8o-workspace
+docker run -d --name c8o -p 127.0.0.1:28080:28080 \
+    -v c8o-workspace:/workspace convertigo
 ```
 
-You can access the server admin console on ***http://[dockerhost]:28080/convertigo*** and login using the default credentials: admin / admin
+Open <http://localhost:28080/convertigo/admin/>. On a fresh image, sign in
+with the initial `admin` / `admin` account. Check that the engine is ready
+with the [health probe](../administration-api/#health-probe). Use a specific
+image tag for repeatable deployments.
 
-#### Link Convertigo to a CouchDB database for FullSync 
+#### Link Convertigo to a CouchDB database for FullSync
 
+For production FullSync, use a CouchDB server reachable from Convertigo. When
+both run in Docker, connect them to the same user-defined network. In the
+example below, `fullsync` is the network name of a running CouchDB container
+and `c8o-net` is its network:
 
-If you need fullsync functions, Convertigo FullSync module uses Apache CouchDB as NoSQL repository. You can use the couchdb docker image and link to it Convertigo this way:
-
-Launch CouchDB container and name it ***fullsync***
-
-```shell
-$ docker run -d --name fullsync couchdb:3.5
+```sh
+docker run -d --name c8o --network c8o-net -p 127.0.0.1:28080:28080 \
+    -v c8o-workspace:/workspace \
+    -e JAVA_OPTS="-Dconvertigo.engine.fullsync.couch.url=http://fullsync:5984" \
+    convertigo
 ```
 
-Then launch Convertigo and link it to the running ***fullsync*** container. Convertigo server will automatically uses it as its fullsync repository:
+In **Config > FullSync**, set the CouchDB username and password. If you also
+want to edit the URL there, supply it in the console instead of `JAVA_OPTS`.
+For local tests, you can activate **Use PouchDB for FullSync (prefer CouchDB for
+production)** or set `-Dconvertigo.engine.fullsync.pouchdb=true` at startup.
+[FullSync architecture](../../reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/#full-sync-underlying-technology)
+explains the two choices.
 
-```shell
-$ docker run -d --name C8O --link fullsync:couchdb -p 28080:28080 convertigo
-```
 #### Link Convertigo to a Billing & Analytics database
 
-MySQL is the recommended database for holding Convertigo server analytics. You can use this command to run Convertigo and link it to a running MySQL container. Change [mysql-container] to the container name, and [username for the c8oAnalytics db], [password for specified db user] with the values for your MySQL configuration.
+For a MySQL analytics database in Docker, connect the two containers to the same
+user-defined network and use the database container's name in the JDBC URL, for
+example `jdbc:mysql://mysql:3306/c8oAnalytics`. In **Config > Analytics**, enable
+analytics and set the JDBC URL, username and password. See the
+[analytics properties](../appendixes/#analytics).
 
-```shell
-$ docker run -d --name C8O --link [mysql-container]:mysql -p 28080:28080                             \
--e JAVA_OPTS="-Dconvertigo.engine.billing.enabled=true                                           \ 
-        -Dconvertigo.engine.billing.persistence.jdbc.username=[username for the c8oAnalytics db] \
-        -Dconvertigo.engine.billing.persistence.jdbc.password=[password for specified db user]   \
-        -Dconvertigo.engine.billing.persistence.jdbc.url=jdbc:mysql://mysql:3306/c8oAnalytics"   \
-convertigo
-```
 #### Convertigo workspace
 
 Projects are deployed in the Convertigo workspace, a simple file system directory. You can map the docker container /workspace to your physical system by using :
 
 ```shell
-$ docker run --name C8O -v $(pwd):/workspace -d -p 28080:28080 convertigo
+$ docker run --name C8O -v "$PWD:/workspace" -d -p 28080:28080 convertigo
 ```
 You can share the same workspace by all Convertigo containers. In this case, when you deploy a project on a Convertigo container, it will be seen by others. This is the best way to build multi-instance load balanced Convertigo server farms.
 
@@ -110,20 +119,16 @@ You can share the same workspace by all Convertigo containers. In this case, whe
 
 #### Security
 
-The default administration account of a Convertigo server is admin / admin and the Dashboard is anonymous.
+Change the initial administrator credentials in **Config > Accounts and Security** before
+allowing other users to reach the server. The server requires sign-in for the
+Dashboard by default. Use **Allow anonymous access to /dashboard** or the
+`CONVERTIGO_ANONYMOUS_DASHBOARD` startup variable if you need public Dashboard access.
 
-These accounts can be configured through the administration console and saved in the workspace or with CONVERTIGO_ADMIN_USER and CONVERTIGO_ADMIN_PASSWORD variables.
-
-You can change the default administration account :
-
-```shell
-$ docker run -d --name C8O -e CONVERTIGO_ADMIN_USER=administrator -e CONVERTIGO_ADMIN_PASSWORD=s3cret -p 28080:28080 convertigo
-```
-You can lock the Dashboard by setting the account :
-
-```shell
-$ docker run -d --name C8O -e CONVERTIGO_TESTPLATFORM_USER=tp_user -e CONVERTIGO_TESTPLATFORM_PASSWORD=s3cret -p 28080:28080 convertigo
-```
+`CONVERTIGO_ADMIN_USER`, `CONVERTIGO_ADMIN_PASSWORD` and
+`CONVERTIGO_ANONYMOUS_DASHBOARD` apply only when the corresponding property is
+absent from the persisted `engine.properties`. For an existing workspace,
+update its settings in the console. See
+[Production deployment recommendations](../production-deployment-recommendations/).
 
 #### Environment variables
 
@@ -134,9 +139,11 @@ Table 3 - 2: Environment variables
  Environment variable | Description  
 --- | ---  
 JAVA_OPTS  |Add any Java JVM options such as -D[something] : <br><br>_$ docker run -d --name C8O -e JAVA_OPTS="-DjvmRoute=server1" -p 28080:28080 convertigo_<br>All the configuration parameters in the Convertigo administration console can be set when running docker.<br>[Find complete list of Convertigo Java System Properties on this link](../appendixes/#list-of-convertigo-java-system-properties).
-JXMX|Convertigo tries to allocate this amount of memory in the container and will automatically reduce it until the value is compatible for the Docker memory constraints. Once the best value found, it is used as -Xmx={JXMX}m parameter for the JVM.<br>The default JXMX value is 2048 and can be defined :<br><br>_$ docker run -d --name C8O -e JXMX="4096" -p 28080:28080 convertigo_
-COOKIE_PATH|Convertigo generates a JSESSIONID to maintain the user session and stores in a cookie. The cookie is set for the server path / by default. In case of a front server with multiple services for different paths, you can set a path restriction for the cookie with the JSESSIONID. Just define the COOKIE_PATH environment variable with a compatible path.<br>The default COOKIE_PATH value is / and can be defined this way:<br><br>_$ docker run -d --name C8O -e COOKIE_PATH="/convertigo" -p 28080:28080 convertigo_
-COOKIE_SAMESITE|Allow to configure the SameSite parameter for generated cookies. Can be empty, "none", "lax" or "strict".<br>The default COOKIE_SAMESITE value is empty and can be defined this way: <br /><br>_$ docker run -d --name C8O -e COOKIE_SAMESITE=lax -p 28080:28080 convertigo_
+JXMX | Sets the Java maximum heap in MiB, for example `-e JXMX=4096`. When unset, the image uses `-XX:MaxRAMPercentage=80`.
+COOKIE_PATH | Session cookie path. The image defaults to `/`. Set `-e COOKIE_PATH=/convertigo` to scope it to that path.
+COOKIE_SAMESITE | Session cookie SameSite setting. Leave it unset for Tomcat’s default, or use `none`, `lax` or `strict`.
+COOKIE_SECURE | Set to `true` to mark the session cookie Secure. Serve the application over HTTPS.
+SESSION_TIMEOUT | Session idle timeout in minutes. Tomcat’s standard default is `30`.
 
 #### JVM arguments in startup logs (8.4.7+)
 
@@ -204,16 +211,27 @@ Good to know:
 By default, the property is empty. To return to the former behavior, remove it and restart the
 engine: the folders are built again in the projects.
 
-### Pre configurated Docker compose stack
+<a id="pre-configurated-docker-compose-stack"></a>
 
-You can use this stack to run a complete Convertigo server with FullSync repository and MySQL analytics in a few command lines:
+### Start Convertigo with Docker Compose
 
-```shell
-$ mkdir c8oMBaaS<br>
-$ cd c8oMBaaS<br>
-$ wget https://raw.githubusercontent.com/convertigo/docker/master/compose/mbaas/docker-compose.yml
-$ docker-compose up -d
+Save this as `compose.yaml`:
+
+```yaml
+services:
+  convertigo:
+    image: convertigo
+    ports:
+      - "127.0.0.1:28080:28080"
+    volumes:
+      - workspace:/workspace
+volumes:
+  workspace:
 ```
+
+Run `docker compose up -d` from the directory containing the file. Open
+<http://localhost:28080/convertigo/admin/> when the engine is ready. `docker compose
+stop` stops this local server and keeps its workspace volume.
 
 ### Use Convertigo with kubernetes
 
