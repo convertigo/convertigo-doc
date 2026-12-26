@@ -8,6 +8,8 @@ permalink: /operating-guide/installing-convertigo-server/
 ---
 This chapter describes how to install Convertigo Server in several qualified environments , operating systems , docker and Kubernetes.
 
+If you already run Convertigo 8.4, see [Upgrade from Convertigo 8.4 to 8.5](../upgrading-to-85/).
+
 ## General purpose and packages
 
 Convertigo Server can be installed on different operating systems and application servers. The installation can be done on Windows or Linux operating systems and Kubernetes.

@@ -2,7 +2,7 @@
 title: Backend Developers
 keywords: pages, authoring, exclusion, frontmatter
 last_updated: 26/12/2026
-summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
+summary: "Build Convertigo back ends with sequences and connectors, expose REST APIs, debug JavaScript in Eclipse, and deploy projects."
 sidebar: c8o_sidebar
 permalink: /programming-guide/backend-developers/
 ---
@@ -1137,6 +1137,55 @@ Finally, when reaching the last Step in Sequence you will get the response in th
 
 ![Debug Mode Step 6](../../images/pguide_img/backend/debug/debug_mode_step_06.png)
 
+#### JavaScript debugger (8.5+)
+
+**Backend Debug** works inside JavaScript run by the Studio engine, including
+Sequence JS steps, script expressions, transaction handlers, and project scripts
+loaded with `include()` or `use()`. Use the sequence editor's [Debug mode](#debug-mode)
+when you want to move between Convertigo steps.
+
+##### Set a breakpoint and inspect a request
+
+1. Open **Window > Show View > Other… > Convertigo > Backend Debug**, then choose
+   **Start debugger** in the view's toolbar.
+2. Open the JavaScript in its editor. Add an Eclipse breakpoint in the left
+   ruler on an executable line. In a test Sequence JS step, for example:
+
+   ```javascript
+   var items = 3;
+   var total = items * 2;
+   var message = "Total: " + total;
+   ```
+
+   Save the script and put a breakpoint on the line that assigns `total`.
+3. Run the Sequence, Transaction or test case from its Studio editor. The
+   JavaScript editor highlights the paused line. In **Call stack**, select a
+   frame to see its variables in **Scope**. In the example, `items` is `3`.
+4. Choose **Step over** to execute the assignment. `total` is now `6`. Use
+   **Add watch** in **Watch** to follow `total` during later pauses. In the
+   debugger's **Console**, enter `total + 1` and press Enter to see `7`. An
+   evaluation runs in the selected frame and can change the request's data.
+5. Choose **Continue** to resume. **Step into** follows a call into its code and
+   **Step out** runs until the current function returns. Use **Pause next** to
+   stop at the next JavaScript line, or **Break on exceptions** to pause when
+   the script throws an exception.
+6. Choose **Stop debugger** when finished. It detaches the debugger and lets
+   a paused request resume.
+
+##### Limits and server setting
+
+- Start the request in its Eclipse editor. This attaches the debugger to that
+  execution and runs it even when a cached response would otherwise be available.
+  Inspect one paused request at a time.
+- A pause resumes automatically after 120 seconds by default. Set
+  `javascript.debugger.pause_timeout` to a value from `1` to `3600` seconds to
+  change it.
+- Verify the breakpoint is enabled and on an executable line if the script has
+  changed. Breakpoints in a project `.js` file use its path within the project.
+- On a separate Convertigo Server, **Allow administrator JavaScript debug
+  sessions on this server** (`javascript.debugger`) defaults to `false`.
+  It is in **Config > Main Parameters** and only allows administrator debug
+  sessions when enabled. The Eclipse view uses the engine embedded in Studio.
 
 ## Building a project bundle with Gradle
 

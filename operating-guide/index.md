@@ -1,8 +1,8 @@
 ---
 title: Operating Guide
 keywords: pages, authoring, exclusion, frontmatter
-last_updated: 17/04/2020
-summary: "This chapter presents the purpose of the Operating Guide, as well as key information about Convertigo softwares."
+last_updated: 26/12/2026
+summary: "Install or upgrade Convertigo Studio and Server, then use the administration console and production deployment guides."
 sidebar: c8o_sidebar
 permalink: /operating-guide/
 ---
@@ -11,6 +11,7 @@ permalink: /operating-guide/
 - [Introducing the Operating Guide](./introducing-the-operating-guide/)
 - [Installing Convertigo Studio](./installing-convertigo-studio/)
 - [Installing Convertigo Server](./installing-convertigo-server/)
+- [Upgrade from Convertigo 8.4 to 8.5](./upgrading-to-85/)
 - [Production deployment recommendations](./production-deployment-recommendations/)
 - [Using Convertigo Administration Console](./using-convertigo-administration-console/)
 - [Using Convertigo Dashboard](./using-convertigo-dashboard/)

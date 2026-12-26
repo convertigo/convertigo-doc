@@ -10,6 +10,8 @@ Download the package for your operating system from the [Convertigo Studio downl
 The package includes the Eclipse-based Studio, a Java runtime and an embedded
 Convertigo Server. You can build and test your first project in Studio.
 
+For an existing installation, see [Upgrade Studio from 8.4 to 8.5](../upgrading-to-85/#upgrade-studio).
+
 ## General purpose and packages
 
 {% assign studio_minor = site.data.sidebars.c8o_sidebar.entries[0].version | split: '.' | slice: 1 | first | plus: 0 %}

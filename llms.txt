@@ -14,10 +14,12 @@ A project contains connectors with transactions (access to data), sequences made
 
 - [Installing Convertigo Studio]({{ u }}/operating-guide/installing-convertigo-studio/index.md): install, start and update the Studio on Windows, Linux and macOS
 - [First REST API]({{ u }}/programming-guide/first-rest-api/index.md): create a back-end project and Sequence in Studio, map a GET route, and verify JSON with curl
+- [Tigo and the Convertigo Assistant]({{ u }}/programming-guide/tigo/index.md): open the Eclipse perspective, install the local bundle, configure providers, work on a project and stop or remove the Assistant
 - [Client SDK and HTTP examples]({{ u }}/reference-manual/convertigo-mbaas-server/convertigo-client-sdk/index.md): call a mapped REST route using JavaScript, or a Sequence using the Angular SDK
 - [General architecture]({{ u }}/programming-guide/general-architecture/index.md): Server, Studio, clients, and how FullSync fits in
 - [Understanding Convertigo objects]({{ u }}/programming-guide/understanding-convertigo-objects/index.md): the back-end and front-end objects of a project
 - [Back-end developers guide]({{ u }}/programming-guide/backend-developers/index.md): connect to REST, SOAP and SQL; build sequences, sources, variables, sessions; test, debug and deploy
+- [Backend Debug]({{ u }}/programming-guide/backend-developers/index.md#javascript-debugger-85): set Eclipse JavaScript breakpoints, step through a request, inspect variables and watch expressions
 - [Front-end developers guide]({{ u }}/programming-guide/frontend-developers/index.md): pages, data binding, events, actions, custom code, forms, theming and styling, Android build
 - [SQL CRUD user interface]({{ u }}/programming-guide/backend-developers/sql-crud-ui/index.md): generate table and form components from a SQL database
 
@@ -43,6 +45,7 @@ A project contains connectors with transactions (access to data), sequences made
 ## Deploy
 
 - [Installing Convertigo Server]({{ u }}/operating-guide/installing-convertigo-server/index.md): WAR file, Docker image, Docker compose, Kubernetes with Helm
+- [Upgrade from 8.4 to 8.5]({{ u }}/operating-guide/upgrading-to-85/index.md): Java 25 and Tomcat 11, workspace and rollback, project compatibility, FullSync and CI checks
 - [Production deployment recommendations]({{ u }}/operating-guide/production-deployment-recommendations/index.md): HTTPS, access to the console, origins, error details, logs, engine properties set at deployment time
 - [DevOps]({{ u }}/programming-guide/devops/index.md): Git, Gradle tasks, continuous integration, iOS and Android builds
 - [Versioning and releases]({{ u }}/programming-guide/devops/versioning-and-releases/index.md): branches, versions of libraries and applications

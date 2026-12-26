@@ -12,6 +12,8 @@ permalink: /programming-guide/
 2. [Build your first REST API](./first-rest-api/) and check its JSON response.
 3. [Call it from JavaScript or use the Angular SDK](../reference-manual/convertigo-mbaas-server/convertigo-client-sdk/).
 
+For the optional Studio assistant, see [Tigo and the Convertigo Assistant](./tigo/).
+
 ## Develop and deploy
 
 - [General architecture](./general-architecture/) and [Convertigo objects](./understanding-convertigo-objects/)

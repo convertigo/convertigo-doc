@@ -49,6 +49,9 @@ entries:
     - title: Installing Convertigo Server
       url: /operating-guide/installing-convertigo-server/
       output: web, pdf
+    - title: Upgrade from Convertigo 8.4 to 8.5
+      url: /operating-guide/upgrading-to-85/
+      output: web, pdf
     - title: Production deployment recommendations
       url: /operating-guide/production-deployment-recommendations/
       output: web, pdf
@@ -82,6 +85,9 @@ entries:
       output: web, pdf
     - title: Build your first REST API
       url: /programming-guide/first-rest-api/
+      output: web, pdf
+    - title: Tigo and the Convertigo Assistant
+      url: /programming-guide/tigo/
       output: web, pdf
     - title: BackEnd Developers
       url: /programming-guide/backend-developers/
