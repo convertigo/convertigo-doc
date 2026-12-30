@@ -8,8 +8,6 @@ permalink: /programming-guide/backend-developers/
 ---
 This chapter describes how to use Convertigo backend objects to connect your data.
 
-The name of a project contains only letters without accents, digits and underscores, does not start with a digit, and has 64 characters at most. The other names, such as `my-project`, are refused with the message `isn't normalized`.
-
 ## Connecting to Data
 
 ### Connect to Rest Web Services
@@ -19,7 +17,7 @@ To create a new REST project, click New > File > Project... > Convertigo Project
 
 ![New REST project](../../images/pguide_img/backend/ws/01_new_project_restws.png)
 
-Choose a name wisely ;)
+Choose a name for the project. It contains only letters without accents, digits and underscores, does not start with a digit, and has 64 characters at most. Another name, such as `my-project`, is refused: the Studio shows `Project name must be normalized`.
 
 ![REST project name](../../images/pguide_img/backend/ws/02_new_project_restws_name.png)
 
@@ -414,7 +412,7 @@ Select the Step from where you want to 'Source' data from. (All Red Steps can no
 |--------|-------|
 |/data1/data2/data3/text() | Will select the **data3** node value if there is only one **data3** occurrence in the structure or all **data3** values (concatenated) if there are several occurrences of **data3** |
 |/data1/data2/data3[1]/text() | Will select all the first **data3** occurrence value |
-|/data1/data2/data3[@originalKeyName = 'MyKey']/text() | Will select the **data3** occurrence having an attribute **'originalKeyName'** equal to **'MyKey'**. Convertigo adds this attribute when a JSON key is not a valid XML name |
+|/data1/data2/data3[@originalKeyName = 'MyKey']/text() | Will select the **data3** occurrence having an attribute **'originalKeyName'** equal to **'MyKey'**. Convertigo adds this attribute when it changes the JSON key to name the element: the key `my-key` becomes the element `my_key`. The **Object**, **Array** and **Field** steps always add it |
 |/data1//data4/text() | Will select all **data4** node values that are under the **data1** node whatever is their tree depth |
 |/data1/data2/data3[@name = '{% raw %}{{{ myVarName.toLowerCase() }}}{% endraw %}']/text() | Will select the **data3** occurrence having a attribute **'name'** equal to the dynamic JavaScript expression **myVarName.toLowerCase()** |
 
@@ -538,7 +536,7 @@ A sequence builds XML, converted to JSON for a client that asks for JSON. When a
 
 To always return an array, use the [Array](../../reference-manual/convertigo-objects/sequencer/steps/json-steps/array/), [Object](../../reference-manual/convertigo-objects/sequencer/steps/json-steps/object/) and [Field](../../reference-manual/convertigo-objects/sequencer/steps/json-steps/field/) steps of the **JSON** category. They also set the type of each value.
 
-With the XML steps, add an [Attribute](../../reference-manual/convertigo-objects/sequencer/steps/xml-steps/attribute/) step named `type` to the element. Its value is the JSON type: `object`, `array`, `string`, `boolean`, `number`, `integer`, `long`, `float`, `double` or `null`. For example, this XML:
+With the XML steps, add an [Attribute](../../reference-manual/convertigo-objects/sequencer/steps/xml-steps/attribute/) step to the element, with `type` in its **Node name** property. The value of the attribute is the JSON type: `object`, `array`, `string`, `boolean`, `number`, `integer`, `long`, `float`, `double` or `null`. For example, this XML:
 
 ```xml
 <orders type="array">
@@ -604,9 +602,10 @@ Use the [Write CSV](../../reference-manual/convertigo-objects/sequencer/steps/fi
 
 | Property | Description |
 |----------|-------------|
-| **Append timestamp**   | If **true**, the date and the time are added to the name of the file, before its extension: `orders.csv` becomes `orders.<timestamp>.csv`. Default value is **false** |
+| **Append timestamp**   | If **true**, a timestamp is added to the name of the file, before its extension: `orders.csv` becomes `orders.<timestamp>.csv`. Its format is `yyyyMMddHHmmssSSS` since Convertigo 8.5. In 8.4, it is `yyyymmddHHmmssSSS`, where `mm` is the minutes in both places: it does not contain the month, and the files do not sort by date. Default value is **false** |
 | **Encoding**   | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
 |   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
+| **Separator**   | Defines the CSV separator. Default value is **;**, while the **Read CSV** step reads **,** by default. |
 | **Append Result**   | If **true**, add data result at the end of the file. Default value is **false** |
 | **End line type**   | Define the new line character for each row in file. Default value is **windows** |
 
@@ -626,7 +625,7 @@ Use the [Write XML](../../reference-manual/convertigo-objects/sequencer/steps/fi
 
 | Property | Description |
 |----------|-------------|
-| **Append timestamp**   | If **true**, the date and the time are added to the name of the file, before its extension: `orders.csv` becomes `orders.<timestamp>.csv`. Default value is **false** |
+| **Append timestamp**   | If **true**, a timestamp is added to the name of the file, before its extension: `orders.xml` becomes `orders.<timestamp>.xml`. Its format is `yyyyMMddHHmmssSSS` since Convertigo 8.5. In 8.4, it is `yyyymmddHHmmssSSS`, where `mm` is the minutes in both places: it does not contain the month, and the files do not sort by date. Default value is **false** |
 | **Default root tag name**   | Defines the root element tag name. Default value is **document** |
 | **Encoding**   | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
 |   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
@@ -638,9 +637,9 @@ Use the [WriteBase64](../../reference-manual/convertigo-objects/sequencer/steps/
 
 | Property | Description |
 |----------|-------------|
-| **Append timestamp**   | If **true**, the date and the time are added to the name of the file, before its extension: `orders.csv` becomes `orders.<timestamp>.csv`. Default value is **false** |
+| **Append timestamp**   | If **true**, a timestamp is added to the name of the file, before its extension: `invoice.pdf` becomes `invoice.<timestamp>.pdf`. Its format is `yyyyMMddHHmmssSSS` since Convertigo 8.5. In 8.4, it is `yyyymmddHHmmssSSS`, where `mm` is the minutes in both places: it does not contain the month, and the files do not sort by date. Default value is **false** |
 |   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
-| **Source**   | Selects the data to write, encoded in Base64, in the result of a previous step of the sequence. |
+| **Source**   | Selects a Base64 text in the result of a previous step of the sequence. The step decodes it and writes the binary file. |
 
 #### Read Text file
 If you need to read data from a Text file or any other data format not covered by existing Steps you can write your own Java code, for example:
