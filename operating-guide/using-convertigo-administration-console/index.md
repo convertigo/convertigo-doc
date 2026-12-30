@@ -1610,6 +1610,12 @@ In this mode:
 - a slider selects the target step/date,
 - the **Purge** action deletes selected logs.
 
+The server also deletes the oldest engine log files by itself, whatever their age. By default, it
+keeps about 25 files of 10 MB. To keep the logs longer, raise the
+`log4j.appender.CemsAppender.MaxBackupIndex` (number of files) and
+`log4j.appender.CemsAppender.MaxFileSize` engine properties, or send the logs to a collector: see
+[Centralize the logs](../production-deployment-recommendations/#centralize-the-logs).
+
 ##### To purge old logs
 
 **1**. Switch to **Purge** mode.
