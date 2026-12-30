@@ -8,6 +8,8 @@ permalink: /programming-guide/backend-developers/
 ---
 This chapter describes how to use Convertigo backend objects to connect your data.
 
+The name of a project contains only letters without accents, digits and underscores, does not start with a digit, and has 64 characters at most. The other names, such as `my-project`, are refused with the message `isn't normalized`.
+
 ## Connecting to Data
 
 ### Connect to Rest Web Services
@@ -344,7 +346,7 @@ Select the Step from where you want to 'Source' data from. (All Red Steps can no
 |--------|-------|
 |/data1/data2/data3/text() | Will select the **data3** node value if there is only one **data3** occurrence in the structure or all **data3** values (concatenated) if there are several occurrences of **data3** |
 |/data1/data2/data3[1]/text() | Will select all the first **data3** occurrence value |
-|/data1/data2/data3[@originalKeyName = 'MyKey']/text() | Will select the **data3** occurrence having an attribute **'originalKeyName'** equal to **'MyKey'** |
+|/data1/data2/data3[@originalKeyName = 'MyKey']/text() | Will select the **data3** occurrence having an attribute **'originalKeyName'** equal to **'MyKey'**. Convertigo adds this attribute when a JSON key is not a valid XML name |
 |/data1//data4/text() | Will select all **data4** node values that are under the **data1** node whatever is their tree depth |
 |/data1/data2/data3[@name = '{% raw %}{{{ myVarName.toLowerCase() }}}{% endraw %}']/text() | Will select the **data3** occurrence having a attribute **'name'** equal to the dynamic JavaScript expression **myVarName.toLowerCase()** |
 
@@ -462,6 +464,31 @@ var prices = use("include('js/prices.js')");
 var total = prices.withTax(100);
 ```
 
+#### Returning JSON arrays and types
+
+A sequence builds XML, converted to JSON for a client that asks for JSON. When an element is repeated, the result is an array. A list that contains a single item then becomes an object, and the client must handle both cases.
+
+To always return an array, use the [Array](../../reference-manual/convertigo-objects/sequencer/steps/json-steps/array/), [Object](../../reference-manual/convertigo-objects/sequencer/steps/json-steps/object/) and [Field](../../reference-manual/convertigo-objects/sequencer/steps/json-steps/field/) steps of the **JSON** category. They also set the type of each value.
+
+With the XML steps, add an [Attribute](../../reference-manual/convertigo-objects/sequencer/steps/xml-steps/attribute/) step named `type` to the element. Its value is the JSON type: `object`, `array`, `string`, `boolean`, `number`, `integer`, `long`, `float`, `double` or `null`. For example, this XML:
+
+```xml
+<orders type="array">
+    <order type="object">
+        <id>1001</id>
+        <amount type="number">120</amount>
+    </order>
+</orders>
+```
+
+gives this JSON, where the name of the items, `order`, does not appear:
+
+```json
+{"orders": [{"id": "1001", "amount": 120}]}
+```
+
+The types are used when the **JSON requester output** property of the project is `use type attributes`, its value in a new project.
+
 ### Reading & Writing data files
 Convertigo has different Steps to Read or Write data files from different formats (XML, CSV, JSON). You can also write your own data file reader/writer in a Sequence JS step using Java.
 
@@ -509,7 +536,7 @@ Use the [Write CSV](../../reference-manual/convertigo-objects/sequencer/steps/fi
 
 | Property | Description |
 |----------|-------------|
-| **Append timestamp**   | If **true**, **yyyymmddHHmmssSSS** format is concatenated at the end of file name. Default value is **false** |
+| **Append timestamp**   | If **true**, the date and the time are added to the name of the file, before its extension: `orders.csv` becomes `orders.<timestamp>.csv`. Default value is **false** |
 | **Encoding**   | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
 |   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
 | **Append Result**   | If **true**, add data result at the end of the file. Default value is **false** |
@@ -531,7 +558,7 @@ Use the [Write XML](../../reference-manual/convertigo-objects/sequencer/steps/fi
 
 | Property | Description |
 |----------|-------------|
-| **Append timestamp**   | If **true**, **yyyymmddHHmmssSSS** format is concatenated at the end of file name. Default value is **false** |
+| **Append timestamp**   | If **true**, the date and the time are added to the name of the file, before its extension: `orders.csv` becomes `orders.<timestamp>.csv`. Default value is **false** |
 | **Default root tag name**   | Defines the root element tag name. Default value is **document** |
 | **Encoding**   | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
 |   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
@@ -543,7 +570,7 @@ Use the [WriteBase64](../../reference-manual/convertigo-objects/sequencer/steps/
 
 | Property | Description |
 |----------|-------------|
-| **Append timestamp**   | If **true**, **yyyymmddHHmmssSSS** format is concatenated at the end of file name. Default value is **false** |
+| **Append timestamp**   | If **true**, the date and the time are added to the name of the file, before its extension: `orders.csv` becomes `orders.<timestamp>.csv`. Default value is **false** |
 |   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
 | **Source**   | Selects the data to write, encoded in Base64, in the result of a previous step of the sequence. |
 
@@ -840,6 +867,8 @@ By default, the session ends after each call (**Terminate session** property of 
 | --- | --- |
 | `/convertigo/openapi?YAML&__project=OrdersAPI` | The OpenAPI definition, for an API gateway or a client generator. Use `JSON` instead of `YAML` for a JSON file. |
 | `/convertigo/swagger/dist/index.html?url=<encoded address of the definition>` | The Swagger console, to read and try the API in a browser. |
+
+The definition gives clients the address `/convertigo/openapi` instead of `/convertigo/api`: the operations answer at both. A call to `/openapi` also adapts the JSON to the schema of the response, for example to keep a list with a single item as an array. A call to `/api` skips this step, and is faster.
 
 #### Common errors of a REST API
 
