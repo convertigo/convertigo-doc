@@ -252,7 +252,7 @@ Here the command to list all available tasks:
  
 ## Integrating in CI
  
-Thanks to the __Continuious Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__, __GitLab__ or __CircleCI__. If your project already contains one of these files with another content, the Studio keeps it next to the new one, with the date and `.bak` at the end of its name.
+Thanks to the __Continuious Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__, __GitLab__ or __CircleCI__. If your project already contains a different `build.gradle`, `settings.gradle` or CI configuration file, the Studio keeps it next to the new one, with the date and `.bak` at the end of its name.
  
 ### GitHub Actions
  
@@ -301,7 +301,7 @@ Once __Update CircleCI and Gradle__ from the __Continuious Integration__ menu, t
  
 It can be edited from the __Project Explorer__ view but it can be hidden the first time. You have to remove the filter to see file or folder starting with a dot.
  
-Reveal the `.github` folder using the 3-dots menu and `Filters and Customization...` and uncheck the `.* resources` entry.
+Reveal the `.circleci` folder using the 3-dots menu and `Filters and Customization...` and uncheck the `.* resources` entry.
  
 Now you can open and edit the `.circleci/config.yml` configuration file. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.4.x/circleci/config.yml):
  
