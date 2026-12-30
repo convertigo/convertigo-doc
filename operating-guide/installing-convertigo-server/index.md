@@ -177,6 +177,80 @@ COOKIE_PATH | Session cookie path. The image defaults to `/`. Set `-e COOKIE_PAT
 COOKIE_SAMESITE | Session cookie SameSite setting. Leave it unset for Tomcat’s default, or use `none`, `lax` or `strict`.
 COOKIE_SECURE | Set to `true` to mark the session cookie Secure. Serve the application over HTTPS.
 SESSION_TIMEOUT | Session idle timeout in minutes. Tomcat’s standard default is `30`.
+CONVERTIGO_ADMIN_USER<br>CONVERTIGO_ADMIN_PASSWORD | Administrator account of a workspace that does not define one yet. See [Security](#security).
+CONVERTIGO_ANONYMOUS_DASHBOARD | Set to `true` to allow anonymous access to the Dashboard, unless the workspace already defines this setting.
+PUBLIC_DOMAINS | Origins allowed to call the server from a browser, separated by `#`. Ignored if the workspace already defines `cors.policy`. See [Declare the public origins](../production-deployment-recommendations/#declare-the-public-origins).
+LOG_STDOUT<br>LOG_STDOUT_FORMAT<br>LOG_FILE | Send the engine logs to the standard output of the container, choose their format, and disable the log file. See [Centralize the logs](../production-deployment-recommendations/#centralize-the-logs).
+SSL_KEY_B64<br>SSL_CERT_B64<br>SSL_CHAIN_B64<br>SSL_SELFSIGNED | Certificate of the HTTPS port. See [HTTPS in the container](#https-in-the-container).
+USE_SYSTEM_CA_CERTS | Trust the certificate authorities mounted in `/certificates`. See [Custom certificate authorities](#custom-certificate-authorities).
+DISABLE_SUDO | Set to `true` to remove the right of the `convertigo` user to run `sudo` without password in the container.
+ENABLE_JDWP_DEBUG | Set to `true` to open the Java debugger on port `8000`. Publish this port only on a trusted development network.
+
+#### HTTPS in the container
+
+The component that receives the public traffic, such as a reverse proxy or a Kubernetes ingress,
+usually handles HTTPS. When there is none, the image can serve HTTPS itself on port `28443`. HTTP
+stays available on port `28080` inside the container: publish only the port you need.
+
+Put the certificate in a directory, in PEM format, and mount it at `/ssl`:
+
+- `key.pem`: the private key, without password;
+- `cert.pem`: the certificate of the server;
+- `chain.pem`: the intermediate certificates.
+
+```sh
+docker run -d --name c8o -p 28443:28443 \
+    -v c8o-workspace:/workspace \
+    -v "$PWD/ssl:/ssl:ro" \
+    convertigo
+```
+
+If you have no `chain.pem`, `cert.pem` can contain the certificate of the server followed by the
+intermediate certificates.
+
+If you cannot mount a directory, give the content of the same files, encoded in base64, in the
+`SSL_KEY_B64`, `SSL_CERT_B64` and `SSL_CHAIN_B64` variables:
+
+```sh
+docker run -d --name c8o -p 28443:28443 \
+    -v c8o-workspace:/workspace \
+    -e SSL_KEY_B64="$(base64 < key.pem)" \
+    -e SSL_CERT_B64="$(base64 < cert.pem)" \
+    -e SSL_CHAIN_B64="$(base64 < chain.pem)" \
+    convertigo
+```
+
+For a test, `-e SSL_SELFSIGNED=my-host` generates a certificate for the name `my-host`, valid for
+365 days. Browsers do not trust it. To keep it when you recreate the container, mount an empty
+writable directory at `/ssl`: the image copies the generated files there.
+
+The startup messages of the container tell `Enable SSL configuration for Tomcat` or
+`Disable SSL configuration for Tomcat`.
+
+#### Client address behind a proxy
+
+Tomcat, in the image, reads the `X-Forwarded-For` header set by a proxy of a private network. The
+logs and `context.remoteAddr` then give the address of the client, not the address of the proxy.
+With a Tomcat you install yourself, add its `RemoteIpValve` to `server.xml` for the same result.
+
+#### User of the container
+
+The container starts as `root` to prepare the workspace, then runs the engine with the
+`convertigo` user (uid 1000). It also starts with another user, for example with
+`docker run --user 1001` or `runAsUser` in Kubernetes. This user must be able to write in the
+workspace volume.
+
+#### Custom Java libraries and classes
+
+At each start, the image copies the content of two directories of the workspace into the web
+application:
+
+- `/workspace/lib` for the JAR files the engine itself needs, such as the JDBC driver of the cache;
+- `/workspace/classes` for compiled classes and resources, in the directories of their packages.
+
+Restart the container after a change. To remove a file, delete it from the workspace, then recreate
+the container. For a library used only by a project, see
+[Using third party java libraries](../../programming-guide/backend-developers/#using-third-party-java-libraries).
 
 #### JVM arguments in startup logs (8.4.7+)
 
