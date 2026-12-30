@@ -114,7 +114,8 @@ production)** or set `-Dconvertigo.engine.fullsync.pouchdb=true` at startup.
 {% if doc_major == 8 and doc_minor < 5 %}
 Allow Internet access when enabling PouchDB for the first time in the 8.4 image.
 {% else %}
-The 8.5 image includes the PouchDB server bundle for offline setup.
+The 8.5 image includes the PouchDB server, but not Node.js, which it needs: allow Internet access when
+enabling PouchDB for the first time.
 {% endif %}
 [FullSync architecture](../../reference-manual/convertigo-mbaas-server/convertigo-full-sync-architecture/#full-sync-underlying-technology)
 explains the two choices.
@@ -129,7 +130,7 @@ analytics and set the JDBC URL, username and password. See the
 
 #### Convertigo workspace
 
-Projects are deployed in the Convertigo workspace, a simple file system directory. You can map the docker container /workspace to your physical system by using :
+Projects are deployed in the Convertigo workspace, a simple file system directory. You can map the docker container /workspace to your physical system. If the `c8o` container of a previous example exists, remove it first with `docker rm -f c8o`:
 
 ```shell
 $ docker run -d --name c8o -v "$PWD/workspace:/workspace" -p 127.0.0.1:28080:28080 convertigo

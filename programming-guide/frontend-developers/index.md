@@ -169,11 +169,13 @@ To retrieve data from the segment's route, the way of going about it remains the
 
 FIGURE 3 - showing writing navParams and reload with username.
 
-#### Images, icons and other files
+#### Images and other files
 
-Put the files of your application, such as its images, its icon and its `manifest.json`, in the `DisplayObjects/mobile/assets` folder of the project. A page reads them with a relative address, for example `assets/logo.png`.
+Put the images and the other files of your application in the `DisplayObjects/mobile/assets` folder of the project. A page reads them with a relative address, for example `assets/logo.png`.
 
-The build adds the missing files of the template to this folder, and never replaces a file that is already there. To get the version of the template back, delete your file.
+The name, the icons and the colors of an installed web application (PWA) come from the properties of the **Application** object: **Application name**, **Application icons**, **Application theme color** and **Application background color**. The build writes them in the `manifest.webmanifest` file.
+
+With the older Ionic 3 templates, the build also adds the missing files of the template, such as `manifest.json`, to the `assets` folder. It never replaces a file that is already there.
 
 #### Page classes
 
