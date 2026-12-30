@@ -10,17 +10,19 @@ permalink: /operating-guide/appendixes/
 
 Some Java System Properties can modify the behavior of your Convertigo instance.
 
-All settings of the [Administration Console Configuration](../using-convertigo-administration-console/) page can be overridden by launching’s parameters.
+All settings of the [Administration Console Configuration](../using-convertigo-administration-console/) page can be overridden by launch parameters.
 
-To set a Java System Property when the JVM is launched, just a **-Dconvertigo.engine.{property key}={property value}**.
+To set a Java System Property when the JVM is launched, add **-Dconvertigo.engine.{property key}={property value}**.
 
-For servers, this can be done by customize the **JAVA_OPTS** environment variables of launch scripts.
+For servers, set them in the **JAVA_OPTS** environment variable of the launch scripts.
 
 **{property key}={property value}** are exactly the same as the **{convertigo workspace}/configuration/engine.properties** content.
 
+A value given at launch has priority over `engine.properties`. If you change such a property in the Administration Console, the new value applies until the next restart only: change the launch parameter too.
+
 All keys, description and default values can be found in this source file.
 
-Example for change the engine log filename and disable the automatic project zip backup:
+Example to change the engine log filename and disable the automatic project zip backup:
 
 {% highlight java %}
 export JAVA_OPTS="-Dconvertigo.engine.log4j.appender.CemsAppender.File=/tmp/myConvertigo.log -Dconvertigo.engine.project.zip_backup_old=false"
@@ -429,7 +431,7 @@ document.log.screen_dumps| Trace in logs the screen dumps of the running Legacy 
 property key | description | default value
 --- | --- | ---
 document.include_statistics| Insert statistics in the generated document| false
-document.xslt_engine| XSLT engine| XsltEngine.xalan_xsltc
+document.xslt_engine| No effect: the engine always uses Xalan| XsltEngine.xalan_xsltc
 document.namespace.aware| Set namespace aware| false
 document.fromschema.depth| Maximum number of elements for XML sample generation based on schema | 100
 

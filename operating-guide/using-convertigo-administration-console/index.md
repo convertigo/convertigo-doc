@@ -229,19 +229,19 @@ The arbitrary limits set with the <b>Maximum number of worker threads</b> and <b
 When one of these limits is reached, every new request to Convertigo is rejected (the Convertigo engine throws an Exception) until a worker thread has finished performing its request or a context is destroyed and/or is available for a new request.
 {{site.data.alerts.end}}
 
-- **Git container (autoimport)** : <a id="Git-container"></a>When a project is deployed to a Convertigo server, the server will check all the projects's reference objects. It it finds in a reference a link to a __git__ repository, he will clone the repository containing the referenced project and will import automatically the referenced project.
+- **Git container (autoimport)** : <a id="Git-container"></a>When a project is deployed to a Convertigo server, the server checks the references of the project. If a reference contains the address of a __git__ repository, the server clones this repository and imports the referenced project.
 
     By default the project will be cloned in the __workspace/git__ directory, but you can override this by modifying the property.
 
-- **Enable XSRF protection for Administration Console** : <a id="Enable-XSRF-Admin"></a>XSRF (Cross Site Request Forgery ) is a common attack used on web applications. You can protect your administration console by enabling this setting. The protection will be done by issuing a session life-time token that that the console will use each time it invokes and admin service. Scripts and tools that call the administration services send this token too: see [Administration API](../administration-api/).
+- **Enable XSRF protection for Administration Console** : <a id="Enable-XSRF-Admin"></a>XSRF (Cross-Site Request Forgery) is a common attack used on web applications. You can protect your administration console by enabling this setting. The protection will be done by issuing a token for the lifetime of the session, which the console sends each time it calls an administration service. Scripts and tools that call the administration services send this token too: see [Administration API](../administration-api/).
 
 
-- **Enable XSRF protection for projects** : <a id="Enable-XSRF-Projects"></a>XSRF (Cross Site Request Forgery ) is a common attack used on web applications. You can protect your PWA and Web applications by enabling this setting. The protection will be done by issuing a session life-time token that that the Application will use each time it invokes and admin service.
+- **Enable XSRF protection for projects** : <a id="Enable-XSRF-Projects"></a>XSRF (Cross-Site Request Forgery) is a common attack used on web applications. You can protect your PWA and Web applications by enabling this setting. The protection will be done by issuing a token for the lifetime of the session, which the application sends each time it calls the server.
 
 {{site.data.alerts.note}}
 Only applications Developed with Mobile Builder Convertigo 7.8.0 and further versions are compatible with XSRF protection.
 
-Also Only applications developed on Convertigo Angular/Vue/JS SK Version 3.0.9 and further supports XSRF protection.
+Also Only applications developed on Convertigo Angular/Vue/JS SDK version 3.0.9 and further supports XSRF protection.
 {{site.data.alerts.end}}
 
 
@@ -256,7 +256,7 @@ Rather than keeping this property enabled, open the legacy project once in a Con
 
 - **Product version check** : Activated by default, this option enables the verification of Convertigo version number in projects that attempt to be deployed. This helps users not to deploy projects that were created in a greater version of Convertigo in an older version of Convertigo. Indeed, in this case, the projects may not be compatible, due to the add of objects or objects' properties in the software, that an older version of Convertigo cannot handle. In the opposite case, a new version of Convertigo is always compatible with older version, that makes projects to be importable in newer version of Convertigo, possibly including an automatic migration of projects if need be.
 
-- **Use the Java Thread.stop() method in order to finish threads** : When a transaction or sequence timeout is reached, its thread is gracefully stopped. In some case, the transaction/sequence thread is locked (by reading blocking socket, or whatever) and cannot be gracefully stopped. Enabling this property allows Convertigo to use the deprecated Thread.stop() method in these cases to end the transaction/sequence thread.
+- **Use the Java Thread.stop() method in order to finish threads** : When a transaction or sequence timeout is reached, its thread is gracefully stopped. In some case, the transaction/sequence thread is locked (by reading blocking socket, or whatever) and cannot be gracefully stopped. Enabling this property allows Convertigo to use the deprecated Thread.stop() method in these cases to end the transaction/sequence thread. **Keep it deactivated**: Java 20 and later, including the Java 25 of the Docker image, no longer support this method, so the thread is not stopped. Since Convertigo 8.5, this property has no effect.
 
 - **Time allowed for pool management task in seconds (-1 for disable)** : This property defines the time in seconds allowed to the pool manager to start its contexts. If this time is reached, the pool manager does not start a new context and lets the context manager work before continuing its activities. Setting this property to -1 disables time checking: the pool manager starts all needed contexts before it lets the context manager work.
  
@@ -576,7 +576,7 @@ SSL dialogs are used in Convertigo in every connector trying to reach the host i
 If you activate this option, you will have to restart the Java machine as it is the one writing traces, it does not take the property into account directly.
 {{site.data.alerts.end}}
 
-- **SSL issuers** : This parameter allows to enter a list os SSL issuers to be added to the standard issuers list, used to validate client certificates.
+- **SSL issuers** : This parameter allows to enter a list of SSL issuers to be added to the standard issuers list, used to validate client certificates.
 
 {{site.data.alerts.note}}
 The Certificates page of the Administration Console defines certificates positioned on projects requiring them. When Convertigo tries to validate a client certificate, this certificate is validated by a list of issuers. These issuers have to be known for the certificate to be validated completely. The standard list of issuers may be incomplete, this is why this property exists.
@@ -631,8 +631,8 @@ In the Advanced properties section, configure the advanced parameters of the ana
 
 {{site.data.alerts.note}}
 The analytics feature in Convertigo server consists in writing in a database one entry, also known as <b>ticket</b>, for each executed transaction or sequence, including its name, relative information, as well as a <b>"score"</b> calculated depending on the connector type. For more information on the analytics feature, see the appendix “Analytics in Convertigo Server”.<br><br>
-Technically, Convertigo uses Hibernate (version 4.3) to connect to this database. The following properties, that allow configuring the connection to the analytics database, are based on Hibernate configuration.<br><br>
-For more information, <a href="http://docs.jboss.org/hibernate/orm/4.3/devguide/en-US/html/ch01.html">see the Hibernate documentation</a> 
+Technically, Convertigo uses Hibernate to connect to this database. The following properties, that allow configuring the connection to the analytics database, are based on Hibernate configuration.<br><br>
+For more information, <a href="https://hibernate.org/orm/documentation/">see the Hibernate documentation</a>.
 {{site.data.alerts.end}}
 
 #### Advanced properties
@@ -640,7 +640,7 @@ For more information, <a href="http://docs.jboss.org/hibernate/orm/4.3/devguide/
 - **Persistence SQL Dialect** : This parameter defines the Hibernate SQL dialect used by JDBC analytics persistence.
 
 {{site.data.alerts.note}}
-For more information on the Hibernate Dialects, <a href="http://docs.jboss.org/hibernate/orm/4.3/devguide/en-US/html/ch01.html#configuring-dialects">see the Hibernate documentation</a>: 
+For more information on the Hibernate Dialects, <a href="https://hibernate.org/orm/documentation/">see the Hibernate documentation</a>.
 {{site.data.alerts.end}}
 
 - **Persistence JDBC driver** : JDBC driver used to connect to the analytics database.
@@ -662,7 +662,7 @@ Request for Convertigo support for installing a new SQL driver in Convertigo.
 
 
 {{site.data.alerts.note}}
-For more information on the Hibernate JDBC configuration, <a href="http://docs.jboss.org/hibernate/orm/4.3/devguide/en-US/html/ch01.html#hibernate-jdbc-properties">see the Hibernate documentation</a>
+For more information on the Hibernate JDBC configuration, <a href="https://hibernate.org/orm/documentation/">see the Hibernate documentation</a>.
 {{site.data.alerts.end}}
 
 ### Notifications
@@ -1079,7 +1079,7 @@ The Connections page displays global counters, active HTTP sessions, and active 
 
 ### Connections table
 
-In 8.4, the Connections page is split into three data areas:
+The Connections page is split into three data areas:
 
 - **Global counters**: shows `Contexts In Use`, `Threads In Use`, `Sessions In Use`, and `Max http session inactivity`.
 - **Sessions**: lists active HTTP sessions with user, roles, activity, client IP, and actions.
@@ -1507,7 +1507,8 @@ This section introduces the Logs page and its three operating modes:
 - [Log levels mode](#log-levels-mode)
 
 Since 8.4.4, the viewer keeps the last 100,000 lines loaded in the browser, and removes the
-oldest ones. To keep more or fewer lines, change **Maximum loaded lines**, from 1,000 to
+oldest ones. To keep more or fewer lines, change **Maximum loaded lines**, in the **Viewer
+Configuration** block of the [Log levels mode](#log-levels-mode), from 1,000 to
 1,000,000: a high value uses more memory in the browser. This setting belongs to your
 browser, and does not change the log files of the server.
 
@@ -1584,7 +1585,7 @@ When troubleshooting a single request, start from Connections page actions (open
 {{site.data.alerts.end}}
 
 {{site.data.alerts.note}}
-Since Convertigo 8.4.4, the viewer keeps at most a configurable number of lines in the browser (<b>Maximum loaded lines</b> in the <b>Viewer Configuration</b> block of the <b>Log Levels</b> mode, default <code>100000</code>): the oldest lines are discarded when this limit is reached, so that long live sessions do not grow the memory of the browser without limit. Live viewers also continue seamlessly when the engine log file is rotated.
+Since Convertigo 8.4.4, a live viewer continues when the engine log file is rotated.
 {{site.data.alerts.end}}
 
 ### Purge mode
@@ -1596,6 +1597,12 @@ In this mode:
 - logs are split into multiple files (steps),
 - a slider selects the target step/date,
 - the **Purge** action deletes selected logs.
+
+The server also deletes the oldest engine log files by itself, whatever their age. By default, it
+keeps about 25 files of 10 MB. To keep the logs longer, raise the
+`log4j.appender.CemsAppender.MaxBackupIndex` (number of files) and
+`log4j.appender.CemsAppender.MaxFileSize` engine properties, or send the logs to a collector: see
+[Centralize the logs](../production-deployment-recommendations/#centralize-the-logs).
 
 ##### To purge old logs
 
@@ -2024,6 +2031,10 @@ Use these syntaxes in object values:
 - `${symbol_name}`
 - `${symbol_name=default_value}`
 
+A symbol is replaced as text in any property, JavaScript code included. In a **Sequence JS** step, add
+the quotes yourself: `var url = "${crm.url}";`. For the same reason, `${name}` in a JavaScript template
+literal is read as a symbol: use `"Hello " + name` instead.
+
 #### Description of the Global symbols table
 
 The Global Symbols table lists all defined symbols.
@@ -2051,7 +2062,7 @@ The lower table lists system environment variables available for symbol values.
 Use an environment variable in a symbol value with:
 
 - `%env_variable_name%`
-- `%env_variable_name[=default_value]%`
+- `%env_variable_name=default_value%`, to give a default value
 
 #### Adding a symbol
 
