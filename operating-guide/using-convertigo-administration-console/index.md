@@ -1061,7 +1061,7 @@ for every project. If this instance stops, the requests of the session receive a
 `502`. Prefer values that Redis can store, such as texts, numbers and JSON.
 
 The methods are listed in the
-[Context API]({{site.baseurl}}/reference-manual/convertigo-mbaas-server/javascript-objects-apis/#context-api-documentation).
+[Context API](../../reference-manual/convertigo-mbaas-server/javascript-objects-apis/#context-api-documentation).
 
 ## Connections
 
