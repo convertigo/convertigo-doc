@@ -1904,6 +1904,10 @@ Use these syntaxes in object values:
 - `${symbol_name}`
 - `${symbol_name=default_value}`
 
+A symbol is replaced as text in any property, JavaScript code included. In a **Sequence JS** step, add
+the quotes yourself: `var url = "${crm.url}";`. For the same reason, `${name}` in a JavaScript template
+literal is read as a symbol: use `"Hello " + name` instead.
+
 #### Description of the Global symbols table
 
 The Global Symbols table lists all defined symbols.
