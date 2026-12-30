@@ -241,7 +241,7 @@ When one of these limits is reached, every new request to Convertigo is rejected
 {{site.data.alerts.note}}
 Only applications Developed with Mobile Builder Convertigo 7.8.0 and further versions are compatible with XSRF protection.
 
-Also Only applications developed on Convertigo Angular/Vue/JS SDK version 3.0.9 and further supports XSRF protection.
+Also, only applications developed with the Convertigo Angular, Vue or JS SDK version 3.0.9 or later support XSRF protection.
 {{site.data.alerts.end}}
 
 
