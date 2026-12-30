@@ -1021,6 +1021,33 @@ The **Engine Log** view of the Studio shows the logs of its engine. Since 8.4.4,
 viewer of the administration console is also available in the Studio, as a preview: open the
 **Convertigo** menu, then **Open web log viewer preview**.
 
+{% assign doc_version_parts = site.data.sidebars.c8o_sidebar.entries[0].version | split: '.' %}
+{% assign doc_major = doc_version_parts[0] | plus: 0 %}
+{% assign doc_minor = doc_version_parts[1] | plus: 0 %}
+{% if doc_major == 8 and doc_minor < 5 %}
+#### Debugging JavaScript code
+
+The [Debug mode](#debug-mode) below moves from step to step. To move from line to line in the
+JavaScript of a sequence or a transaction, use the **Backend Debug** view of the Studio:
+
+1. Select the **Backend Debug** tab. If it is closed, open **Window > Show View > Other... >
+   Convertigo > Backend Debug**. The debugger is active as soon as the view opens.
+2. In the **Projects** view, open the code of the **Sequence JS** step, or the handlers of the
+   transaction. The debugger only stops in code that is open in an editor.
+3. Double-click in the left margin of the editor to add a breakpoint, then run the sequence or the
+   transaction.
+4. When the execution stops, the editor shows the current line. The view shows the variables in
+   **this** and **Locals**, follows an expression in **Watch**, and runs code in **Evaluate**.
+5. Use **Step into**, **Step Over**, **Step Out** or **Continue execution** in the toolbar of the
+   view.
+
+**Break on Exception** stops where a script fails, without a breakpoint. **Break on next
+execution** stops at the next line run.
+
+**Disable Debugger** lets the scripts run without stopping. The scripts run slower while the view is
+open: close it when you have finished. The view debugs the engine of the Studio, not a remote server.
+{% endif %}
+
 #### Debug mode
 
 Convertigo integrates a Step by Step Sequencer debugger.
