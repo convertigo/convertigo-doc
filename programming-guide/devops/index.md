@@ -248,7 +248,7 @@ Each time the server loads the project that contains the reference, it fetches t
 * changes made in this copy on the server are lost;
 * a push on the branch reaches the server without a new deployment.
 
-The Studio never updates your copy this way: pull it with the __Team__ menu. For a production server, prefer a reference to a tag, as described in [Versioning and release best practices](./versioning-and-releases/).
+The Studio never updates your copy this way: pull it with the __Team__ menu. Since Convertigo 8.5, neither does a server where projects can be edited with the web Studio. For a production server, prefer a reference to a tag, as described in [Versioning and release best practices](./versioning-and-releases/).
 
 ### Generating the readme of a project
 
@@ -395,7 +395,7 @@ Once __Update CircleCI and Gradle__ from the __Continuious Integration__ menu, t
  
 It can be edited from the __Project Explorer__ view but it can be hidden the first time. You have to remove the filter to see file or folder starting with a dot.
  
-Reveal the `.github` folder using the 3-dots menu and `Filters and Customization...` and uncheck the `.* resources` entry.
+Reveal the `.circleci` folder using the 3-dots menu and `Filters and Customization...` and uncheck the `.* resources` entry.
  
 Now you can open and edit the `.circleci/config.yml` configuration file. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.5.x/circleci/config.yml):
  

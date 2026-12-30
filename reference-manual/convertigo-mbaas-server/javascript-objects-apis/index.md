@@ -279,11 +279,11 @@ The following sections present the global function **use** usable in transaction
 
 Return Type | Method signature | Description
 --- | --- | ---
-void | **use**("expression") | Load and cache to the shared Project memory to save time when using native Java classes.
+Object | **use**("expression") | Evaluate the JavaScript expression the first time, then return the same result to all the requests until the project is reloaded. It saves time when using native Java classes.
 
 ### Sample
 ```
-var md5 = ("org.apache.commons.codec.digest.DigestUtils.md5Hex"); // saving time for next calls
+var md5 = use("org.apache.commons.codec.digest.DigestUtils.md5Hex"); // saving time for next calls
 log.message("'Hello World!' md5 is: " + md5("Hello World!"));
 ```
 
