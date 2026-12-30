@@ -106,7 +106,7 @@ To be replicated on a client a document must :
 * have a __~c8oAcl__ property equal to the current __authenticatedUser__ or
 * have the current __authenticatedUser__ belong to the list of groups defined in the __c8oGrp__ property. the __c8oGrp__ is a simple string (Document belongs ton one group only) or a structured object such as :
  
-        {"groupName1": true, "groupName2": false, "groupName3": "true”}
+        {"groupName1": true, "groupName2": false, "groupName3": true}
     
     In this last case the document belongs to __groupName1__ and __groupName3__
 
@@ -134,7 +134,7 @@ This way the data inserted in the full sync database will be tagged to belong to
 
 You can also use the ___c8oAcl__ key to override the current user explicitly. if the __Acl Policy__	property is set to __From_c8oAclkey__ for __POST__ & __PostBulkDocuments__ transactions.
 
-In the same way , the __c8oGroup__ property controls the groups 
+In the same way, the __c8oGrp__ property controls the groups.
 
 
 ### Pushing anonymous data

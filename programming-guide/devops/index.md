@@ -20,7 +20,7 @@ __Testing__ : continuous testing tools that provide quick and timely feedback on
  
 __Packaging__ : artifact repository, application pre-deployment staging. 
  
-On Convertigo platform application packaging is done using the .CAR (Convertigo ARchive) format. This can be done manually by simply exporting a project from studio , or using Continuous Integration. see [here](#integrating-in-ci).
+On Convertigo platform application packaging is done using the .CAR (Convertigo ARchive) format. This can be done manually by simply exporting a project from the Studio, or using Continuous Integration: see [here](#integrating-in-ci).
  
 __Releasing__ : change management, release approvals, release automation.
  
@@ -28,16 +28,16 @@ On Convertigo platform, release is simply done by deploying projects on a Conver
  
 __Configuring__ : infrastructure configuration and management, infrastructure as code tools.
  
-On Convertigo platform, configuration and environment settings is done via the Administration console. More information on this [here](../../operating-guide/using-convertigo-administration-console).
+On Convertigo platform, configuration and environment settings are done via the Administration console. More information on this [here](../../operating-guide/using-convertigo-administration-console).
  
 __Monitoring__ : applications performance monitoring, end-user experience
  
 On Convertigo platform, performance monitoring is done via the Administration console. More information on this [here](../../operating-guide/using-convertigo-administration-console).
  
 ## Collaborative development
-Convertigo Platform host Application and API describes in Convertigo projects.
+Convertigo Platform hosts applications and APIs described in Convertigo projects.
  
-Projects are isolated folder containing Low Code objects descriptions and application resources.
+Projects are isolated folders containing Low Code objects descriptions and application resources.
  
 Low Code objects descriptions are based on YAML format: it's human readable and VCS friendly. The Studio is shipped with a Git plugin, the most used VCS today.
  
@@ -46,7 +46,7 @@ You can retrieve a Convertigo project with any standard git client.
  
 This is the way to import a project using a git URL. We consider the project starts at the git repository root.
  
-The simplest way is to use the Import project button form the Project view toolbar:
+The simplest way is to use the Import project button from the **Projects** view toolbar:
  
 ![Import project button](../../images/pguide_img/devops/toolbar_import.png)
  
@@ -54,7 +54,7 @@ This wizard __Clone and Import__ at once:
  
 ![Import project wizard](../../images/pguide_img/devops/wizard_import.png)
  
-* The __Project name__ have to be known. If you do not know this name, you can view the **c8oProject.yaml** file in the Git Repository and look at the head of the file:
+* The __Project name__ must be known. If you do not know this name, you can view the **c8oProject.yaml** file in the Git Repository and look at the head of the file:
 ```
 ↑convertigo: 8.0.0.m006
 ↓projectName [core.Project]: 
@@ -66,9 +66,9 @@ The project name is at the 2nd line, in this case 'projectName'. In a project sa
 * The __Git branch__ allows to specify the branch to clone. If not specified, the default repository branch is used.
 * The __Project remote URL__ is the contraction of all previous settings in one String and can be used to be shared easily.
  
-Once the __Finish__ button pressed, the repository is automatically cloned into <workspace>/git/<repo name> and imported as a Convertigo project.
+Once the __Finish__ button is pressed, the repository is automatically cloned into `<workspace>/git/<repo name>` and imported as a Convertigo project.
  
-The project is linked to the repository. You can see it thanks the project icon decoration and all options available inside the __Team__ menu:
+The project is linked to the repository. You can see it thanks to the project icon decoration and all options available inside the __Team__ menu:
  
 ![Team menu](../../images/pguide_img/devops/team_menu.png)
  
@@ -93,7 +93,7 @@ in **Marketplace View URL**.
 
 ### Using the Staging & Commit views
  
-After modification done and saved in your Convertigo project, the __Git Staging view__ shows current modifications. Files with `?` are new, with `>` are modified and with `x` are deleted.
+After modifications are done and saved in your Convertigo project, the __Git Staging view__ shows current modifications. Files with `?` are new, with `>` are modified and with `x` are deleted.
  
 * The __unstaged__ part contains modified files since the last local repository state. They have to be reviewed and moved to the __Staged Changes__ part, using drag-n-drop or menu.
  
@@ -105,11 +105,11 @@ Using menu or double-click, you can compare changes for a given file, with a sid
  
 ![Team menu](../../images/pguide_img/devops/git_compare.png)
  
-Once all needed files validated in the __Staged Changes__ part and comment added, you can Commit (local) and eventually Push (to remote) your modifications.
+Once all needed files are in the __Staged Changes__ part and a comment is added, you can Commit (local), then Push (to remote) your modifications.
  
-Take care to stage the `c8oProject.yaml` and other `yaml` listed because they refer each other. If you miss it, you could commit orphan code.
+Take care to stage the `c8oProject.yaml` and other `yaml` listed because they refer to each other. If you miss one, you could commit orphan code.
  
-Don't forget, a commit is local and have to be pushed to the remote git repository, so use the __Push__ button or the option from the project menu.
+Don't forget, a commit is local and has to be pushed to the remote git repository, so use the __Push__ button or the option from the project menu.
  
 ### Sharing git project
  
@@ -119,17 +119,17 @@ First, you have to create a local repository. Open the right-click menu on your 
  
 ![Share menu](../../images/pguide_img/devops/share_menu.png)
  
-A wizard opens. You have to check __Use or create repository in parent folder of project__, focus your project bellow then press the __Create Repository__ button and finally the __Finish__ button.
+A wizard opens. You have to check __Use or create repository in parent folder of project__, select your project below, then press the __Create Repository__ button and finally the __Finish__ button.
  
 ![Share wizard](../../images/pguide_img/devops/share_wizard.png)
  
-Your are ready for the initial commit. Write a comment and stage all your project files. A recommended `.gitignore` is ready to skip unnecessary files and folders.
+You are ready for the initial commit. Write a comment and stage all your project files. A recommended `.gitignore` is ready to skip unnecessary files and folders.
  
 ![Share wizard](../../images/pguide_img/devops/initial_commit.png)
  
 Before pushing your project, you have to create a git repository (github, bitbucket, gitlab ...) and copy the URL to your clipboard.
  
-Click the __Commit and Push__ button. The next wizard read the clipboard to initialize the git URL.
+Click the __Commit and Push__ button. The next wizard reads the clipboard to initialize the git URL.
  
 ![Push project](../../images/pguide_img/devops/push_project.png)
  
@@ -250,6 +250,16 @@ Each time the server loads the project that contains the reference, it fetches t
 
 The Studio never updates your copy this way: pull it with the __Team__ menu. Since Convertigo 8.5, neither does a server where projects can be edited with the web Studio. For a production server, prefer a reference to a tag, as described in [Versioning and release best practices](./versioning-and-releases/).
 
+### Referencing a project over SSH
+
+The address of a referenced project can also be an SSH address:
+
+```
+lib_Common=git@github.com:my-company/lib_Common.git:branch=main
+```
+
+Convertigo reads the private key and the `known_hosts` file in the `.ssh` folder of the account that runs it: `/home/convertigo/.ssh` in the Docker image. This folder is not in the workspace: mount it in the container, readable by the `convertigo` user only. Without the key of the Git server in `known_hosts`, the clone fails with the message `Server key did not validate`.
+
 ### Generating the readme of a project
 
 The Studio can write the documentation of a project from the comments of its objects:
@@ -322,7 +332,7 @@ archive and HTTP exclusions apply independently of the project's Git rules.
 
 ## Setting up gradle tasks
  
-To enable __Continuious Integration__ build, you have to add __Gradle__ resources to your Convertigo project. Gradle is a tool use to build and to perform some tasks.
+To enable __Continuous Integration__ build, you have to add __Gradle__ resources to your Convertigo project. Gradle is a tool used to build projects and to run tasks.
  
 To integrate configuration files, do a right click on your project and inside the __Continuous Integration__ menu you can choose Gradle files only, or also add configuration for GitHub Actions, GitLab or CircleCI.
  
@@ -332,27 +342,27 @@ You can see Gradle files in the __Project Explorer__ view:
  
 ![Gradle files](../../images/pguide_img/devops/gradle_files.png)
  
-The `build.gradle` file is the key file to open. It's self documented, with available options to be edited or used as command line arguments. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.5.x/gradle/build.gradle):
+The `build.gradle` file is the key file to open. It's self-documented, with available options to be edited or used as command line arguments. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.5.x/gradle/build.gradle):
  
 ![Gradle configuration](../../images/pguide_img/devops/gradle_conf.png)
  
 The project also contains `gradlew`. This is a standalone version of Gradle ready to use in your project.
  
-It's only need Java to be configured in your shell. It can be invocated in Window, Linux or MacOS.
+It only needs Java in your shell: version 17 or later for Convertigo 8.4, version 25 for Convertigo 8.5. It runs on Windows (`gradlew.bat`), Linux and macOS (`./gradlew`).
  
-Here the command to list all available tasks:
+Here is the command to list all available tasks:
  
 ![Gradlew tasks](../../images/pguide_img/devops/gradlew_tasks.png)
  
 ## Integrating in CI
  
-Thanks to the __Continuious Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__, __GitLab__ or __CircleCI__. If your project already contains a different `build.gradle`, `settings.gradle` or CI configuration file, the Studio keeps it next to the new one, with the date and `.bak` at the end of its name.
+Thanks to the __Continuous Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__, __GitLab__ or __CircleCI__. If your project already contains a different `build.gradle`, `settings.gradle` or CI configuration file, the Studio keeps it next to the new one, with the date and `.bak` at the end of its name.
  
 ### GitHub Actions
  
-__GitHub Actions__ is the CI integrated with GitHub and share the same administration interface. Of course your git repository must be on GitHub. 
+__GitHub Actions__ is the CI integrated with GitHub and shares the same administration interface. Of course your git repository must be on GitHub. 
  
-Once __Update GitHub Actions and Gradle__ from the __Continuious Integration__ menu, the `.github/workflows/build-and-release.yml` file is created.
+Once __Update GitHub Actions and Gradle__ from the __Continuous Integration__ menu, the `.github/workflows/build-and-release.yml` file is created.
  
 It can be edited from the __Project Explorer__ view but it can be hidden the first time. You have to remove the filter to see file or folder starting with a dot.
  
@@ -362,7 +372,7 @@ Now you can open and edit the `.github/workflows/build-and-release.yml` configur
  
 ![GitHub Actions yml](../../images/pguide_img/devops/github_actions_yml.png)
  
-The file is self documented and must be edited.
+The file is self-documented and must be edited.
  
 Instead of putting your secrets like password in this file, you should configure them on your GitHub interface. See GitHub documentation about secrets [here](https://docs.github.com/en/actions/security-guides/encrypted-secrets).
  
@@ -391,7 +401,7 @@ To build without deploying, edit `.gitlab-ci.yml`: replace the `deploy` task by 
  
 __CircleCI__ is a popular CI. It can be configured with many git repositories. 
  
-Once __Update CircleCI and Gradle__ from the __Continuious Integration__ menu, the `.circleci/config.yml` file is created.
+Once __Update CircleCI and Gradle__ from the __Continuous Integration__ menu, the `.circleci/config.yml` file is created.
  
 It can be edited from the __Project Explorer__ view but it can be hidden the first time. You have to remove the filter to see file or folder starting with a dot.
  
@@ -401,9 +411,9 @@ Now you can open and edit the `.circleci/config.yml` configuration file. [See th
  
 ![CircleCI yml](../../images/pguide_img/devops/circleci_yml.png)
  
-The file is self documented and must be edited.
+The file is self-documented and must be edited.
  
-Instead of put your secrets like password in the file, you should configure them on your CircleCI interface.
+Instead of putting your secrets like password in the file, you should configure them on your CircleCI interface.
  
 ### Private Git references in a CI (8.5+)
  
@@ -424,22 +434,31 @@ Without any rule, the engine uses the address of the reference, as before.
  
 ### Other Continuous CI/CD Pipelines
  
-This mechanism can apply to any other CI/CD platform such as Jenkins, AzurePipelines etc... They all work by using a configuration file you can add to you project. Read documentation about the CI/CD platform you wan to use to create this file and use the Convertigo Gradle commands to perform the tasks you need.
+This mechanism can apply to any other CI/CD platform such as Jenkins, Azure Pipelines, etc. They all use a configuration file that you add to your project. Read documentation about the CI/CD platform you want to use to create this file and use the Convertigo Gradle commands to perform the tasks you need.
  
 ## Building iOS & Android apps
  
 If your project is configured with Gradle, it's ready to build native mobile applications. The target Gradle task is __localBuild__.
  
-Your project must have one or many __Platforms__ objects declared. New mobile projects are configured with an __Android__ and an __iOS__ platform:
+Your project must have one or more __Platforms__ objects declared. New mobile projects are configured with an __Android__ and an __iOS__ platform:
  
 ![Platforms objects](../../images/pguide_img/devops/platform_objects.png)
  
-Mobile builds are __Cordova__ based. Each platforms have its configuration file that can be see through the __Project Explorer__ view: `DisplayObjects/platforms/<platform name>/config.xml`.
+Mobile builds are __Cordova__ based. Each platform has its configuration file, visible in the __Project Explorer__ view: `DisplayObjects/platforms/<platform name>/config.xml`.
  
-All platforms can be built except iOS based platforms on a non-MacOS build host. You can restrict which platform to build using the __-Pconvertigo.localBuild.platforms__ parameter or edit the value in the __build.gradle__:
+During the build, Convertigo replaces variables in this file, for example:
+ 
+| Variable | Value |
+| --- | --- |
+| `$(ApplicationID)$`, `$(ApplicationName)$`, `$(ApplicationVersion)$` | The identifier, the name and the version of the application |
+| `$(EndpointScheme)$`, `$(EndpointHostname)$` | The scheme (`https`) and the host name of the server that the application calls |
+ 
+The template of a new project uses them. An older project keeps its own `config.xml`: add the variables by hand if you need them.
+ 
+An iOS platform can only be built on macOS; the other ones can be built on any system. You can restrict which platform to build using the __-Pconvertigo.localBuild.platforms__ parameter, with the names separated by commas, or edit the value in the __build.gradle__:
  
 ```
-gradlew localBuild -Pconvertigo.localBuild.platforms=[Android]
+./gradlew localBuild -Pconvertigo.localBuild.platforms=Android
 ```
  
 ### Android build
@@ -452,14 +471,14 @@ You can use __Android Studio__ to [generate your signing key](https://developer.
  
 You will obtain a `.keystore` file, with a __keystore password__, a certificate __alias__ and a certificate __password__.
  
-All can be added to your __build.gradle__ but for security reason, we recommand to add them to __gradlew__ parameters and use secrets of your CI:
+All can be added to your __build.gradle__ but for security reasons, we recommend passing them as __gradlew__ parameters, from the secrets of your CI:
  
 ```
-gradlew localBuild -Pconvertigo.localBuild.mode=release \
+./gradlew localBuild -Pconvertigo.localBuild.mode=release \
   -Pconvertigo.localBuild.androidKeystore=android.keystore \
-  -Pconvertigo.localBuild.androidKeystorePassword=$ANDROID_KS_PASSWORD \
+  -Pconvertigo.localBuild.androidKeystorePassword="$ANDROID_KS_PASSWORD" \
   -Pconvertigo.localBuild.androidAlias=MyAlias \
-  -Pconvertigo.localBuild.androidPassword=$ANDROID_PASSWORD
+  -Pconvertigo.localBuild.androidPassword="$ANDROID_PASSWORD"
 ```
  
 ### iOS build
@@ -468,14 +487,14 @@ The default build mode is __debug__ and you have to configure your signing key.
  
 If you need a __release__ build, enable this mode in the __build.gradle__ or add the `-Pconvertigo.localBuild.mode=release`. You also have to configure your signing key.
  
-Mac OS code signing must be configured for your CI. [Configure Application signing with GitHub Actions](https://developer.android.com/studio/publish/app-signing#generate-key).
+macOS code signing must be configured for your CI. With GitHub Actions, see [Signing Xcode applications](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications).
  
-Once configured, you have to configure __Provisioning Profile__ file path and the __ iOS Sign Identity__.
+Once configured, you have to configure __Provisioning Profile__ file path and the __iOS Sign Identity__.
  
 ```
-gradlew localBuild -Pconvertigo.localBuild.mode=release \
+./gradlew localBuild -Pconvertigo.localBuild.mode=release \
   -Pconvertigo.localBuild.iosProvisioningProfile=ios.mobileprovision \
-  -Pconvertigo.localBuild.iosSignIdentity="iPhone Developer"
+  -Pconvertigo.localBuild.iosSignIdentity="iPhone Distribution"
 ```
  
  

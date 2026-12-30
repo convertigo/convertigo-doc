@@ -169,6 +169,12 @@ To retrieve data from the segment's route, the way of going about it remains the
 
 FIGURE 3 - showing writing navParams and reload with username.
 
+#### Images, icons and other files
+
+Put the files of your application, such as its images, its icon and its `manifest.json`, in the `DisplayObjects/mobile/assets` folder of the project. A page reads them with a relative address, for example `assets/logo.png`.
+
+The build adds the missing files of the template to this folder, and never replaces a file that is already there. To get the version of the template back, delete your file.
+
 #### Page classes
 
 Page classes are editable, to do this, just right click on your page in application tree and click "Edit page class". The page's code appears into the text editor.
