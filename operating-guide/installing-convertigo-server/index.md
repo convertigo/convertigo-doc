@@ -6,13 +6,13 @@ summary: "Install Convertigo Server from a WAR or Docker image, keep its workspa
 sidebar: c8o_sidebar
 permalink: /operating-guide/installing-convertigo-server/
 ---
-This chapter describes how to install Convertigo Server in several qualified environments , operating systems , docker and Kubernetes.
+This chapter describes how to install Convertigo Server on several operating systems, with Docker and on Kubernetes.
 
 ## General purpose and packages
 
 Convertigo Server can be installed on different operating systems and application servers. The installation can be done on Windows or Linux operating systems and Kubernetes.
 
-Convertigo Server installation is available as 2 packaging types  :<br>
+Convertigo Server installation is available in two packages:
 
 * convertigo-X.Y.Z.war file
 * docker images
@@ -43,7 +43,7 @@ runtime generation matching the Convertigo release:
    on its HTTP port. Check the [health probe](../administration-api/#health-probe)
    before deploying a project.
 
-You can use java options to parameter Convertigo at run time.
+You can use Java options to configure Convertigo at startup.
 
 Table 3 - 1: Specific java options for Convertigo
 
@@ -57,7 +57,7 @@ All the configuration parameters in the Convertigo administration console can be
 
 ### Convertigo docker images
 
-Using docker images from [Convertigo Docker Hub](https://hub.docker.com/_/convertigo) is the easiest way to install the server. By default you will use the official release but at any time you can point on pre-release or previous versions. 
+Using docker images from [Convertigo Docker Hub](https://hub.docker.com/_/convertigo) is the easiest way to install the server. By default you use the latest official release. Add a tag to the image name to choose a version, for example `convertigo:8.4.9`.
 
 <a id="minimum-convertigo-server"></a>
 
@@ -132,7 +132,7 @@ analytics and set the JDBC URL, username and password. See the
 Projects are deployed in the Convertigo workspace, a simple file system directory. You can map the docker container /workspace to your physical system by using :
 
 ```shell
-$ docker run --name C8O -v "$PWD:/workspace" -d -p 28080:28080 convertigo
+$ docker run -d --name c8o -v "$PWD/workspace:/workspace" -p 127.0.0.1:28080:28080 convertigo
 ```
 For a multi-instance deployment with a shared workspace, mount the same
 workspace in each replica. See [Instances sharing a workspace](../using-convertigo-administration-console/#instances-sharing-a-workspace)
@@ -163,7 +163,7 @@ update its settings in the console. See
 
 #### Environment variables
 
-Convertigo is based on a Java process with some defaults JVM options. You can override our defaults JVM options with you own.
+Convertigo is based on a Java process with some default JVM options. You can override them with your own.
 
 Table 3 - 2: Environment variables
 
@@ -190,11 +190,14 @@ The component that receives the public traffic, such as a reverse proxy or a Kub
 usually handles HTTPS. When there is none, the image can serve HTTPS itself on port `28443`. HTTP
 stays available on port `28080` inside the container: publish only the port you need.
 
-Put the certificate in a directory, in PEM format, and mount it at `/ssl`:
+Put the certificate in a directory, here `ssl` in the current directory, in PEM format:
 
 - `key.pem`: the private key, without a password;
 - `cert.pem`: the certificate of the server;
 - `chain.pem`: the intermediate certificates.
+
+Then mount this directory at `/ssl`. If the `c8o` container of a previous example exists,
+remove it first with `docker rm -f c8o`: its workspace stays in the `c8o-workspace` volume.
 
 ```sh
 docker run -d --name c8o -p 28443:28443 \
@@ -203,10 +206,12 @@ docker run -d --name c8o -p 28443:28443 \
     convertigo
 ```
 
+Open `https://<your server>:28443/convertigo/admin/`, with a name that the certificate contains.
+
 If you have no `chain.pem`, `cert.pem` can contain the certificate of the server followed by the
 intermediate certificates.
 
-If you cannot mount a directory, give the content of the same files, encoded in base64, in the
+If you cannot mount a directory, give instead the content of the same files, encoded in base64, in the
 `SSL_KEY_B64`, `SSL_CERT_B64` and `SSL_CHAIN_B64` variables:
 
 ```sh
@@ -218,12 +223,23 @@ docker run -d --name c8o -p 28443:28443 \
     convertigo
 ```
 
-For a test, `-e SSL_SELFSIGNED=my-host` generates a certificate for the name `my-host`, valid for
-365 days. Browsers do not trust it. To keep it when you recreate the container, mount an empty
-writable directory at `/ssl`: the image copies the generated files there.
+For a test on your computer, let the image generate a certificate, valid for 365 days:
 
-The startup messages of the container show `Enable SSL configuration for Tomcat` or
-`Disable SSL configuration for Tomcat`.
+```sh
+docker run -d --name c8o -p 127.0.0.1:28443:28443 \
+    -v c8o-workspace:/workspace \
+    -e SSL_SELFSIGNED=localhost \
+    convertigo
+```
+
+Open <https://localhost:28443/convertigo/admin/>: the browser shows a warning, because no authority
+signed this certificate. To keep it when you recreate the container, also mount an empty writable
+directory at `/ssl`: the image copies the generated files there.
+
+If the HTTPS address does not answer, run `docker logs c8o`. The startup messages show
+`Enable SSL configuration for Tomcat` when HTTPS is active, and `Disable SSL configuration for
+Tomcat` when a file is missing. If the container runs with
+[another user](#user-of-the-container), check that this user can read the mounted files.
 
 #### Client address behind a proxy
 
