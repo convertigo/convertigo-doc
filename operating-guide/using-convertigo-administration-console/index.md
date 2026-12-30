@@ -1678,6 +1678,10 @@ Use this table to:
 - enable/disable a job,
 - edit or delete an existing job.
 
+A **Jobs Group** runs several jobs from a single schedule. **Parallel Job execution** sets how many
+of them run at the same time, from `1` to `100`. With `1`, the default, the jobs run one after the
+other, in the alphabetical order of their names. The group ends when its last job ends.
+
 ### Schedules table
 
 The **Schedules** table defines when a job should run.
