@@ -346,7 +346,7 @@ Here the command to list all available tasks:
  
 ## Integrating in CI
  
-Thanks to the __Continuious Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__, __GitLab__ or __CircleCI__. If your project already contains one of these files with another content, the Studio keeps it next to the new one, with the date and `.bak` at the end of its name.
+Thanks to the __Continuious Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__, __GitLab__ or __CircleCI__. If your project already contains a different `build.gradle`, `settings.gradle` or CI configuration file, the Studio keeps it next to the new one, with the date and `.bak` at the end of its name.
  
 ### GitHub Actions
  

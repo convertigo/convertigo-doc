@@ -183,8 +183,8 @@ PUBLIC_DOMAINS | Origins allowed to call the server from a browser, separated by
 LOG_STDOUT<br>LOG_STDOUT_FORMAT<br>LOG_FILE | Send the engine logs to the standard output of the container, choose their format, and disable the log file. See [Centralize the logs](../production-deployment-recommendations/#centralize-the-logs).
 SSL_KEY_B64<br>SSL_CERT_B64<br>SSL_CHAIN_B64<br>SSL_SELFSIGNED | Certificate of the HTTPS port. See [HTTPS in the container](#https-in-the-container).
 USE_SYSTEM_CA_CERTS | Trust the certificate authorities mounted in `/certificates`. See [Custom certificate authorities](#custom-certificate-authorities).
-DISABLE_SUDO | Set to `true` to remove the right of the `convertigo` user to run `sudo` without password in the container.
-ENABLE_JDWP_DEBUG | Set to `true` to open the Java debugger on port `8000`. Publish this port only on a trusted development network.
+DISABLE_SUDO | Set to `true` to remove the right of the `convertigo` user to run `sudo` without a password in the container.
+ENABLE_JDWP_DEBUG | Set to `true` to open the Java debugger on port `8000`, for connections made inside the container only. To connect from your computer, use `-e JAVA_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:8000" -p 127.0.0.1:8000:8000` instead, for development only.
 
 #### HTTPS in the container
 
@@ -194,7 +194,7 @@ stays available on port `28080` inside the container: publish only the port you 
 
 Put the certificate in a directory, in PEM format, and mount it at `/ssl`:
 
-- `key.pem`: the private key, without password;
+- `key.pem`: the private key, without a password;
 - `cert.pem`: the certificate of the server;
 - `chain.pem`: the intermediate certificates.
 
@@ -224,7 +224,7 @@ For a test, `-e SSL_SELFSIGNED=my-host` generates a certificate for the name `my
 365 days. Browsers do not trust it. To keep it when you recreate the container, mount an empty
 writable directory at `/ssl`: the image copies the generated files there.
 
-The startup messages of the container tell `Enable SSL configuration for Tomcat` or
+The startup messages of the container show `Enable SSL configuration for Tomcat` or
 `Disable SSL configuration for Tomcat`.
 
 #### Client address behind a proxy
@@ -237,7 +237,7 @@ With a Tomcat you install yourself, add its `RemoteIpValve` to `server.xml` for 
 
 The container starts as `root` to prepare the workspace, then runs the engine with the
 `convertigo` user (uid 1000). It also starts with another user, for example with
-`docker run --user 1001` or `runAsUser` in Kubernetes. This user must be able to write in the
+`docker run --user 1001` or `runAsUser` in Kubernetes. This user must be able to write to the
 workspace volume.
 
 #### Custom Java libraries and classes
@@ -249,7 +249,9 @@ application:
 - `/workspace/classes` for compiled classes and resources, in the directories of their packages.
 
 Restart the container after a change. To remove a file, delete it from the workspace, then recreate
-the container. For a library used only by a project, see
+the container. For a library shared by the projects, use `/workspace/libs` instead: see
+[Shared for all project](../../reference-manual/convertigo-mbaas-server/javascript-objects-apis/#shared-for-all-project).
+For a library used only by a project, see
 [Using third party java libraries](../../programming-guide/backend-developers/#using-third-party-java-libraries).
 
 #### JVM arguments in startup logs (8.4.7+)

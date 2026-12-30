@@ -310,7 +310,7 @@ The **NoCode Databases** view of the Studio opens the No Code databases (Baserow
 
 The sequences call the [lib_BaseRow](https://github.com/convertigo/c8oprj-lib-baserow) library.
 
-To use your own Baserow server, set the `lib_baserow.server`, `lib_baserow.port` and `lib_baserow.https` [global symbols](../../operating-guide/using-convertigo-administration-console/#global-symbols) before you open the view.
+To use your own Baserow server, set the `lib_baserow.server`, `lib_baserow.port` and `lib_baserow.https` [global symbols](../../operating-guide/using-convertigo-administration-console/#global-symbols) before you open the view. Also create the `lib_baserow.apikey.secret` symbol, with a database token of your server: the sequences use it to read and write the tables.
 
 ### Connect to SAP NetWeaver Systems
 
