@@ -233,6 +233,40 @@ For the message of an 8.4 server that receives such a project, see
 
 For library compatibility branches, project versions, immutable dependency tags and tag-triggered CI releases, see [Versioning and release best practices](./versioning-and-releases/).
 
+### Updating referenced projects automatically
+
+A project can reference another project by its Git address. By default, the server clones it once, and keeps the same commit afterwards.
+
+To follow its branch, select the reference in the __Projects__ view of the Studio, open the editor of its project name, and check __Auto reset/pull__. The address then ends with `autoPull=true`:
+
+```
+lib_Common=https://github.com/my-company/lib_Common.git:branch=main:autoPull=true
+```
+
+Each time the server loads the project that contains the reference, it fetches the branch and resets its copy to the last commit. Know the consequences before you use it:
+
+* changes made in this copy on the server are lost;
+* a push on the branch reaches the server without a new deployment.
+
+The Studio never updates your copy this way: pull it with the __Team__ menu. For a production server, prefer a reference to a tag, as described in [Versioning and release best practices](./versioning-and-releases/).
+
+### Generating the readme of a project
+
+The Studio can write the documentation of a project from the comments of its objects:
+
+1. Fill the __Comment__ property of the project, its sequences, their variables and its shared components.
+2. Right-click the project and choose __Generate readme.md__. The first time, the Studio asks if it must update this file at each save of a project.
+
+The Studio writes three files at the root of the project:
+
+| File | Use |
+| --- | --- |
+| `readme.md` | The page displayed by GitHub or GitLab. Do not edit it: the next generation overwrites it. |
+| `readme.ftl` | The [FreeMarker](https://freemarker.apache.org/) template of `readme.md`. The Studio creates it once, then keeps your changes. The `show` values at the top of the file choose the sections. |
+| `project.md` | A description of all the objects of the project. The Studio also writes it at each save of the project. |
+
+To change your answer later, open __Convertigo > Studio__ in the preferences of the Studio and use __Auto update Readme on save__. When it is checked, the __Generate readme.md__ menu is disabled.
+
 ## Restricting project files served over HTTP
 
 Files stored in a project folder are served over HTTP under `/convertigo/projects/<ProjectName>/`. The engine already refuses to serve project descriptors (`c8oProject.yaml`, `_c8oProject`), the `libs` and `.git` folders and the `_private` folder.
@@ -290,7 +324,7 @@ archive and HTTP exclusions apply independently of the project's Git rules.
  
 To enable __Continuious Integration__ build, you have to add __Gradle__ resources to your Convertigo project. Gradle is a tool use to build and to perform some tasks.
  
-To integrate configuration files, do a right click on your project and inside the __Continuous Integration__ menu you can choose Gradle files only, or also add configuration for GitHub Actions or CircleCI.
+To integrate configuration files, do a right click on your project and inside the __Continuous Integration__ menu you can choose Gradle files only, or also add configuration for GitHub Actions, GitLab or CircleCI.
  
 ![CI menu](../../images/pguide_img/devops/ci_menu.png)
  
@@ -298,7 +332,7 @@ You can see Gradle files in the __Project Explorer__ view:
  
 ![Gradle files](../../images/pguide_img/devops/gradle_files.png)
  
-The `build.gradle` file is the key file to open. It's self documented, with available options to be edited or used as command line arguments. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.0.0/gradle/build.gradle):
+The `build.gradle` file is the key file to open. It's self documented, with available options to be edited or used as command line arguments. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.5.x/gradle/build.gradle):
  
 ![Gradle configuration](../../images/pguide_img/devops/gradle_conf.png)
  
@@ -312,19 +346,19 @@ Here the command to list all available tasks:
  
 ## Integrating in CI
  
-Thanks to the __Continuious Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__ or __CircleCI__.
+Thanks to the __Continuious Integration__ menu on a project, you can load template CI configuration for __GitHub Actions__, __GitLab__ or __CircleCI__. If your project already contains one of these files with another content, the Studio keeps it next to the new one, with the date and `.bak` at the end of its name.
  
 ### GitHub Actions
  
 __GitHub Actions__ is the CI integrated with GitHub and share the same administration interface. Of course your git repository must be on GitHub. 
  
-Once __Update GitHub Actions and Gradle__ from the __Continuious Integration__ menu, the `.github/workflows/main.yml` file is created.
+Once __Update GitHub Actions and Gradle__ from the __Continuious Integration__ menu, the `.github/workflows/build-and-release.yml` file is created.
  
 It can be edited from the __Project Explorer__ view but it can be hidden the first time. You have to remove the filter to see file or folder starting with a dot.
  
 Reveal the `.github` folder using the 3-dots menu and `Filters and Customization...` and uncheck the `.* resources` entry.
  
-Now you can open and edit the `.github/workflows/main.yml` configuration file. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.0.0/github-actions/main.yml):
+Now you can open and edit the `.github/workflows/build-and-release.yml` configuration file. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.5.x/github-actions/build-and-release.yml):
  
 ![GitHub Actions yml](../../images/pguide_img/devops/github_actions_yml.png)
  
@@ -332,6 +366,27 @@ The file is self documented and must be edited.
  
 Instead of putting your secrets like password in this file, you should configure them on your GitHub interface. See GitHub documentation about secrets [here](https://docs.github.com/en/actions/security-guides/encrypted-secrets).
  
+### GitLab
+
+Choose __Update GitLab and Gradle__ in the __Continuous Integration__ menu of your project. The Studio adds the Gradle files and the `.gitlab-ci.yml` file. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.5.x/gitlab/gitlab-ci.yml).
+
+In GitLab, open __Settings > CI/CD > Variables__ of your repository and declare:
+
+| Variable | Value |
+| --- | --- |
+| `C8O_SERVER` | The address of your Convertigo server, for example `https://<myhost>/convertigo` |
+| `C8O_USER` | The server administrator, or a user with the `PROJECTS_CONFIG` role |
+| `C8O_PASSWORD` | The password of this user. Mask this variable. |
+
+Then push your project:
+
+* on a branch, the pipeline builds the `.car` archive, deploys it on `C8O_SERVER` and keeps the archive as an artifact;
+* on a tag, it does the same, then creates a GitLab release with a link to the archive.
+
+To deploy the tags on another server, also declare `C8O_SERVER_PROD`, `C8O_USER_PROD` and `C8O_PASSWORD_PROD`. The variables you do not declare keep the value of the first three.
+
+To build without deploying, edit `.gitlab-ci.yml`: replace the `deploy` task by `car`.
+
 ### CircleCI
  
 __CircleCI__ is a popular CI. It can be configured with many git repositories. 
@@ -342,7 +397,7 @@ It can be edited from the __Project Explorer__ view but it can be hidden the fir
  
 Reveal the `.github` folder using the 3-dots menu and `Filters and Customization...` and uncheck the `.* resources` entry.
  
-Now you can open and edit the `.circleci/config.yml` configuration file. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.0.0/circleci/config.yml):
+Now you can open and edit the `.circleci/config.yml` configuration file. [See the online full version](https://github.com/convertigo/convertigo-common-resources/blob/8.5.x/circleci/config.yml):
  
 ![CircleCI yml](../../images/pguide_img/devops/circleci_yml.png)
  
