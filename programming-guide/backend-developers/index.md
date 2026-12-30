@@ -297,6 +297,21 @@ Since 8.4.8, the SQL connector's **Design** tab can generate transactions, seque
 
 With the first two, the transactions read and write JSON documents: [GetDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/getdocument/), [PostDocument](../../reference-manual/convertigo-objects/fullsync/document-transactions/postdocument/), [PostBulkDocuments](../../reference-manual/convertigo-objects/fullsync/document-transactions/postbulkdocuments/) and [GetView](../../reference-manual/convertigo-objects/fullsync/other-transactions/getview/). *PostDocument* writes each of its variables as a field of the document. The variables whose name starts with `_use_` are parameters of the transaction, for example `_use_docid`, the identifier of the document read by *GetDocument*. For a complete example, see [Importing data to FullSync databases](#importing-data-to-fullsync-databases).
 
+### Connect to No Code databases
+
+The **NoCode Databases** view of the Studio opens the No Code databases (Baserow) of your Convertigo account, and generates the sequences that read and write a table:
+
+1. Open **Window > Show View > Other... > Convertigo > NoCode Databases**.
+2. In the view, open a table, and the view of this table that `List` must read.
+3. Select your project in the **Projects** view, then click **Import into '<your project>'**.
+4. Choose the sequences to create or update: `List`, `Create`, `Read`, `Update` and `Delete`. Their names start with the names of the database and of the table.
+5. Choose the **Accessibility** of the new sequences, and keep **Authentication required** selected if only signed-in users can call them. By default, the sequences are **Hidden** and require authentication. These settings do not change a sequence that already exists.
+6. Click **Apply**.
+
+The sequences call the [lib_BaseRow](https://github.com/convertigo/c8oprj-lib-baserow) library.
+
+To use your own Baserow server, set the `lib_baserow.server`, `lib_baserow.port` and `lib_baserow.https` [global symbols](../../operating-guide/using-convertigo-administration-console/#global-symbols) before you open the view.
+
 ### Connect to SAP NetWeaver Systems
 
 The [SAP connector](../../reference-manual/convertigo-objects/sap/sap-connector/) calls the BAPIs of an SAP system through the SAP Java Connector (JCo). Convertigo does not ship this library.
@@ -1014,6 +1029,10 @@ Since 8.4.6, the Studio finds the objects whose source is broken, and the object
 not active. Open the **Search** dialog, then its **Convertigo Search** tab, and check
 **Broken sources** or **Inactive objects**. When both are checked, only the objects that
 match both are found. The text to search can stay empty.
+
+#### Finding where an object is used
+
+Select an object in the **Projects** view: the **References** view shows the objects that use it, and the objects it uses. It handles projects, connectors, transactions, sequences, screen classes, and the shared components and shared actions of an application. Click an object in the **Source** or **Target** column to select it in the **Projects** view.
 
 #### Web log viewer in the Studio
 
