@@ -308,6 +308,8 @@ Sequences can have Input variables that will be used during the execution to pro
 
 Sequences can call Connector's transactions and of course other Sequences (Sub Sequences) from the same project or from any other project in your workspace. This enables the concept of Sequences libraries projects providing sequences performing various tasks. By convention a library project is named as **lib_&lt;MyLibraryProject&gt;**
 
+Do not give two sequences of a project names that differ only by the letter case, such as `SendMail` and `Sendmail`: the Studio accepts them, but every call runs the first one. The same rule applies to connectors and transactions.
+
 ### Calling Transactions
 
 One of the most common tasks performed by a **Sequence** is to call a Connector's transaction. You can do this by using the [Call Transaction Step](../../reference-manual/convertigo-objects/sequencer/steps/convertigo-request-steps/call-transaction/)
