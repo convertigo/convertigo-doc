@@ -2,11 +2,11 @@
 title: Backend Developers
 keywords: pages, authoring, exclusion, frontmatter
 last_updated: 24/12/2026
-summary: "This chapter describes you how to use Convertigo backend objects to connect your data and build backend services."
+summary: "This chapter describes how to use Convertigo backend objects to connect your data and build backend services."
 sidebar: c8o_sidebar
 permalink: /programming-guide/backend-developers/
 ---
-This chapter describes you how to use Convertigo backend objects to connect your data.
+This chapter describes how to use Convertigo backend objects to connect your data.
 
 ## Connecting to Data
 
@@ -25,7 +25,7 @@ You have the possibility to give the HTTP connector a name
 
 ![REST project connector name](../../images/pguide_img/backend/ws/03_new_project_restws_connector.png)
 
-In next screen, set the address of the Rest Web Service to connect to. (Do not type http:// or https://) as this is automatically computed according to the SSL setting).
+In next screen, set the address of the Rest Web Service to connect to. Do not type `http://` or `https://`: it depends on the SSL setting.
 
 ![REST project connector parameters](../../images/pguide_img/backend/ws/04_new_project_restws_connector_parameters.png)
 
@@ -37,7 +37,7 @@ The project is created in the Studio, in the **Projects** view
 
 ![REST project projects view](../../images/pguide_img/backend/ws/06_restws_projects_view.png)
 
-There are two ways of creating Connector and Transactions. If the Web Service has a YAML or JSWON openAPI definition (Swagger definition) you can import it and transactions will be automatically created or else you can manually set up the transactions.
+There are two ways of creating Connector and Transactions. If the Web Service has an OpenAPI (Swagger) definition in YAML or JSON, you can import it, and the transactions are created for you. Otherwise, create the transactions yourself.
 
 #### __Manual transactions__
 
@@ -125,7 +125,7 @@ No need to update the transaction schema for the Sequence Source Picker, it was 
 
 ![SOAP Web Service Source Picker](../../images/pguide_img/backend/soap/08_soap_call_step_source_picker.png)
 
-In the Project Explorer view, you will see the SOAP templates in the **soap-templates** folder. This can be edited at your convinience (variable name, etc...).
+In the Project Explorer view, you will see the SOAP templates in the **soap-templates** folder. This can be edited at your convenience (variable name, etc...).
 
 ![SOAP Web Service SOAP template](../../images/pguide_img/backend/soap/09_soap_explorer_templates.png)
 ### Connect to SQL Databases
@@ -142,10 +142,9 @@ The SQL Connector is able to connect to different Database Servers:
 | HSQLDB               | org.hsqldb.jdbcDriver                                            |
 | IBM DB2 on AS/400    | com.ibm.as400.access.AS400JDBCDriver                             |
 | IBM DB2              | com.ibm.db2.jcc.DB2Driver                                        |  
-| ODBC Bridge          | sun.jdbc.odbc.JdbcOdbcDriver                                     |
 
 
-**JNDI** Database access is also available. In This case The database has to be referenced in the Application Server definition. This is only to be used in the case Convertigo Servers are deployed in J2EE Application Servers such as IBM WebSphere.
+**JNDI** Database access is also available. In this case, declare the database as a resource of the application server that runs Convertigo.
 
 You can also add any other JDBC driver dynamically by adding the driver's **JAR** file in the **/libs** folder of your project. When you project will be deployed to the Convertigo server, it will be usable from your project. You will just have to know explicitly the driver URL to access it.
 
@@ -285,7 +284,7 @@ The **Schemas** Are used in various parts  of Convertigo Studio and mainly in al
 
 This is why it is important to describe the Data Schema of Connector's transactions to Convertigo. This easy to do as Convertigo provides 2 commands to generate Schemas:
 
-* Execute a Transaction to retrieve some data (F5 when the Transaction is selected), Right Click on a Transaction, and use the **Update Schema from Current Connector data**. This will use the current data displayed in the connector as model to generate a response Schema for this this Transaction. The response schema will be seen in the Schema view as **&lt;ConnectorName&gt;_&lt;TransactionName&gt;_ResponseData**.
+* Execute a Transaction to retrieve some data (F5 when the Transaction is selected), Right Click on a Transaction, and use the **Update Schema from Current Connector data**. This will use the current data displayed in the connector as model to generate a response Schema for this Transaction. The response schema will be seen in the Schema view as **&lt;ConnectorName&gt;_&lt;TransactionName&gt;_ResponseData**.
 
     {{site.data.alerts.note}}
     Note that transaction's request data schemas are Automatically generated by Convertigo as &lt;ConnectorName&gt;_&lt;TransactionName&gt;_RequestData.
@@ -293,7 +292,7 @@ This is why it is important to describe the Data Schema of Connector's transacti
 
 * You can also use the **Update Schema from Transaction definition** command. This will only work on Connectors where Convertigo can introspect the underlying data models, for example SQL Connector transactions.
 
-Once the **Schemas** are generated, you will be be able to explore all the data structures in the **Schema View** and to use them in the **Source Picker** (back end data binding) and the **Ngx Picker** (Front End data binding).
+Once the **Schemas** are generated, you will be able to explore all the data structures in the **Schema View** and to use them in the **Source Picker** (back end data binding) and the **Ngx Picker** (Front End data binding).
 
 Note also that Schemas for **Sequences** are automatically generated by Convertigo by exploring the **Sequence** Data structure steps. You will find them in the **Schema** view as **&lt;SequenceName&gt;_RequestData** and **&lt;SequenceName&gt;_ResponseData**
 
@@ -301,7 +300,7 @@ Note also that Schemas for **Sequences** are automatically generated by Converti
 
 In Convertigo Back end services are called **Sequences** You can have as many **Sequences** in your projects, when called each Sequence will perform a backend flow executed on the Convertigo servers. Sequences can call Transactions to retrieve  or push data to connectors, perform data structure transformations and compute business logic.
 
-Sequences building blocks are called **Steps**. Each step is executed one other the other in Sequence (This is why we call this a Sequence...). Some steps will build data structures (JSON and XML Steps), some will control the flow of execution (Flow Control Steps) and others will handle miscellaneous tasks like authentications, session management and others.
+Sequences building blocks are called **Steps**. Each step is executed one after the other (this is why we call this a Sequence). Some steps will build data structures (JSON and XML Steps), some will control the flow of execution (Flow Control Steps) and others will handle miscellaneous tasks like authentications, session management and others.
 
 Sequences can have Input variables that will be used during the execution to provide data used for flow control or for pushing this data to connectors. In a Sequence all variables are Strings, as the connectors are responsible for typing the data to the correct format.
 
@@ -309,13 +308,13 @@ Sequences can call Connector's transactions and of course other Sequences (Sub S
 
 ### Calling Transactions
 
-One of the most commons tasks performed by a **Sequence** is to call a Connector's transaction. You can do this by using the [Call Transaction Step](../../reference-manual/convertigo-objects/sequencer/steps/convertigo-request-steps/call-transaction/)
+One of the most common tasks performed by a **Sequence** is to call a Connector's transaction. You can do this by using the [Call Transaction Step](../../reference-manual/convertigo-objects/sequencer/steps/convertigo-request-steps/call-transaction/)
 
 
 ![Step Call Transaction](../../images/pguide_img/backend/steps/step_call_transaction.png)
 
 
-A Sequence can call a transaction from its own project or form any Other project installed in your workspace. When executed the [Call Transaction Step](../../reference-manual/convertigo-objects/sequencer/steps/convertigo-request-steps/call-transaction/) Step will provide the data returned by the Connector as a **Source** to any other following step in the Sequence.
+A Sequence can call a transaction from its own project or from any other project installed in your workspace. When executed the [Call Transaction Step](../../reference-manual/convertigo-objects/sequencer/steps/convertigo-request-steps/call-transaction/) will provide the data returned by the Connector as a **Source** to any other following step in the Sequence.
 
 ### Understanding the "Source" concept
 
@@ -339,13 +338,13 @@ Select the Step from where you want to 'Source' data from. (All Red Steps can no
 
 #### XPath models
 
-**XPaths** are a way to point to the data structure elements values we will want to source. This follows a standard syntax described [here](https://www.w3schools.com/xml/xpath_syntax.asp). In most cases, the source picker will generate for the you a Valid XPath so you do not have to bother so much about this. You can include dynamic JavaScript expression using **{% raw %}{{{ expression }}}{% endraw %}**. You can find below some very common XPath Use cases:
+**XPaths** are a way to point to the data structure elements values we will want to source. This follows a standard syntax described [here](https://www.w3schools.com/xml/xpath_syntax.asp). In most cases, the source picker generates a valid XPath for you. You can include a dynamic JavaScript expression using **{% raw %}{{{ expression }}}{% endraw %}**. You can find below some very common XPath Use cases:
 
 |XPath  sample | Usage |
 |--------|-------|
 |/data1/data2/data3/text() | Will select the **data3** node value if there is only one **data3** occurrence in the structure or all **data3** values (concatenated) if there are several occurrences of **data3** |
 |/data1/data2/data3[1]/text() | Will select all the first **data3** occurrence value |
-|/data1/data2/data3[@orginalKeyName = 'MyKey']/text() | Will select the **data3** occurrence having a attribute **'originalKeyname'** equal to **'MyKey'** |
+|/data1/data2/data3[@originalKeyName = 'MyKey']/text() | Will select the **data3** occurrence having an attribute **'originalKeyName'** equal to **'MyKey'** |
 |/data1//data4/text() | Will select all **data4** node values that are under the **data1** node whatever is their tree depth |
 |/data1/data2/data3[@name = '{% raw %}{{{ myVarName.toLowerCase() }}}{% endraw %}']/text() | Will select the **data3** occurrence having a attribute **'name'** equal to the dynamic JavaScript expression **myVarName.toLowerCase()** |
 
@@ -353,9 +352,9 @@ Select the Step from where you want to 'Source' data from. (All Red Steps can no
 
 ### Build logic flows
 
-Sequences can have logic flows such as If/The/else decisions, Iterators and loop or Parallel executions. The execution is based on a graphic tree as follow :
+Sequences can have logic flows such as If/Then/Else decisions, Iterators and loops, or Parallel executions. The execution is based on a graphic tree as follows:
 * For **If** steps, every step under a If node will be executed if the If condition matches. If not the flow will continue to steps on the same level.
-* For **If / Then / Else** steps, every step under the **Then** Step will be executed if the If condition matches. If not all the steps un the **Else** will be executed. At the end the flow will continue to steps on the same level.
+* For **If / Then / Else** steps, every step under the **Then** Step will be executed if the If condition matches. If not, all the steps under the **Else** will be executed. At the end the flow will continue to steps on the same level.
 * For **Iterators** and **loops** all steps under an **Iterator** Step will be executed repeatedly for each Iteration. When the iterations are finished the flow will continue to the step at the same level.
 * For **Parallel** steps, Each step under a **Parallel** Step will be executed at the same time. The sequence will resume to the next Step at the same level when all the Steps finished their executions.
 
@@ -365,27 +364,25 @@ Sequences can have logic flows such as If/The/else decisions, Iterators and loop
 
 Sequences can use iterators or Loops Steps to perform several times step executions. The most used step for this is the [Iterator](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/iterator/) Step. The step's **source** property will be used to know on what occurrences the Iterator Step should loop. You can use the **Source Picker** to bind the Iterator's source to any previous step data structure holding multiple occurrences of data. for example if a **Call Transaction** Step returns this data structure :
 
-```
-{
-    clients: [
-        item: {
-            id:"1",
-            name:"test"
-        },
-        item: {
-            id:"2",
-            name:"test2"
-        }
-    ]
-}
+```xml
+<clients>
+    <item>
+        <id>1</id>
+        <name>test</name>
+    </item>
+    <item>
+        <id>2</id>
+        <name>test2</name>
+    </item>
+</clients>
 ```
 
-| XPath | Will Iterate on on |
+| XPath | Will iterate on |
 |-------|---------------|
 |/clients/item | All **item** objects in **clients** |
 |/clients/item/name | All **name** of **item** objects in **clients** |
 |//item | All **item** objects |
-|/clients/item[contains(./name/text(), 'test')] | All **item** objects where the **name** field contains the 'text' string |
+|/clients/item[contains(./name/text(), 'test')] | All **item** objects where the **name** field contains the 'test' string |
 
 As you see you can use the full power of **XPath** expressions to fine tune your iteration patterns. If you remember, all Steps can be a 'Source' to other Steps. This is also true for the **Iterator** step. The step can be sourced to get current Iteration data.
 
@@ -404,7 +401,7 @@ Any Sequence in Convertigo can have input variables. These variables can be used
 * By Using the [Input Variables](../../reference-manual/convertigo-objects/sequencer/steps/others/input-variables/) step. This step is generally the  first step in a sequence and represents all the Input Variables of the sequence. Any other step can 'Source' a given variable from this step.
 * The variable is also automatically inserted in the JavaScript scope of the Sequence. You can access it within any [SequenceJS](../../reference-manual/convertigo-objects/sequencer/steps/javascript-steps/sequence-js/) or within any **jXXXX** type of step such as [jIf](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jif/) or [jDoWhile](../../reference-manual/convertigo-objects/sequencer/steps/flow-control-steps/jdowhile/)
 
-Variables are not typed and are always considered as Strings. It is the Sequence (And Connector) responsibility to handle type conversions properly. For example if you a variable is passed to a SQL connector Transaction, be sure in the Transaction's SQL request to properly CAST this variable to match a give SQL table column type.
+Variables are not typed and are always considered as Strings. It is the Sequence (And Connector) responsibility to handle type conversions properly. For example, if a variable is passed to a SQL connector Transaction, CAST it in the SQL request of the Transaction to the type of the table column.
 
 Sequences variables will also appear in the Front End builder as [CallSequence](../../reference-manual/convertigo-objects/mobile-application/ngx-components/action-components/callsequence/) Variables you will be able to bind to UI components.
 
@@ -475,7 +472,7 @@ Use the [Read JSON](../../reference-manual/convertigo-objects/sequencer/steps/fi
 | Property | Description |
 |----------|-------------|
 | **Key**      | Fill this property with a value for the parent object. |
-| **Source**   | This property is a Javascript field to fill with a file path. I can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
+| **Source**   | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
 | **JSON Sample**      | Fill this property with the result JSON structure in order to have a schema usable in the Source picker. |
 
 If you double-click the [Read JSON](../../reference-manual/convertigo-objects/sequencer/steps/file-management-steps/read-json/) Step, it will update the Source picker schema.
@@ -487,7 +484,7 @@ Use the [Write JSON](../../reference-manual/convertigo-objects/sequencer/steps/f
 | Property | Description |
 |----------|-------------|
 | **Encoding**      | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
-|   **Output file**     | This property is a Javascript field to fill with a file path. I can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
+|   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
 
 
 #### Read CSV Step
@@ -499,8 +496,8 @@ Use the [Read CSV](../../reference-manual/convertigo-objects/sequencer/steps/fil
 | **Column tag**      |  Defines the columns tag name. Default value is **col**. Unused if **Title line** is set to **true**  |
 | **Encoding**   | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
 | **Line tag**  |  Defines the lines tag name. Default value is **line**.  |
-|   **Source**   |  This property is a Javascript field to fill with a file path. I can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder)  |
-|   **Separator**   |  Defines the CSV default separator symbol. Default value is **;**.  |
+|   **Source**   |  This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder)  |
+|   **Separator**   |  Defines the CSV separator. Default value is **,**.  |
 |   **Title line**   |  Defines whether the CSV file has a title line or not. If exists, the keys are named by the first title line of CSV file. Default value is **false**.   |
 |    **Vertical direction**  |  Defines the array reading direction. Default value is **false** (horizontal) |
 
@@ -514,17 +511,17 @@ Use the [Write CSV](../../reference-manual/convertigo-objects/sequencer/steps/fi
 |----------|-------------|
 | **Append timestamp**   | If **true**, **yyyymmddHHmmssSSS** format is concatenated at the end of file name. Default value is **false** |
 | **Encoding**   | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
-|   **Output file**     | This property is a Javascript field to fill with a file path. I can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
+|   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
 | **Append Result**   | If **true**, add data result at the end of the file. Default value is **false** |
 | **End line type**   | Define the new line character for each row in file. Default value is **windows** |
 
 #### Read XML Step
-Use the [Read XML](../../reference-manual/convertigo-objects/sequencer/steps/file-management-steps/read-xml/) Step to load data from a JSON file.
+Use the [Read XML](../../reference-manual/convertigo-objects/sequencer/steps/file-management-steps/read-xml/) Step to load data from an XML file.
 ![Step READ XML](../../images/pguide_img/backend/read_write_file/read_xml.png)
 
 | Property | Description |
 |----------|-------------|
-| **Source**   | This property is a Javascript field to fill with a file path. I can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
+| **Source**   | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
 
 If you double-click the [Read XML](../../reference-manual/convertigo-objects/sequencer/steps/file-management-steps/read-xml/) Step, it will update the Source picker schema.
 
@@ -537,7 +534,7 @@ Use the [Write XML](../../reference-manual/convertigo-objects/sequencer/steps/fi
 | **Append timestamp**   | If **true**, **yyyymmddHHmmssSSS** format is concatenated at the end of file name. Default value is **false** |
 | **Default root tag name**   | Defines the root element tag name. Default value is **document** |
 | **Encoding**   | Set the **Encoding** property with a value for the charset encoding (ISO-8859-1, UTF-8, ...). |
-|   **Output file**     | This property is a Javascript field to fill with a file path. I can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
+|   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
 | **Append Result**   | If **true**, add data result at the end of the file. Default value is **false** |
 
 #### Write B64 Binary Step
@@ -547,8 +544,8 @@ Use the [WriteBase64](../../reference-manual/convertigo-objects/sequencer/steps/
 | Property | Description |
 |----------|-------------|
 | **Append timestamp**   | If **true**, **yyyymmddHHmmssSSS** format is concatenated at the end of file name. Default value is **false** |
-|   **Output file**     | This property is a Javascript field to fill with a file path. I can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
-| **Source**   | Defines the source data to write and ste from a reference on a previously existing step in the parent sequence. |
+|   **Output file**     | This property is a Javascript field to fill with a file path. It can be an **absolute** path or a **relative** path using **./** (relative to the workspace folder) or **.//** (relative to the project folder) |
+| **Source**   | Selects the data to write, encoded in Base64, in the result of a previous step of the sequence. |
 
 #### Read Text file
 If you need to read data from a Text file or any other data format not covered by existing Steps you can write your own Java code, for example:
@@ -586,9 +583,9 @@ given: avoid it on large files and in folders of thousands of files.
 
 ### Understanding session management
 
-A Session represents the relation between a Convertigo Server Client (Mobile App, Web App or API Consumer) to the Backend. Each time a client invokes a backend service a session is established. Sessions a kept in the Convertigo Server tables and represented as HTTP Cookies on the front side. If A Client provides the same Cookie he received from a previous backend service invocation in a new Service invocation, he will be attached to the same session.
+A Session represents the relation between a Convertigo Server Client (Mobile App, Web App or API Consumer) to the Backend. Each time a client invokes a backend service a session is established. The server keeps the sessions, and the client receives an HTTP cookie for its session. A client that sends this cookie with its next calls keeps the same session.
 
-Sessions enables Stateful programming having the Convertigo Server to hold some backend client data across multiple service invocations. This dose not mean that Stateful programming is mandatory, you can also be stateless by explicitly destroying sessions after each service invocation.
+Sessions enables Stateful programming having the Convertigo Server to hold some backend client data across multiple service invocations. This does not mean that Stateful programming is mandatory, you can also be stateless by explicitly destroying sessions after each service invocation.
 
 Sessions are automatically handled by Convertigo Server and are kept alive using the **HTTP session Timeout**  property in the project (See [Project](../../reference-manual/convertigo-objects/common/project) Object). If no requests come from a client for a given session after the Timeout, the session will be automatically closed.
 
@@ -596,9 +593,9 @@ Sessions are automatically handled by Convertigo Server and are kept alive using
 
 This is the default mode for Convertigo Applications. When a client invokes a service (Sequence), a session will be established between this client and the Convertigo server. All subsequent calls will be done within this same session.
 
-One of the main usage of sessions are Authentication mechanisms. By default sessions are not Authenticated, preventing Sequences having having the **Authenticated context required** property set to **true** to run. At any time, If a Sequence calls the [SetAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user) step, the session will be authenticated and any Sequence having the **Authenticated context required** property set to **true** will be allowed to run. 
+One of the main usage of sessions are Authentication mechanisms. By default sessions are not Authenticated, preventing Sequences having the **Authenticated context required** property set to **true** to run. At any time, If a Sequence calls the [SetAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/set-authenticated-user) step, the session will be authenticated and any Sequence having the **Authenticated context required** property set to **true** will be allowed to run. 
 
-As the the current Authenticated user is kept in the session, you can at any type use the [GetAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/get-authenticated-user) step to retrieve the current authenticated user from the session. You can also use the the session steps to store and retrieve data from the session.
+As the current authenticated user is kept in the session, you can at any time use the [GetAuthenticatedUser](../../reference-manual/convertigo-objects/sequencer/steps/http-session-management/get-authenticated-user) step to retrieve the current authenticated user from the session. You can also use the session steps to store and retrieve data from the session.
 
 | Step | Description|
 |------|------------|
@@ -613,9 +610,9 @@ Sessions are use for Licensing control for Concurrent session licensing Schemes 
 
 #### Stateless programming
 
-Stateless programming is done by just closing the session explicitly after having executed a Sequence. In this case Convertigo server will not hold data across different service (Sequence) invocations. This is some time used in RESTful APIs contexts where the State is held on the client side. In this mode your Sequences must be authorized to run  un authenticated, so be sure the Sequences's **Authenticated context required** property are set to **false**.
+Stateless programming is done by just closing the session explicitly after having executed a Sequence. In this case Convertigo server will not hold data across different service (Sequence) invocations. This is sometimes used for RESTful APIs, where the client holds the state. In this mode, your Sequences must be allowed to run without an authenticated user: set their **Authenticated context required** property to **false**.
 
-Also you will be responsible for checking if the Sequence is allowed to to run in the business flow itself by checking a Token API key or whatever the client will provide you.
+The Sequence must then check itself that the caller is allowed to run it, for example with a token or an API key sent by the client.
 
 To explicitly close a session after a Sequence execution add as the last step a **RemoveSession** Step.
 
@@ -744,7 +741,7 @@ The API is then available on the server at `/convertigo/api`, followed by the pr
 
 #### Creating the API
 
-1. Create the Sequences. Leave their **Accessibility** to *Private*: they can be called through the API, and not directly by their name. See [Private requestables](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#private-requestables-847).
+1. Create the Sequences. Set their **Accessibility** to *Private* (a new Sequence is *Public*): they can be called through the API, and not directly by their name. See [Private requestables](../../reference-manual/convertigo-mbaas-server/interfaces-to-convertigo/#private-requestables-847).
 2. Right-click the project, choose **New > URL mapper**, and set its **Path prefix**. The paths are shared by all the projects of a server, so choose a prefix that no other project uses, with a version number.
 3. Add a **PathMapping** for each path, and set its **Mapping path**. A path variable such as `{id}` goes to the variable of the same name in the Sequence.
 4. Add an operation to each path (**GetOperation**, **PostOperation**, **PutOperation**, **DeleteOperation**…) and select the Sequence in its **Target requestable** property.
@@ -1030,9 +1027,9 @@ You will see a toolbar with buttons:
 4. **Step by step debug mode** button: Click here to execute and reach next Step in Sequence.
 5. **Execute again** button: Launches the debug of the Sequence.
 6. **Stop the current sequence** button: Stops execution of the Sequence.
-7. **XML requester** button: Will output Sequence response ton XML format.
-8. **JSON requester** button: Will output Sequence response ton JSON format.
-9. **Show the full result** button: In case of big response, it is truncated. Click this button to dysplay full response in viewer.
+7. **XML requester** button: Displays the response of the Sequence in XML.
+8. **JSON requester** button: Displays the response of the Sequence in JSON.
+9. **Show the full result** button: A big response is truncated. Click this button to display all of it.
 
 To debug a Sequence, first step is to click the **Debug mode** button (1).
 
@@ -1042,7 +1039,7 @@ Next step is to click the **Execute again** button (5)
 
 ![Debug Mode Step 2](../../images/pguide_img/backend/debug/debug_mode_step_02.png)
 
-Then, to proceed each Steps step by step, you will click the **Step by step debug mode** button. The current Step will be highlighted in green.
+Then, to run the Steps one by one, click the **Step by step debug mode** button. The current Step will be highlighted in green.
 
 ![Debug Mode Step 3](../../images/pguide_img/backend/debug/debug_mode_step_03.png)
 
