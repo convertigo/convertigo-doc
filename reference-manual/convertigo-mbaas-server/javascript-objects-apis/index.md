@@ -108,6 +108,10 @@ The Convertigo developer has access to the execution context of a transaction or
 
 The context object can be useful to store data, for example variables, XML chunks, etc. and retrieve this data in another request execution during the same session, as well as to encode and decode data.
 
+{{site.data.alerts.important}}
+On a server, a sequence that runs in the <em>default</em> context removes this context at the end of the request: the data stored in the <code>context</code> object is lost. To find this data again in the next request, call the sequence with a context name, <code>__context=XXXX</code>, or store the data in the session.
+{{site.data.alerts.end}}
+
 But the context object is also a useful tool to control some behaviors of the running transaction or sequence, like the cache storage or pool locking, or to add elements to the output XML, etc. See the complete API of the object on the section [Context API documentation](#context-api-documentation)
 
 ### Context API documentation
