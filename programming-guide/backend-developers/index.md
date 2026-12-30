@@ -443,6 +443,22 @@ Often, to display and use properly variables data, you will have to convert them
 To use an external JS library, copy the JS file in your project and in a **Sequence JS** Step use function '**include("<path_to_js_file>")**' to load file. This will automatically eval script in the Sequence JS scope and you can use it in a **Sequence JS** Step or in **JS element** Steps.
 
 ![Step Call Transaction Source Picker](../../images/pguide_img/backend/js/sequence_js_external_lib.png)
+
+**include** runs the file again for each request. To run it only once, put the call in **use("<JavaScript code>")**: it runs the code given as text the first time, then returns the same result to all the requests until the project is reloaded. Use it for a library that keeps no data of a request, and whose file ends with the value to share:
+
+```javascript
+// js/prices.js in the project
+({
+    withTax: function (amount) { return amount * 1.2; }
+})
+```
+
+```javascript
+// in a Sequence JS step
+var prices = use("include('js/prices.js')");
+var total = prices.withTax(100);
+```
+
 ### Reading & Writing data files
 Convertigo has different Steps to Read or Write data files from different formats (XML, CSV, JSON). You can also write your own data file reader/writer in a Sequence JS step using Java.
 
