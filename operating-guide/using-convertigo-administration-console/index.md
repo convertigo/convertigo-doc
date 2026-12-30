@@ -2065,6 +2065,13 @@ Use an environment variable in a symbol value with:
 
 **3**. The new symbol appears in the table.
 
+#### Secret symbols
+
+A symbol whose name ends with `.secret`, such as `crm.password.secret`, is a secret symbol.
+**Add Secret** adds this suffix for you. Its value is encrypted in the
+`global_symbols.properties` file and in an export, and the page shows `**********` in its place. Use
+its full name in the object properties: `${crm.password.secret}`.
+
 #### Editing a symbol
 
 ##### To edit an existing symbol
