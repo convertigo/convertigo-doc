@@ -500,7 +500,8 @@ Configure the Convertigo Server unified proxy in the Proxy tab. This tab can be 
 {{site.data.alerts.note}}
 Since version 6.0, Convertigo includes a unified HTTP proxy for the following connectors: HTML connector, HTTP connector and Site Clipper connector.<br><br>
 Previously, each connector had its own proxy configuration, configured through its properties. Now that the proxy is unified, only one configuration exists for these connectors.<br><br>
-The proxy configuration set thanks to this administration page will be used by all HTTP, HTML and Site Clipper connectors of all Convertigo projects on the server.
+The proxy configuration set thanks to this administration page will be used by all HTTP, HTML and Site Clipper connectors of all Convertigo projects on the server.<br><br>
+The server also uses it to clone and update the referenced projects whose Git address starts with <code>http://</code> or <code>https://</code>: in <em>manual</em> mode, and since 8.4.10 in <em>automatic</em> mode.
 {{site.data.alerts.end}}
 
 **Examples**
