@@ -156,6 +156,16 @@ Each time the server loads the project that contains the reference, it fetches t
 
 The Studio never updates your copy this way: pull it with the __Team__ menu. For a production server, prefer a reference to a tag, as described in [Versioning and release best practices](./versioning-and-releases/).
 
+### Referencing a project over SSH
+
+The address of a referenced project can also be an SSH address:
+
+```
+lib_Common=git@github.com:my-company/lib_Common.git:branch=main
+```
+
+Convertigo reads the private key and the `known_hosts` file in the `.ssh` folder of the account that runs it: `/home/convertigo/.ssh` in the Docker image. This folder is not in the workspace: mount it in the container, readable by the `convertigo` user only. Without the key of the Git server in `known_hosts`, the clone fails with the message `Server key did not validate`.
+
 ### Generating the readme of a project
 
 The Studio can write the documentation of a project from the comments of its objects:
@@ -324,6 +334,15 @@ Your project must have one or more __Platforms__ objects declared. New mobile pr
 ![Platforms objects](../../images/pguide_img/devops/platform_objects.png)
  
 Mobile builds are __Cordova__ based. Each platform has its configuration file, visible in the __Project Explorer__ view: `DisplayObjects/platforms/<platform name>/config.xml`.
+ 
+During the build, Convertigo replaces variables in this file, for example:
+ 
+| Variable | Value |
+| --- | --- |
+| `$(ApplicationID)$`, `$(ApplicationName)$`, `$(ApplicationVersion)$` | The identifier, the name and the version of the application |
+| `$(EndpointScheme)$`, `$(EndpointHostname)$` | The scheme (`https`) and the host name of the server that the application calls |
+ 
+The template of a new project uses them. An older project keeps its own `config.xml`: add the variables by hand if you need them.
  
 An iOS platform can only be built on macOS; the other ones can be built on any system. You can restrict which platform to build using the __-Pconvertigo.localBuild.platforms__ parameter, with the names separated by commas, or edit the value in the __build.gradle__:
  
